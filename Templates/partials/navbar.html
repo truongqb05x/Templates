@@ -2,7 +2,7 @@
   <div class="container navbar">
     <div class="navbar-left">
       <a href="{{ url_for('pages.home') }}" class="brand">
-        <span class="brand-icon">&lt;/&gt;</span>
+        <img src="{{ static_prefix | default('/static') }}/img/codemarket-logo.png" alt="CodeMarket VN" class="brand-logo-img" />
         <span class="brand-text">{{ brand_name | default("CodeMarket VN") }}</span>
       </a>
     </div>
@@ -17,12 +17,12 @@
       <ul class="nav-links">
         <li><a href="{{ url_for('pages.home') }}" class="{{ 'active' if active_page == 'home' else '' }}">Trang chủ</a></li>
         <li><a href="{{ url_for('pages.catalog') }}" class="{{ 'active' if active_page == 'catalog' else '' }}">Kho giao diện</a></li>
-        <li><a href="{{ url_for('pages.home') }}#docs">Tài liệu</a></li>
+        <li><a href="{{ url_for('pages.services') }}" class="{{ 'active' if active_page == 'services' else '' }}">Dịch vụ khác</a></li>
         <li><a href="{{ url_for('pages.home') }}#pricing">Bảng giá</a></li>
       </ul>
       {% if show_auth_buttons %}
       <div class="mobile-auth-actions">
-        <button type="button" class="btn-login-mobile" onclick="closeMobileNav(); openModal('Đăng nhập tài khoản', 'Tính năng đăng nhập thành viên đang được đồng bộ với GitHub &amp; Google.')">
+        <button type="button" class="btn-login-mobile" onclick="closeMobileNav(); openAuthModal('login')">
           Đăng nhập tài khoản
         </button>
       </div>
@@ -41,7 +41,7 @@
           </svg>
           <span class="cart-badge" id="headerCartBadge">0</span>
         </button>
-        <button type="button" class="btn-login" onclick="openModal('Đăng nhập tài khoản', 'Tính năng đăng nhập thành viên đang được đồng bộ với GitHub &amp; Google.')">Đăng nhập</button>
+        <button type="button" class="btn-login" id="headerAuthBtn" onclick="openAuthModal('login')">Đăng nhập</button>
       {% endif %}
 
       <button type="button" class="nav-toggle" id="navToggleBtn" aria-label="Mở menu" aria-expanded="false" onclick="toggleMobileNav()">

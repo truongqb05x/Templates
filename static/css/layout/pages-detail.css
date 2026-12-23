@@ -810,13 +810,48 @@
 }
 
 @media (max-width: 640px) {
+  .showcase-frame {
+    padding: 16px;
+  }
   .mobile-mockup {
     display: none;
   }
   .desktop-mockup {
     width: 100%;
+    height: auto;
+    min-height: 290px;
+  }
+  .mc-hero {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+  .mc-cake-art {
+    height: 80px;
+  }
+  .mc-products {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .thumb-strip {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .detail-title {
+    font-size: 22px;
   }
   .cta-row {
     grid-template-columns: 1fr;
+  }
+  .post-add-bar {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+  .tabs-card {
+    padding: 18px 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .month-options {
+    grid-template-columns: repeat(2, 1fr);
   }
 }

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Dashboard — CodeMarket VN{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ static_prefix | default('/static') }}/img/codemarket-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ static_prefix | default('/static') }}/css/layout/variables.css" />
+  <link rel="stylesheet" href="{{ static_prefix | default('/static') }}/css/layout/base.css" />
+  <link rel="stylesheet" href="{{ static_prefix | default('/static') }}/css/layout/components.css" />
+  <link rel="stylesheet" href="{{ static_prefix | default('/static') }}/css/layout/pages-dashboard.css" />
+  {% block head %}{% endblock %}
+</head>
+<body class="app-body">
+  <div class="app-shell">
+    <div class="app-backdrop" id="appBackdrop" onclick="closeAppSidebar()"></div>
+
+    {% include "partials/dashboard_sidebar.html" %}
+
+    <div class="app-main-wrap">
+      {% include "partials/dashboard_topbar.html" %}
+
+      <main class="app-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  {% include "partials/modal.html" %}
+
+  <script>
+    function loadDashboardUser() {
+      const user = typeof getSavedUser === 'function' ? getSavedUser() : null;
+      if (!user) {
+        window.location.href = "{{ url_for('pages.home') }}";
+        return;
+      }
+      const initials = user.name.split(' ').slice(-2).map(w => w[0]).join('').toUpperCase().slice(0, 2) || 'KH';
+      document.getElementById('dashAvatar').textContent = initials;
+      document.getElementById('dashUserName').textContent = user.name;
+      document.getElementById('dashUserEmail').textContent = user.email;
+      const welcomeEl = document.getElementById('dashWelcomeName');
+      if (welcomeEl) welcomeEl.textContent = user.name;
+      const nameInput = document.getElementById('profileNameInput');
+      const emailInput = document.getElementById('profileEmailInput');
+      if (nameInput) nameInput.value = user.name;
+      if (emailInput) emailInput.value = user.email;
+    }
+
+    function openAppSidebar() {
+      document.getElementById('appSidebar').classList.add('open');
+      document.getElementById('appBackdrop').classList.add('open');
+    }
+
+    function closeAppSidebar() {
+      document.getElementById('appSidebar').classList.remove('open');
+      document.getElementById('appBackdrop').classList.remove('open');
+    }
+
+    function logoutUser() {
+      localStorage.removeItem('codemarket_user');
+      window.location.href = "{{ url_for('pages.home') }}";
+    }
+
+    document.addEventListener('DOMContentLoaded', loadDashboardUser);
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

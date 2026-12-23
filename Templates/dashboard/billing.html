@@ -1,0 +1,54 @@
+{% extends "dashboard/layout/base_dashboard.html" %}
+
+{% set dash_page = "billing" %}
+{% set dash_title = "Lịch sử thanh toán" %}
+
+{% block title %}Lịch sử thanh toán — Dashboard CodeMarket VN{% endblock %}
+
+{% block content %}
+<div class="app-card">
+  <div class="app-card-head">
+    <h3>Lịch sử thanh toán</h3>
+  </div>
+  <div class="app-table-wrap">
+    <table class="app-table">
+      <thead>
+        <tr>
+          <th>Mã hóa đơn</th>
+          <th>Ngày</th>
+          <th>Sản phẩm / Gói</th>
+          <th>Hình thức</th>
+          <th>Số tiền</th>
+          <th>Trạng thái</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>#CM-1042</strong></td>
+          <td>20/12/2026</td>
+          <td>Sweet Bites (Mua vĩnh viễn)</td>
+          <td>VietQR</td>
+          <td><strong>499.000₫</strong></td>
+          <td><span class="status-pill status-active">Thành công</span></td>
+        </tr>
+        <tr>
+          <td><strong>#CM-1018</strong></td>
+          <td>15/12/2026</td>
+          <td>Polished Nail Salon (Thuê 5 tháng)</td>
+          <td>MoMo</td>
+          <td><strong>645.000₫</strong></td>
+          <td><span class="status-pill status-active">Thành công</span></td>
+        </tr>
+        <tr>
+          <td><strong>#CM-0985</strong></td>
+          <td>02/12/2026</td>
+          <td>EduConnect (Mua vĩnh viễn)</td>
+          <td>VietQR</td>
+          <td><strong>1.650.000₫</strong></td>
+          <td><span class="status-pill status-active">Thành công</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

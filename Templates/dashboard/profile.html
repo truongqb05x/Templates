@@ -1,0 +1,43 @@
+{% extends "dashboard/layout/base_dashboard.html" %}
+
+{% set dash_page = "profile" %}
+{% set dash_title = "Hồ sơ & Bảo mật" %}
+
+{% block title %}Hồ sơ &amp; Bảo mật — Dashboard CodeMarket VN{% endblock %}
+
+{% block content %}
+<form class="app-card dash-profile-form" onsubmit="saveDashProfile(event)">
+  <div class="app-card-head">
+    <h3>Thông tin tài khoản</h3>
+  </div>
+  <div class="auth-field">
+    <label for="profileNameInput">Họ và tên</label>
+    <input id="profileNameInput" type="text" class="auth-input" required />
+  </div>
+  <div class="auth-field">
+    <label for="profileEmailInput">Email</label>
+    <input id="profileEmailInput" type="email" class="auth-input" required />
+  </div>
+  <div class="auth-field">
+    <label for="profilePhoneInput">Số Zalo liên hệ</label>
+    <input id="profilePhoneInput" type="text" class="auth-input" placeholder="09xx xxx xxx" />
+  </div>
+  <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px;">
+    <button type="submit" class="btn-primary-sm">Lưu thay đổi</button>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function saveDashProfile(e) {
+    e.preventDefault();
+    const name = document.getElementById('profileNameInput').value.trim();
+    const email = document.getElementById('profileEmailInput').value.trim();
+    if (!name || !email) return;
+    localStorage.setItem('codemarket_user', JSON.stringify({ name, email }));
+    loadDashboardUser();
+    openModal('Đã lưu hồ sơ', 'Thông tin tài khoản của bạn đã được cập nhật.');
+  }
+</script>
+{% endblock %}

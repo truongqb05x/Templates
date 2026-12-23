@@ -1,0 +1,86 @@
+{% extends "layouts/base_landing.html" %}
+{% from "macros/components.html" import check_item %}
+
+{% set active_page = "services" %}
+{% set show_auth_buttons = true %}
+
+{% block title %}Dịch Vụ Khác — Clone Giao Diện &amp; Lập Trình Theo Yêu Cầu | CodeMarket VN{% endblock %}
+
+{% block content %}
+<section class="services-hero">
+  <div class="container">
+    <div class="services-hero-inner">
+      <span class="docs-eyebrow">Dịch vụ kỹ thuật theo yêu cầu</span>
+      <h1>Clone Giao Diện, Tùy Biến &amp; Phát Triển Website Trọn Gói</h1>
+      <p>
+        Ngoài kho mẫu có sẵn, đội ngũ CodeMarket VN nhận chuyển đổi giao diện từ ảnh mẫu/Figma, tối ưu tốc độ và xây dựng tính năng riêng theo đúng nhu cầu của bạn.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="services-grid-section">
+  <div class="container">
+    <div class="services-grid">
+      {% for srv in services %}
+      <article class="service-card">
+        <div class="service-card-top">
+          <span class="service-tag">{{ srv.tag }}</span>
+          <span class="service-price">{{ srv.price }}</span>
+        </div>
+        <h2>{{ srv.title }}</h2>
+        <p class="service-desc">{{ srv.desc }}</p>
+        <div class="service-points">
+          {% for pt in srv.points %}
+            {{ check_item(pt) }}
+          {% endfor %}
+        </div>
+        <button type="button" class="btn-service-req" onclick="selectServiceRequest('{{ srv.title }}')">
+          Gửi yêu cầu dịch vụ
+        </button>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="services-form-section" id="serviceRequestBox">
+  <div class="container">
+    <div class="service-req-card">
+      <div>
+        <h2>Gửi yêu cầu tư vấn nhanh</h2>
+        <p>Để lại link mẫu tham khảo hoặc mô tả ngắn gọn, chúng tôi sẽ phản hồi báo giá và thời gian hoàn thành trong 30 phút.</p>
+      </div>
+      <form class="service-req-form" onsubmit="submitServiceRequest(event)">
+        <div class="srv-form-row">
+          <input type="text" id="srvTypeInput" class="auth-input" placeholder="Dịch vụ quan tâm (VD: Clone giao diện)" required />
+          <input type="text" id="srvContactInput" class="auth-input" placeholder="Số Zalo hoặc Email liên hệ" required />
+        </div>
+        <input type="url" id="srvRefInput" class="auth-input" placeholder="Link website / Figma mẫu tham khảo (nếu có)" />
+        <textarea id="srvNoteInput" class="review-textarea" rows="3" placeholder="Mô tả yêu cầu của bạn..." required></textarea>
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="submit" class="btn-primary-sm">Gửi yêu cầu ngay</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function selectServiceRequest(title) {
+    const input = document.getElementById('srvTypeInput');
+    if (input) input.value = title;
+    document.getElementById('serviceRequestBox').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function submitServiceRequest(e) {
+    e.preventDefault();
+    const srv = document.getElementById('srvTypeInput').value.trim();
+    const contact = document.getElementById('srvContactInput').value.trim();
+    openModal('Đã tiếp nhận yêu cầu', `Cảm ơn bạn đã gửi yêu cầu "${srv}". Chúng tôi sẽ liên hệ qua ${contact} trong thời gian sớm nhất.`);
+    e.target.reset();
+  }
+</script>
+{% endblock %}

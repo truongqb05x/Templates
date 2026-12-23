@@ -1,0 +1,23 @@
+{% extends "dashboard/layout/base_dashboard.html" %}
+
+{% set dash_page = "docs" %}
+{% set dash_title = "Tài liệu hướng dẫn" %}
+
+{% block title %}Tài liệu hướng dẫn — Dashboard CodeMarket VN{% endblock %}
+
+{% block content %}
+<div class="app-kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+  <div class="app-card">
+    <h3 style="font-size:15px;margin-bottom:8px;">1. Cài đặt môi trường</h3>
+    <p style="font-size:13.5px;color:var(--text-secondary);line-height:1.6;">Cài đặt Node.js 18+ hoặc Python 3.10+, giải nén file ZIP và chạy lệnh cài đặt thư viện trong <code>README.md</code>.</p>
+  </div>
+  <div class="app-card">
+    <h3 style="font-size:15px;margin-bottom:8px;">2. Cấu hình biến .env</h3>
+    <p style="font-size:13.5px;color:var(--text-secondary);line-height:1.6;">Điền thông tin database, cổng thanh toán và thông tin liên hệ cửa hàng vào file <code>.env</code> mẫu đi kèm.</p>
+  </div>
+  <div class="app-card">
+    <h3 style="font-size:15px;margin-bottom:8px;">3. Deploy lên Production</h3>
+    <p style="font-size:13.5px;color:var(--text-secondary);line-height:1.6;">Đẩy code lên Vercel, Netlify hoặc chạy trực tiếp trên VPS Ubuntu với Nginx &amp; chứng chỉ SSL miễn phí.</p>
+  </div>
+</div>
+{% endblock %}

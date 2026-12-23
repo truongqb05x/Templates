@@ -42,6 +42,14 @@ button {
   padding: 0 24px;
 }
 
+.brand-logo-img {
+  height: 26px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
+
 @media (max-width: 640px) {
   .container,
   .container-wide {

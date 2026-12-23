@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "layouts/base_landing.html" %}
 {% from "macros/components.html" import check_item %}
 
 {% set active_page = "catalog" %}
@@ -18,36 +18,36 @@
 
   <div class="detail-grid">
     <div>
-      <div class="showcase-frame">
+      <div class="showcase-frame" style="background:{{ product.hero_bg }};">
         <div class="desktop-mockup">
           <div class="browser-bar">
             <div class="b-dots">
               <span style="background:#EF4444;"></span><span style="background:#F59E0B;"></span><span style="background:#10B981;"></span>
             </div>
-            <div class="b-url" id="previewUrl">codemarket.vn/sweet-bites</div>
+            <div class="b-url" id="previewUrl">codemarket.vn/{{ product.slug }}</div>
           </div>
           <div class="mockup-content" id="previewContent">
             <div class="mc-nav">
-              <strong style="color:#BE185D; font-size:12px;">🎂 Sweet Bites</strong>
+              <strong style="color:{{ product.brand_color }}; font-size:12px;">{{ product.icons[0] }} {{ product.brand }}</strong>
               <div style="display:flex; gap:10px; color:#64748B;">
                 <span>Trang chủ</span><span>Sản phẩm</span><span>Liên hệ</span>
-                <span style="background:#DB2777; color:#fff; padding:2px 7px; border-radius:4px;">Giỏ hàng</span>
+                <span style="background:{{ product.brand_color }}; color:#fff; padding:2px 7px; border-radius:4px;">{{ product.badge }}</span>
               </div>
             </div>
-            <div class="mc-hero">
+            <div class="mc-hero" style="background:{{ product.hero_bg }};">
               <div>
-                <h2>Tiệm Bánh Sinh Nhật Sweet Bites</h2>
-                <p>Mẫu giao diện bán hàng bánh kem hiện đại, đặt bánh theo yêu cầu và thanh toán trực tuyến.</p>
-                <span class="mc-btn-pink">Đặt hàng ngay</span>
+                <h2 style="color:{{ product.title_color }};">{{ product.preview_title }}</h2>
+                <p style="color:{{ product.brand_color }};">{{ product.preview_sub }}</p>
+                <span class="mc-btn-pink" style="background:{{ product.brand_color }};">Khám phá ngay</span>
               </div>
-              <div class="mc-cake-art">🎂</div>
+              <div class="mc-cake-art" style="background:{{ product.box_bg }};">{{ product.icons[0] }}</div>
             </div>
             <div class="mc-products">
-              {% for p in product.sample_items %}
+              {% for icon in product.icons %}
               <div class="mc-prod">
-                <div class="mc-prod-img">{{ p.icon }}</div>
-                <div style="font-size:8.5px; font-weight:700;">{{ p.name }}</div>
-                <div style="font-size:8px; color:#DB2777; font-weight:700;">{{ p.price }}</div>
+                <div class="mc-prod-img" style="background:{{ product.box_bg }};">{{ icon }}</div>
+                <div style="font-size:8.5px; font-weight:700;">{{ product.brand }} #{{ loop.index }}</div>
+                <div style="font-size:8px; color:{{ product.brand_color }}; font-weight:700;">{{ product.price }}</div>
               </div>
               {% endfor %}
             </div>
@@ -57,18 +57,18 @@
         <div class="mobile-mockup">
           <div class="mob-notch"></div>
           <div class="mobile-mockup-inner" id="mobilePreviewContent">
-            <div style="display:flex; justify-content:space-between; font-size:8px; font-weight:700; margin-bottom:6px; color:#BE185D;">
-              <span>Sweet Bites</span><span>☰</span>
+            <div style="display:flex; justify-content:space-between; font-size:8px; font-weight:700; margin-bottom:6px; color:{{ product.brand_color }};">
+              <span>{{ product.brand }}</span><span>☰</span>
             </div>
-            <div class="mob-banner">
-              <div style="font-size:24px; margin-bottom:4px;">🎂</div>
-              <div style="font-size:9.5px; font-weight:800; color:#831843;">Tiệm Bánh Sinh Nhật</div>
-              <div style="font-size:7px; color:#9D174D; margin:3px 0 6px;">Đặt bánh nhanh trong 30 giây</div>
-              <span style="display:inline-block; background:#DB2777; color:#fff; font-size:7.5px; padding:3px 10px; border-radius:4px;">Đặt hàng ngay</span>
+            <div class="mob-banner" style="background:{{ product.hero_bg }};">
+              <div style="font-size:24px; margin-bottom:4px;">{{ product.icons[0] }}</div>
+              <div style="font-size:9.5px; font-weight:800; color:{{ product.title_color }};">{{ product.brand }}</div>
+              <div style="font-size:7px; color:{{ product.brand_color }}; margin:3px 0 6px;">{{ product.preview_sub }}</div>
+              <span style="display:inline-block; background:{{ product.brand_color }}; color:#fff; font-size:7.5px; padding:3px 10px; border-radius:4px;">{{ product.badge }}</span>
             </div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
-              <div style="background:#FFF1F2; border-radius:5px; height:32px; display:flex; align-items:center; justify-content:center; font-size:14px;">🍰</div>
-              <div style="background:#FFF1F2; border-radius:5px; height:32px; display:flex; align-items:center; justify-content:center; font-size:14px;">🧁</div>
+              <div style="background:{{ product.box_bg }}; border-radius:5px; height:32px; display:flex; align-items:center; justify-content:center; font-size:14px;">{{ product.icons[1] }}</div>
+              <div style="background:{{ product.box_bg }}; border-radius:5px; height:32px; display:flex; align-items:center; justify-content:center; font-size:14px;">{{ product.icons[2] }}</div>
             </div>
           </div>
         </div>

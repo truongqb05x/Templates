@@ -90,6 +90,53 @@ FAQS = [
     },
 ]
 
+SERVICES = [
+    {
+        "tag": "Phổ biến",
+        "title": "Clone Giao Diện Theo Yêu Cầu",
+        "price": "Từ 1.500.000₫",
+        "desc": "Chuyển đổi giao diện từ ảnh mẫu, Figma hoặc website tham khảo sang HTML/CSS/JS, React, Next.js hoặc Flask/Jinja2 chuẩn responsive.",
+        "points": [
+            "Giữ chuẩn tỷ lệ layout trên Desktop & Mobile",
+            "Code sạch, tách module dễ nâng cấp",
+            "Bàn giao full source trong 2–4 ngày",
+        ],
+    },
+    {
+        "tag": "Trọn gói",
+        "title": "Tùy Biến & Triển Khai Website",
+        "price": "990.000₫",
+        "desc": "Thay đổi logo, màu thương hiệu, nội dung mẫu có sẵn và cài đặt hoàn chỉnh lên tên miền, Hosting/VPS kèm SSL miễn phí.",
+        "points": [
+            "Cấu hình tên miền & chứng chỉ SSL",
+            "Tùy chỉnh giao diện theo nhận diện riêng",
+            "Hướng dẫn quản trị 1-1 qua Zalo",
+        ],
+    },
+    {
+        "tag": "Doanh nghiệp",
+        "title": "Thiết Kế & Lập Trình Riêng",
+        "price": "Theo báo giá",
+        "desc": "Xây dựng hệ thống đặt lịch, trang bán hàng hoặc SaaS Dashboard hoàn chỉnh theo nghiệp vụ đặc thù của doanh nghiệp.",
+        "points": [
+            "Thiết kế UI/UX độc quyền theo yêu cầu",
+            "Tích hợp thanh toán VietQR, MoMo, VNPay",
+            "Bảo hành kỹ thuật & nâng cấp dài hạn",
+        ],
+    },
+    {
+        "tag": "Hiệu năng",
+        "title": "Tối Ưu Tốc Độ & Chuẩn SEO",
+        "price": "800.000₫",
+        "desc": "Kiểm tra, tối ưu hình ảnh, cấu trúc thẻ heading, OpenGraph và điểm Lighthouse Pagespeed > 90 cho website hiện có.",
+        "points": [
+            "Nén tài nguyên & tối ưu Core Web Vitals",
+            "Chuẩn hóa thẻ Meta, Sitemap & Schema",
+            "Báo cáo kiểm tra trước & sau khi tối ưu",
+        ],
+    },
+]
+
 SHARED_CONTEXT = {
     "static_prefix": "/static",
     "featured_templates": ALL_TEMPLATES[:3],
@@ -97,6 +144,7 @@ SHARED_CONTEXT = {
     "features": FEATURES,
     "pricing_plans": PRICING_PLANS,
     "faqs": FAQS,
+    "services": SERVICES,
     "categories": CATEGORIES,
     "tech_filters": TECH_FILTERS,
     "product": PRODUCT_DETAIL,

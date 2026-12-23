@@ -218,6 +218,16 @@
 }
 
 @media (max-width: 640px) {
+  .catalog-hero {
+    padding: 24px 0 18px;
+  }
+  .catalog-hero h1 {
+    font-size: 24px;
+  }
+  .topbar-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
   .catalog-layout .cards-grid {
     grid-template-columns: 1fr;
   }

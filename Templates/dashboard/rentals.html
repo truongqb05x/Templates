@@ -1,0 +1,26 @@
+{% extends "dashboard/layout/base_dashboard.html" %}
+
+{% set dash_page = "rentals" %}
+{% set dash_title = "Dịch vụ đang thuê" %}
+
+{% block title %}Dịch vụ đang thuê — Dashboard CodeMarket VN{% endblock %}
+
+{% block content %}
+<div class="app-card">
+  <div class="app-card-head">
+    <h3>Dịch vụ thuê theo tháng (1)</h3>
+  </div>
+  <div class="app-list">
+    <div class="app-list-row">
+      <div>
+        <div class="app-row-title">Polished — Tiệm Nail &amp; Làm Đẹp (Gói 5 tháng)</div>
+        <div class="app-row-sub">Tên miền: polished-demo.codemarket.vn • Hết hạn: 15/05/2027 • Hosting SSD + SSL</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="status-pill status-active">Đang hoạt động</span>
+        <button type="button" class="btn-primary-sm" onclick="openModal('Gia hạn gói thuê', 'Chọn thêm 1, 5, 9 hoặc 12 tháng để cộng dồn trực tiếp vào thời hạn hiện tại.')">Gia hạn</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

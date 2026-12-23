@@ -11,6 +11,86 @@
   </div>
 </div>
 
+<!-- Auth Modal (Login & Register) -->
+<div id="authModal" class="modal-backdrop" onclick="if(event.target.id==='authModal') closeAuthModal()">
+  <div class="modal-box auth-modal-box">
+    <button type="button" class="modal-close" onclick="closeAuthModal()" aria-label="Đóng">&times;</button>
+
+    <div class="auth-modal-head">
+      <div>
+        <h3 class="auth-modal-title" id="authModalTitle">Chào mừng trở lại</h3>
+        <p class="auth-modal-sub" id="authModalSub">Đăng nhập để quản lý mã nguồn và đơn hàng của bạn</p>
+      </div>
+    </div>
+
+    <div class="auth-tabs" id="authTabs" role="tablist">
+      <button type="button" class="auth-tab active" data-auth-tab="login" onclick="switchAuthTab('login')">Đăng nhập</button>
+      <button type="button" class="auth-tab" data-auth-tab="register" onclick="switchAuthTab('register')">Đăng ký</button>
+    </div>
+
+    <!-- Login Form -->
+    <form id="loginForm" class="auth-form active" onsubmit="handleAuthSubmit(event, 'login')">
+      <div class="auth-field">
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" class="auth-input" placeholder="ban@domain.com" required />
+      </div>
+      <div class="auth-field">
+        <label for="loginPassword">Mật khẩu</label>
+        <div class="auth-pass-wrap">
+          <input id="loginPassword" type="password" class="auth-input" placeholder="••••••••" minlength="6" required />
+          <button type="button" class="auth-eye-btn" onclick="togglePass('loginPassword', this)" aria-label="Hiện/ẩn mật khẩu">👁</button>
+        </div>
+      </div>
+      <div class="auth-row-between">
+        <label class="auth-check"><input type="checkbox" checked /> Ghi nhớ đăng nhập</label>
+        <a href="javascript:void(0)" class="auth-link" onclick="openForgotView()">Quên mật khẩu?</a>
+      </div>
+      <button type="submit" class="btn-auth-submit">Đăng nhập</button>
+    </form>
+
+    <!-- Register Form -->
+    <form id="registerForm" class="auth-form" onsubmit="handleAuthSubmit(event, 'register')">
+      <div class="auth-field">
+        <label for="regName">Họ và tên</label>
+        <input id="regName" type="text" class="auth-input" placeholder="Nguyễn Văn A" required />
+      </div>
+      <div class="auth-field">
+        <label for="regEmail">Email</label>
+        <input id="regEmail" type="email" class="auth-input" placeholder="ban@domain.com" required />
+      </div>
+      <div class="auth-field">
+        <label for="regPassword">Mật khẩu</label>
+        <div class="auth-pass-wrap">
+          <input id="regPassword" type="password" class="auth-input" placeholder="Tối thiểu 6 ký tự" minlength="6" required />
+          <button type="button" class="auth-eye-btn" onclick="togglePass('regPassword', this)" aria-label="Hiện/ẩn mật khẩu">👁</button>
+        </div>
+      </div>
+      <button type="submit" class="btn-auth-submit">Tạo tài khoản</button>
+    </form>
+
+    <!-- Forgot Password Form -->
+    <form id="forgotForm" class="auth-form" onsubmit="handleForgotSubmit(event)">
+      <div class="auth-field">
+        <label for="forgotEmail">Địa chỉ Gmail / Email đã đăng ký</label>
+        <input id="forgotEmail" type="email" class="auth-input" placeholder="tenban@gmail.com" required />
+      </div>
+      <button type="submit" class="btn-auth-submit" id="forgotSubmitBtn">Gửi liên kết khôi phục</button>
+      <button type="button" class="btn-auth-back" onclick="switchAuthTab('login')">&larr; Quay lại đăng nhập</button>
+    </form>
+
+    <div id="authFeedback" class="auth-feedback" style="display:none;"></div>
+
+    <div class="auth-divider" id="authDivider"><span>hoặc tiếp tục với</span></div>
+
+    <div class="auth-social-grid" id="authSocialGrid">
+      <button type="button" class="btn-social" onclick="socialDemoLogin('Google')">
+        <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12S6.7 21.6 12 21.6c6.9 0 9.6-4.8 9.6-7.3 0-.5 0-.9-.1-1.3H12z"/></svg>
+        <span>Tiếp tục với Google</span>
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- Cart Slide-Over Drawer -->
 <div id="cartBackdrop" class="cart-backdrop" onclick="closeCartDrawer()"></div>
 <aside id="cartDrawer" class="cart-drawer" aria-label="Giỏ hàng">
@@ -52,6 +132,166 @@
     openModal('Liên hệ tư vấn', `Sản phẩm quan tâm: ${item}. Đội ngũ CodeMarket VN sẵn sàng gửi demo live và hướng dẫn cài đặt chi tiết.`);
   }
 
+  /* Auth Modal Logic */
+  function openAuthModal(tab = 'login') {
+    const savedUser = getSavedUser();
+    if (savedUser) {
+      window.location.href = "{{ url_for('pages.dashboard') }}";
+      return;
+    }
+    switchAuthTab(tab);
+    const fb = document.getElementById('authFeedback');
+    if (fb) fb.style.display = 'none';
+    document.getElementById('authModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeAuthModal() {
+    document.getElementById('authModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function switchAuthTab(tab) {
+    document.getElementById('authTabs').style.display = 'grid';
+    document.getElementById('authDivider').style.display = 'flex';
+    document.getElementById('authSocialGrid').style.display = 'grid';
+
+    document.querySelectorAll('.auth-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.authTab === tab);
+    });
+    document.getElementById('loginForm').classList.toggle('active', tab === 'login');
+    document.getElementById('registerForm').classList.toggle('active', tab === 'register');
+    document.getElementById('forgotForm').classList.remove('active');
+
+    const title = document.getElementById('authModalTitle');
+    const sub = document.getElementById('authModalSub');
+    if (tab === 'login') {
+      title.textContent = 'Chào mừng trở lại';
+      sub.textContent = 'Đăng nhập để quản lý mã nguồn và đơn hàng của bạn';
+    } else {
+      title.textContent = 'Tạo tài khoản mới';
+      sub.textContent = 'Đăng ký miễn phí để lưu mẫu yêu thích và nhận ưu đãi';
+    }
+    const fb = document.getElementById('authFeedback');
+    if (fb) fb.style.display = 'none';
+  }
+
+  function openForgotView() {
+    document.getElementById('authTabs').style.display = 'none';
+    document.getElementById('authDivider').style.display = 'none';
+    document.getElementById('authSocialGrid').style.display = 'none';
+
+    document.getElementById('loginForm').classList.remove('active');
+    document.getElementById('registerForm').classList.remove('active');
+    document.getElementById('forgotForm').classList.add('active');
+
+    document.getElementById('authModalTitle').textContent = 'Khôi phục mật khẩu';
+    document.getElementById('authModalSub').textContent = 'Nhập Gmail của bạn để nhận liên kết đặt lại mật khẩu';
+
+    const loginEmailVal = document.getElementById('loginEmail').value.trim();
+    const forgotEmailEl = document.getElementById('forgotEmail');
+    if (loginEmailVal && !forgotEmailEl.value) {
+      forgotEmailEl.value = loginEmailVal;
+    }
+
+    const fb = document.getElementById('authFeedback');
+    if (fb) fb.style.display = 'none';
+    const submitBtn = document.getElementById('forgotSubmitBtn');
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Gửi liên kết khôi phục';
+    }
+  }
+
+  function handleForgotSubmit(e) {
+    e.preventDefault();
+    const emailEl = document.getElementById('forgotEmail');
+    const email = emailEl.value.trim();
+    if (!email) return;
+
+    const btn = document.getElementById('forgotSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Đang gửi...';
+
+    setTimeout(() => {
+      btn.textContent = 'Đã gửi liên kết ✓';
+      showAuthFeedback(`✓ Đã gửi liên kết khôi phục mật khẩu tới ${email}. Vui lòng kiểm tra hộp thư đến (hoặc mục Spam).`);
+    }, 350);
+  }
+
+  function togglePass(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const isPass = input.type === 'password';
+    input.type = isPass ? 'text' : 'password';
+    btn.style.opacity = isPass ? '1' : '0.6';
+  }
+
+  function showAuthFeedback(msg) {
+    const fb = document.getElementById('authFeedback');
+    if (!fb) return;
+    fb.textContent = msg;
+    fb.style.display = 'block';
+  }
+
+  function getSavedUser() {
+    try {
+      return JSON.parse(localStorage.getItem('codemarket_user') || 'null');
+    } catch {
+      return null;
+    }
+  }
+
+  const accountIconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+
+  function syncAuthButton() {
+    const user = getSavedUser();
+    const btn = document.getElementById('headerAuthBtn');
+    const mobBtn = document.querySelector('.btn-login-mobile');
+    if (user) {
+      if (btn) {
+        btn.innerHTML = accountIconSvg;
+        btn.classList.add('is-account-icon');
+        btn.setAttribute('aria-label', `Tài khoản: ${user.name}`);
+        btn.setAttribute('title', `Tài khoản: ${user.name}`);
+      }
+      if (mobBtn) mobBtn.textContent = 'Trang tổng hợp tài khoản';
+    } else {
+      if (btn) {
+        btn.textContent = 'Đăng nhập';
+        btn.classList.remove('is-account-icon');
+        btn.removeAttribute('aria-label');
+        btn.removeAttribute('title');
+      }
+      if (mobBtn) mobBtn.textContent = 'Đăng nhập tài khoản';
+    }
+  }
+
+  function handleAuthSubmit(e, mode) {
+    e.preventDefault();
+    const email = mode === 'login'
+      ? document.getElementById('loginEmail').value.trim()
+      : document.getElementById('regEmail').value.trim();
+    const name = mode === 'register'
+      ? document.getElementById('regName').value.trim()
+      : email.split('@')[0];
+
+    localStorage.setItem('codemarket_user', JSON.stringify({ name, email }));
+    syncAuthButton();
+    closeAuthModal();
+    window.location.href = "{{ url_for('pages.dashboard') }}";
+  }
+
+  function socialDemoLogin(provider) {
+    localStorage.setItem('codemarket_user', JSON.stringify({ name: `User ${provider}`, email: `user@${provider.toLowerCase()}.com` }));
+    syncAuthButton();
+    closeAuthModal();
+    window.location.href = "{{ url_for('pages.dashboard') }}";
+  }
+
+  document.addEventListener('DOMContentLoaded', syncAuthButton);
+
+  /* Cart Drawer Logic */
   function parseVndPrice(priceStr) {
     const digits = String(priceStr || '').replace(/[^\d]/g, '');
     return digits ? Number(digits) : 0;
@@ -153,4 +393,55 @@
     closeCartDrawer();
     openModal('Xác nhận đơn hàng', `Tổng thanh toán: ${total}. Đội ngũ CodeMarket VN sẽ liên hệ bàn giao mã nguồn GitHub/ZIP và hướng dẫn cài đặt ngay.`);
   }
+
+  /* Notifications Popover Logic */
+  function syncNotifBadge() {
+    const unreadCount = document.querySelectorAll('#notifList .notif-item.unread').length;
+    const pill = document.getElementById('notifCountPill');
+    const dot = document.getElementById('notifDot');
+    if (pill) {
+      pill.textContent = unreadCount > 0 ? `${unreadCount} mới` : 'Đã đọc hết';
+      pill.classList.toggle('is-empty', unreadCount === 0);
+    }
+    if (dot) {
+      dot.style.display = unreadCount > 0 ? 'block' : 'none';
+    }
+  }
+
+  function toggleNotifPopover() {
+    const pop = document.getElementById('notifPopover');
+    const btn = document.getElementById('notifBellBtn');
+    if (!pop) return;
+    syncNotifBadge();
+    const isOpen = pop.classList.toggle('open');
+    if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
+
+  function closeNotifPopover() {
+    const pop = document.getElementById('notifPopover');
+    const btn = document.getElementById('notifBellBtn');
+    if (pop) pop.classList.remove('open');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function markNotifRead(itemEl) {
+    itemEl.classList.remove('unread');
+    syncNotifBadge();
+  }
+
+  function markAllNotifsRead() {
+    document.querySelectorAll('#notifList .notif-item.unread').forEach(el => el.classList.remove('unread'));
+    syncNotifBadge();
+  }
+
+  document.addEventListener('click', (e) => {
+    const wrap = document.getElementById('notifWrap');
+    if (wrap && !wrap.contains(e.target)) {
+      closeNotifPopover();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeNotifPopover();
+  });
 </script>
