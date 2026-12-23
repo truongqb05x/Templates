@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+{% from "macros/components.html" import template_card, check_item %}
+
+{% set active_page = "home" %}
+{% set show_home_filters = true %}
+
+{% block title %}CodeMarket VN — Kho Mã Nguồn Website Chuyên Nghiệp{% endblock %}
+
+{% block head %}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <h1 class="hero-title">Kho Mã Nguồn Website<br />Chuyên Nghiệp</h1>
+        <p class="hero-subtitle">
+          Sẵn sàng triển khai cho doanh nghiệp. Mẫu website, hệ thống đặt lịch và SaaS đầy đủ tài liệu, tối ưu hóa hiệu năng, dễ dàng tùy chỉnh.
+        </p>
+        <form class="hero-form" onsubmit="handleHeroSubmit(event)">
+          <input id="heroInput" class="hero-input" type="text" placeholder="Nhập email của bạn hoặc tìm kiếm..." />
+          <button type="submit" class="btn-explore">Khám phá ngay</button>
+        </form>
+        <div class="hero-features">
+          {{ check_item("Mã Nguồn Đã Xác Minh") }}
+          {{ check_item("Hỗ Trợ 24/7") }}
+          {{ check_item("Dễ Dàng Tùy Biến") }}
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="illus-canvas">
+          <div class="illus-ghost-card"></div>
+          <div class="illus-code-win">
+            <div class="win-dots">
+              <span class="win-dot" style="background:#EF4444;"></span>
+              <span class="win-dot" style="background:#F59E0B;"></span>
+              <span class="win-dot" style="background:#10B981;"></span>
+            </div>
+            <div class="code-lines">
+              <div class="code-row"><span class="c-bar" style="width:34px;background:#818CF8;"></span><span class="c-bar" style="width:56px;background:#38BDF8;"></span></div>
+              <div class="code-row" style="padding-left:12px;"><span class="c-bar" style="width:48px;background:#34D399;"></span><span class="c-bar" style="width:40px;background:#334155;"></span></div>
+              <div class="code-row" style="padding-left:12px;"><span class="c-bar" style="width:30px;background:#FBBF24;"></span><span class="c-bar" style="width:64px;background:#38BDF8;"></span></div>
+              <div class="code-row" style="padding-left:24px;"><span class="c-bar" style="width:45px;background:#818CF8;"></span><span class="c-bar" style="width:36px;background:#334155;"></span></div>
+              <div class="code-row" style="padding-left:12px;"><span class="c-bar" style="width:55px;background:#34D399;"></span></div>
+            </div>
+          </div>
+          <div class="illus-dash-win">
+            <div class="dash-topbar">
+              <div class="dash-topbar-dots"><span></span><span></span><span></span></div>
+              <div class="skel-bar light" style="width:70px;"></div>
+            </div>
+            <div class="dash-body">
+              <div class="dash-sidebar">
+                <div class="skel-bar indigo" style="width:100%;height:8px;"></div>
+                <div class="skel-bar light" style="width:80%;"></div>
+                <div class="skel-bar light" style="width:90%;"></div>
+                <div class="skel-bar light" style="width:65%;"></div>
+              </div>
+              <div class="dash-content">
+                <div class="dash-col">
+                  <div class="dash-card-box">
+                    <div class="skel-bar" style="width:70%;"></div>
+                    <div class="skel-bar light" style="width:95%;"></div>
+                    <div class="skel-bar indigo" style="width:45%;height:10px;"></div>
+                  </div>
+                  <div class="dash-card-box">
+                    <div class="skel-bar" style="width:60%;"></div>
+                    <div class="skel-bar light" style="width:85%;"></div>
+                  </div>
+                </div>
+                <div class="dash-col">
+                  <div class="dash-gradient-box"></div>
+                  <div class="dash-card-box">
+                    <div class="skel-bar" style="width:75%;"></div>
+                    <div class="skel-bar light" style="width:55%;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="illus-float-left">
+            <div class="float-icon-sq"></div>
+            <div class="skel-bar" style="width:75%;margin-bottom:6px;"></div>
+            <div class="skel-bar indigo" style="width:52%;height:6px;"></div>
+          </div>
+          <div class="illus-float-center">
+            <div>
+              <div class="skel-bar indigo" style="width:42%;height:8px;margin-bottom:8px;"></div>
+              <div class="skel-bar" style="width:85%;margin-bottom:5px;"></div>
+              <div class="skel-bar light" style="width:70%;"></div>
+            </div>
+            <div style="display:flex;gap:4px;"><div class="skel-bar light" style="flex:1;height:14px;"></div><div class="skel-bar light" style="flex:1;height:14px;"></div></div>
+          </div>
+          <div class="illus-float-right-top">
+            <div class="float-icon-sq" style="margin-bottom:0;flex-shrink:0;"></div>
+            <div style="flex:1;"><div class="skel-bar" style="width:80%;margin-bottom:5px;"></div><div class="skel-bar light" style="width:55%;"></div></div>
+          </div>
+          <div class="illus-float-right-bot">
+            <div class="toggle-row"><div class="skel-bar" style="width:75px;"></div><div class="toggle-pill"></div></div>
+            <div class="toggle-row"><div class="skel-bar light" style="width:90px;"></div><span style="font-size:10px;color:#94A3B8;">&#9662;</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Templates -->
+<section id="templates" class="templates-section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Mẫu Mã Nguồn Nổi Bật</h2>
+        <p class="section-subtitle">Giải pháp sẵn sàng triển khai, tối ưu bởi chuyên gia lập trình</p>
+      </div>
+      <a href="catalog.html" class="view-all-link">Xem Tất Cả (48)</a>
+    </div>
+    <div class="cards-grid" id="cardsGrid">
+      {% for item in featured_templates %}
+        {{ template_card(item, buy_style="outline") }}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Benefits / Docs -->
+<section id="docs" class="docs-section">
+  <div class="container">
+    <div class="section-center-head">
+      <h2 class="section-title">Tại Sao Chọn CodeMarket VN?</h2>
+      <p class="section-subtitle">Mỗi bộ mã nguồn đều được kiểm duyệt kỹ về kiến trúc, bảo mật và kèm tài liệu hướng dẫn chi tiết.</p>
+    </div>
+    <div class="features-grid">
+      {% for feat in features %}
+      <div class="feature-box">
+        <div class="feature-icon">{{ feat.icon }}</div>
+        <h3>{{ feat.title }}</h3>
+        <p>{{ feat.desc }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing" class="pricing-section">
+  <div class="container">
+    <div class="section-center-head">
+      <h2 class="section-title">Bảng Giá &amp; Gói Triển Khai</h2>
+      <p class="section-subtitle">Linh hoạt lựa chọn từ tự tải mã nguồn đến bàn giao website hoàn chỉnh sẵn sàng kinh doanh.</p>
+    </div>
+    <div class="pricing-grid">
+      {% for plan in pricing_plans %}
+      <div class="pricing-card {{ 'popular' if plan.popular else '' }}">
+        {% if plan.popular %}<span class="popular-badge">Phổ biến nhất</span>{% endif %}
+        <div class="pricing-name">{{ plan.name }}</div>
+        <p class="pricing-desc">{{ plan.desc }}</p>
+        <div class="pricing-price">{{ plan.price }} <span>{{ plan.unit }}</span></div>
+        <div class="pricing-list">
+          {% for pt in plan.points %}
+            {{ check_item(pt) }}
+          {% endfor %}
+        </div>
+        <button type="button" class="btn-pricing" onclick="openZaloModal('{{ plan.name }} ({{ plan.price }})')">{{ plan.cta }}</button>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="faq-section">
+  <div class="container">
+    <div class="section-center-head">
+      <h2 class="section-title">Câu Hỏi Thường Gặp</h2>
+      <p class="section-subtitle">Giải đáp nhanh những thắc mắc phổ biến trước khi bạn chọn mua mã nguồn.</p>
+    </div>
+    <div class="faq-list">
+      {% for f in faqs %}
+      <div class="faq-item {{ 'open' if loop.first else '' }}">
+        <button type="button" class="faq-trigger" onclick="this.closest('.faq-item').classList.toggle('open')">
+          <span>{{ f.q }}</span>
+          <span>&#9662;</span>
+        </button>
+        <div class="faq-answer">{{ f.a }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-banner">
+      <div>
+        <h2>Sẵn sàng ra mắt website chuyên nghiệp của bạn?</h2>
+        <p>Nhắn tin ngay qua Zalo để xem demo trực tiếp, nhận tư vấn chọn mẫu phù hợp và ưu đãi triển khai hôm nay.</p>
+      </div>
+      <button type="button" class="btn-cta-white" onclick="openZaloModal('Tư vấn &amp; Xem Demo trực tiếp')">Liên hệ Zalo ngay</button>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const filterButtons = document.querySelectorAll('.filter-btn');
+  const cards = document.querySelectorAll('#cardsGrid .template-card');
+  const navSearchInput = document.getElementById('navSearchInput');
+  const heroInput = document.getElementById('heroInput');
+  let activeCategory = 'all';
+
+  function applyFilters() {
+    const query = (navSearchInput.value || '').trim().toLowerCase();
+    cards.forEach((card) => {
+      const matchesCat = activeCategory === 'all' || card.dataset.category === activeCategory;
+      const matchesSearch = !query || card.dataset.search.includes(query);
+      card.style.display = matchesCat && matchesSearch ? 'flex' : 'none';
+    });
+  }
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      filterButtons.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCategory = btn.dataset.category;
+      applyFilters();
+    });
+  });
+
+  if (navSearchInput) navSearchInput.addEventListener('input', applyFilters);
+
+  function handleHeroSubmit(e) {
+    e.preventDefault();
+    const val = heroInput.value.trim();
+    if (val.includes('@')) {
+      openModal('Đăng ký nhận ưu đãi thành công', `Chúng tôi đã ghi nhận email ${val} và sẽ gửi bộ tài liệu mã nguồn mới nhất.`);
+      heroInput.value = '';
+    } else if (navSearchInput) {
+      navSearchInput.value = val;
+      applyFilters();
+      document.getElementById('templates').scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+
+  // Subtle 3D parallax on hero illustration
+  const heroVisual = document.querySelector('.hero-visual');
+  const parallaxLayers = [
+    { el: document.querySelector('.illus-code-win'), depth: 8 },
+    { el: document.querySelector('.illus-dash-win'), depth: 14 },
+    { el: document.querySelector('.illus-float-left'), depth: 22 },
+    { el: document.querySelector('.illus-float-center'), depth: 18 },
+    { el: document.querySelector('.illus-float-right-top'), depth: 24 },
+    { el: document.querySelector('.illus-float-right-bot'), depth: 20 },
+  ];
+
+  if (heroVisual && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    heroVisual.addEventListener('mousemove', (e) => {
+      const rect = heroVisual.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      parallaxLayers.forEach(({ el, depth }) => {
+        if (el) el.style.margin = `${ny * depth}px 0 0 ${nx * depth}px`;
+      });
+    });
+
+    heroVisual.addEventListener('mouseleave', () => {
+      parallaxLayers.forEach(({ el }) => {
+        if (el) el.style.margin = '0';
+      });
+    });
+  }
+</script>
+{% endblock %}

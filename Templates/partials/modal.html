@@ -1,0 +1,28 @@
+<div id="infoModal" class="modal-backdrop" onclick="if(event.target.id==='infoModal') closeModal()">
+  <div class="modal-box">
+    <button type="button" class="modal-close" onclick="closeModal()" aria-label="Đóng">&times;</button>
+    <h3 id="modalTitle" class="modal-title"></h3>
+    <p id="modalDesc" class="modal-desc"></p>
+    <div class="modal-footer">
+      <button type="button" class="btn-outline" onclick="closeModal()">Đóng</button>
+      <button type="button" class="btn-zalo-nav" onclick="closeModal()">Xác nhận</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openModal(title, desc) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalDesc').textContent = desc;
+    document.getElementById('infoModal').classList.add('open');
+  }
+  function closeModal() {
+    document.getElementById('infoModal').classList.remove('open');
+  }
+  function openDemoModal(title, stack) {
+    openModal(`Xem trước: ${title}`, `Công nghệ sử dụng: ${stack}. Giao diện đã tối ưu responsive, tốc độ tải trang cao và sẵn sàng triển khai.`);
+  }
+  function openZaloModal(item) {
+    openModal('Liên hệ mua qua Zalo', `Sản phẩm quan tâm: ${item}. Nhắn tin trực tiếp qua Zalo CodeMarket VN để nhận demo live và hướng dẫn cài đặt chi tiết.`);
+  }
+</script>

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% from "macros/components.html" import check_item %}
+
+{% set active_page = "catalog" %}
+{% set brand_name = "CodeMarket" %}
+{% set show_auth_buttons = true %}
+{% set compact_footer = true %}
+{% set search_placeholder = "Tìm kiếm mã nguồn, mẫu website..." %}
+
+{% block title %}{{ product.title }} | CodeMarket{% endblock %}
+
+{% block head %}{% endblock %}
+
+{% block content %}
+<main class="container">
+  <div class="breadcrumb">
+    <a href="index.html">Trang chủ</a> <span>/</span>
+    <a href="catalog.html">Kho giao diện</a> <span>/</span>
+    <strong>{{ product.short_title }}</strong>
+  </div>
+
+  <div class="detail-grid">
+    <div>
+      <div class="showcase-frame">
+        <div class="desktop-mockup">
+          <div class="browser-bar">
+            <div class="b-dots">
+              <span style="background:#EF4444;"></span><span style="background:#F59E0B;"></span><span style="background:#10B981;"></span>
+            </div>
+            <div class="b-url" id="previewUrl">codemarket.vn/sweet-bites</div>
+          </div>
+          <div class="mockup-content">
+            <div class="mc-nav">
+              <strong style="color:#BE185D; font-size:12px;">🎂 Sweet Bites</strong>
+              <div style="display:flex; gap:10px; color:#64748B;">
+                <span>Trang chủ</span><span>Sản phẩm</span><span>Liên hệ</span>
+                <span style="background:#DB2777; color:#fff; padding:2px 7px; border-radius:4px;">Giỏ hàng</span>
+              </div>
+            </div>
+            <div class="mc-hero">
+              <div>
+                <h2>Tiệm Bánh Sinh Nhật Sweet Bites</h2>
+                <p>Mẫu giao diện bán hàng bánh kem hiện đại, đặt bánh theo yêu cầu và thanh toán trực tuyến.</p>
+                <span class="mc-btn-pink">Đặt hàng ngay</span>
+              </div>
+              <div class="mc-cake-art">🎂</div>
+            </div>
+            <div class="mc-products">
+              {% for p in product.sample_items %}
+              <div class="mc-prod">
+                <div class="mc-prod-img">{{ p.icon }}</div>
+                <div style="font-size:8.5px; font-weight:700;">{{ p.name }}</div>
+                <div style="font-size:8px; color:#DB2777; font-weight:700;">{{ p.price }}</div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="mobile-mockup">
+          <div class="mob-notch"></div>
+          <div style="display:flex; justify-content:space-between; font-size:8px; font-weight:700; margin-bottom:6px; color:#BE185D;">
+            <span>Sweet Bites</span><span>☰</span>
+          </div>
+          <div class="mob-banner">
+            <div style="font-size:24px; margin-bottom:4px;">🎂</div>
+            <div style="font-size:9.5px; font-weight:800; color:#831843;">Tiệm Bánh Sinh Nhật</div>
+            <div style="font-size:7px; color:#9D174D; margin:3px 0 6px;">Đặt bánh nhanh trong 30 giây</div>
+            <span style="display:inline-block; background:#DB2777; color:#fff; font-size:7.5px; padding:3px 10px; border-radius:4px;">Đặt hàng ngay</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
+            <div style="background:#FFF1F2; border-radius:5px; height:32px; display:flex; align-items:center; justify-content:center; font-size:14px;">🍰</div>
+            <div style="background:#FFF1F2; border-radius:5px; height:32px; display:flex; align-items:center; justify-content:center; font-size:14px;">🧁</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="thumb-strip">
+        {% for tab in product.preview_tabs %}
+        <button type="button" class="thumb-item {{ 'active' if loop.first else '' }}" onclick="switchPreview(this, '{{ tab.url }}')">{{ tab.label }}</button>
+        {% endfor %}
+      </div>
+
+      <div class="feature-pills">
+        <div class="f-pill">📱 Giao diện Responsive</div>
+        <div class="f-pill">&lt;/&gt; Code sạch &amp; Chuẩn SEO</div>
+        <div class="f-pill">📘 Tài liệu hướng dẫn</div>
+      </div>
+      <div class="trust-line">✓ Đã kiểm duyệt • Hỗ trợ 24/7 • Cập nhật trọn đời</div>
+    </div>
+
+    <aside class="info-card">
+      <div class="cat-kicker">{{ product.kicker }}</div>
+      <h1 class="detail-title">{{ product.title }}</h1>
+      <p class="detail-desc">{{ product.desc }}</p>
+
+      <div class="detail-rating">
+        <span class="star">★</span>
+        <strong>{{ product.rating }}</strong>
+        <span>({{ product.reviews }} đánh giá)</span>
+        <span>•</span>
+        <span>{{ product.downloads }} lượt tải</span>
+      </div>
+
+      <div class="price-block">
+        <div class="price-main">{{ product.price }}</div>
+        <div class="price-sub">
+          <span class="price-old">{{ product.old_price }}</span>
+          <span class="discount-text">({{ product.discount }})</span>
+          <span class="lifetime-pill">Sở hữu vĩnh viễn</span>
+        </div>
+      </div>
+
+      <div class="tech-tags">
+        {% for t in product.tech %}
+        <span class="tech-tag">{{ t }}</span>
+        {% endfor %}
+      </div>
+
+      <div class="highlights-list">
+        {% for h in product.highlights %}
+          {{ check_item(h) }}
+        {% endfor %}
+      </div>
+
+      <div class="cta-row">
+        <button type="button" class="btn-demo-lg" onclick="openDemoModal('{{ product.title }}', '{{ product.tech | join(' • ') }}')">▶ Xem Demo</button>
+        <button type="button" class="btn-zalo-lg" onclick="openZaloModal('{{ product.title }} ({{ product.price }})')">💬 Liên hệ Zalo mua ngay</button>
+      </div>
+
+      <div class="meta-box">
+        <div>Nhà phát triển: <strong>{{ product.author }}</strong></div>
+        <div>Cập nhật: <strong>{{ product.updated }}</strong></div>
+        <div>Bản quyền: <strong>{{ product.license }}</strong></div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="tabs-section">
+    <div class="tabs-card">
+      <div class="tabs-header">
+        <button type="button" class="tab-btn active" onclick="switchTab(this, 'tab-desc')">Mô tả chi tiết</button>
+        <button type="button" class="tab-btn" onclick="switchTab(this, 'tab-features')">Tính năng nổi bật</button>
+        <button type="button" class="tab-btn" onclick="switchTab(this, 'tab-tech')">Cấu trúc &amp; Công nghệ</button>
+        <button type="button" class="tab-btn" onclick="switchTab(this, 'tab-reviews')">Đánh giá ({{ product.reviews }})</button>
+      </div>
+      <div id="tab-desc" class="tab-panel active">
+        <p><strong>Sweet Bites</strong> là bộ mã nguồn website thương mại điện tử thiết kế chuyên biệt cho các tiệm bánh sinh nhật, bánh kem, tiệm trà bánh và cửa hàng quà tặng.</p>
+        <ul>
+          <li>Tối ưu hoàn hảo cho cả Desktop, Tablet và Mobile (chuẩn Mobile-First).</li>
+          <li>Hỗ trợ khách hàng chọn size bánh, ghi lời chúc lên bánh và chọn khung giờ giao hàng.</li>
+          <li>Tích hợp sẵn trang quản trị đơn hàng, thêm/sửa/xóa sản phẩm và quản lý mã giảm giá.</li>
+        </ul>
+      </div>
+      <div id="tab-features" class="tab-panel">
+        <ul>
+          <li><strong>Giỏ hàng &amp; Checkout thông minh:</strong> Cập nhật số lượng real-time, tính phí ship tự động.</li>
+          <li><strong>Thông báo đơn hàng:</strong> Gửi thông báo đơn mới về Email và Telegram/Zalo OA.</li>
+          <li><strong>SEO Friendly:</strong> Hỗ trợ thẻ meta động, OpenGraph và Sitemap XML tự động.</li>
+        </ul>
+      </div>
+      <div id="tab-tech" class="tab-panel">
+        <ul>
+          <li><strong>Frontend:</strong> Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS.</li>
+          <li><strong>Backend &amp; API:</strong> Next.js Route Handlers / Node.js, tích hợp Stripe &amp; VietQR.</li>
+          <li><strong>Triển khai:</strong> Chạy tốt trên Vercel, Netlify hoặc VPS Ubuntu với Docker/PM2.</li>
+        </ul>
+      </div>
+      <div id="tab-reviews" class="tab-panel">
+        <p><strong>★★★★★ {{ product.rating }}/5</strong> dựa trên {{ product.reviews }} khách hàng đã mua và triển khai.</p>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function switchPreview(btn, url) {
+    document.querySelectorAll('.thumb-item').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('previewUrl').textContent = url;
+  }
+  function switchTab(btn, panelId) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(panelId).classList.add('active');
+  }
+</script>
+{% endblock %}
