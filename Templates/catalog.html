@@ -2,11 +2,7 @@
 {% from "macros/components.html" import template_card %}
 
 {% set active_page = "catalog" %}
-{% set brand_name = "CodeMarket" %}
-{% set show_brand_badge = true %}
 {% set show_auth_buttons = true %}
-{% set show_seller_link = true %}
-{% set search_id = "catalogSearch" %}
 
 {% block title %}Kho Giao Diện &amp; Mã Nguồn — CodeMarket VN{% endblock %}
 
@@ -63,7 +59,7 @@
     <div>
       <div class="catalog-topbar">
         <div class="breadcrumb">
-          <a href="index.html">Trang chủ</a> <span>&gt;</span> <strong>Kho giao diện</strong>
+          <a href="{{ url_for('pages.home') }}">Trang chủ</a> <span>&gt;</span> <strong>Kho giao diện</strong>
         </div>
         <div class="topbar-controls">
           <span class="result-count" id="resultCount">Hiển thị {{ all_templates | length }} mẫu mã nguồn</span>
@@ -78,7 +74,7 @@
 
       <div class="cards-grid" id="catalogGrid">
         {% for item in all_templates %}
-          {{ template_card(item, buy_style="solid") }}
+          {{ template_card(item, show_actions=false) }}
         {% endfor %}
       </div>
 

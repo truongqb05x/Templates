@@ -3,7 +3,7 @@
     {% if not compact_footer %}
     <div class="footer-grid">
       <div>
-        <a href="index.html" class="brand">
+        <a href="{{ url_for('pages.home') }}" class="brand">
           <span class="brand-icon">&lt;/&gt;</span>
           <span>CodeMarket VN</span>
         </a>
@@ -15,20 +15,20 @@
       <div class="footer-col">
         <h4>Danh Mục Mẫu</h4>
         <ul>
-          <li><a href="catalog.html">Website Bánh Sinh Nhật</a></li>
-          <li><a href="catalog.html">Website Tiệm Nail &amp; Spa</a></li>
-          <li><a href="catalog.html">Website Gia Sư &amp; Đặt Lịch</a></li>
-          <li><a href="catalog.html">Tất cả 48+ mẫu</a></li>
+          <li><a href="{{ url_for('pages.catalog') }}">Website Bánh Sinh Nhật</a></li>
+          <li><a href="{{ url_for('pages.catalog') }}">Website Tiệm Nail &amp; Spa</a></li>
+          <li><a href="{{ url_for('pages.catalog') }}">Website Gia Sư &amp; Đặt Lịch</a></li>
+          <li><a href="{{ url_for('pages.catalog') }}">Tất cả 48+ mẫu</a></li>
         </ul>
       </div>
 
       <div class="footer-col">
         <h4>Thông Tin &amp; Hỗ Trợ</h4>
         <ul>
-          <li><a href="index.html#docs">Tài liệu cài đặt</a></li>
-          <li><a href="index.html#pricing">Bảng giá triển khai</a></li>
-          <li><a href="index.html#faq">Câu hỏi thường gặp</a></li>
-          <li><a href="index.html#docs">Chính sách bảo hành</a></li>
+          <li><a href="{{ url_for('pages.home') }}#docs">Tài liệu cài đặt</a></li>
+          <li><a href="{{ url_for('pages.home') }}#pricing">Bảng giá triển khai</a></li>
+          <li><a href="{{ url_for('pages.home') }}#faq">Câu hỏi thường gặp</a></li>
+          <li><a href="{{ url_for('pages.home') }}#docs">Chính sách bảo hành</a></li>
         </ul>
       </div>
 
@@ -46,9 +46,9 @@
     <div class="footer-bottom">
       <span>&copy; 2026 CodeMarket VN. All rights reserved.</span>
       <div style="display:flex; gap:18px;">
-        <a href="index.html">Trang chủ</a>
-        <a href="catalog.html">Kho giao diện</a>
-        <a href="index.html#pricing">Bảng giá</a>
+        <a href="{{ url_for('pages.home') }}">Trang chủ</a>
+        <a href="{{ url_for('pages.catalog') }}">Kho giao diện</a>
+        <a href="{{ url_for('pages.home') }}#pricing">Bảng giá</a>
       </div>
     </div>
   </div>

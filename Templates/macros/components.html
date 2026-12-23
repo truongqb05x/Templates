@@ -7,7 +7,7 @@
 </div>
 {% endmacro %}
 
-{% macro template_card(item, buy_style="outline") %}
+{% macro template_card(item, buy_style="outline", show_actions=true) %}
 <article class="template-card"
          data-category="{{ item.category }}"
          data-cat="{{ item.category }}"
@@ -16,7 +16,7 @@
          data-rating="{{ item.rating }}"
          data-title="{{ item.title | lower }}"
          data-search="{{ (item.title ~ ' ' ~ (item.tech | join(' '))) | lower }}">
-  <a href="{{ item.detail_url | default('detail.html') }}" class="card-preview {{ item.theme_class }}">
+  <a href="{{ item.detail_url | default(url_for('pages.detail')) }}" class="card-preview {{ item.theme_class }}">
     <div class="mini-screen">
       <div class="ms-head">
         <span style="color:{{ item.brand_color }};">{{ item.brand }}</span>
@@ -34,7 +34,7 @@
     </div>
   </a>
   <div class="card-body">
-    <a href="{{ item.detail_url | default('detail.html') }}" class="card-title">{{ item.title }}</a>
+    <a href="{{ item.detail_url | default(url_for('pages.detail')) }}" class="card-title">{{ item.title }}</a>
     <div class="tech-tags">
       {% for t in item.tech %}
       <span class="tech-tag">{{ t }}</span>
@@ -42,6 +42,7 @@
     </div>
     <div class="card-price-row">
       <span class="card-price">{{ item.price }}</span>
+      {% if show_actions %}
       <div class="card-actions">
         <button type="button" class="btn-outline" onclick="openDemoModal('{{ item.title }}', '{{ item.tech | join(' • ') }}')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -64,6 +65,7 @@
         </button>
         {% endif %}
       </div>
+      {% endif %}
     </div>
     <div class="card-rating">
       <span class="star">★</span>

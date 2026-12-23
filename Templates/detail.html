@@ -2,10 +2,7 @@
 {% from "macros/components.html" import check_item %}
 
 {% set active_page = "catalog" %}
-{% set brand_name = "CodeMarket" %}
 {% set show_auth_buttons = true %}
-{% set compact_footer = true %}
-{% set search_placeholder = "Tìm kiếm mã nguồn, mẫu website..." %}
 
 {% block title %}{{ product.title }} | CodeMarket{% endblock %}
 
@@ -14,8 +11,8 @@
 {% block content %}
 <main class="container">
   <div class="breadcrumb">
-    <a href="index.html">Trang chủ</a> <span>/</span>
-    <a href="catalog.html">Kho giao diện</a> <span>/</span>
+    <a href="{{ url_for('pages.home') }}">Trang chủ</a> <span>/</span>
+    <a href="{{ url_for('pages.catalog') }}">Kho giao diện</a> <span>/</span>
     <strong>{{ product.short_title }}</strong>
   </div>
 

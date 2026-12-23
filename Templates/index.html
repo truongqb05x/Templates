@@ -2,7 +2,7 @@
 {% from "macros/components.html" import template_card, check_item %}
 
 {% set active_page = "home" %}
-{% set show_home_filters = true %}
+{% set show_auth_buttons = true %}
 
 {% block title %}CodeMarket VN — Kho Mã Nguồn Website Chuyên Nghiệp{% endblock %}
 
@@ -114,11 +114,11 @@
         <h2 class="section-title">Mẫu Mã Nguồn Nổi Bật</h2>
         <p class="section-subtitle">Giải pháp sẵn sàng triển khai, tối ưu bởi chuyên gia lập trình</p>
       </div>
-      <a href="catalog.html" class="view-all-link">Xem Tất Cả (48)</a>
+      <a href="{{ url_for('pages.catalog') }}" class="view-all-link">Xem Tất Cả (48)</a>
     </div>
     <div class="cards-grid" id="cardsGrid">
       {% for item in featured_templates %}
-        {{ template_card(item, buy_style="outline") }}
+        {{ template_card(item, show_actions=false) }}
       {% endfor %}
     </div>
   </div>
@@ -127,18 +127,40 @@
 <!-- Benefits / Docs -->
 <section id="docs" class="docs-section">
   <div class="container">
-    <div class="section-center-head">
-      <h2 class="section-title">Tại Sao Chọn CodeMarket VN?</h2>
-      <p class="section-subtitle">Mỗi bộ mã nguồn đều được kiểm duyệt kỹ về kiến trúc, bảo mật và kèm tài liệu hướng dẫn chi tiết.</p>
-    </div>
-    <div class="features-grid">
-      {% for feat in features %}
-      <div class="feature-box">
-        <div class="feature-icon">{{ feat.icon }}</div>
-        <h3>{{ feat.title }}</h3>
-        <p>{{ feat.desc }}</p>
+    <div class="docs-split">
+      <div class="docs-intro">
+        <span class="docs-eyebrow">Quy trình &amp; Cam kết</span>
+        <h2 class="docs-heading">Tại sao chọn CodeMarket VN?</h2>
+        <p class="docs-lead">
+          Tập trung vào tính thực tế: code chạy ổn định ngay khi tải về, tài liệu rõ ràng và có người hỗ trợ kỹ thuật khi bạn cần.
+        </p>
+        <div class="docs-stats" id="docsStats">
+          <div class="docs-stat">
+            <strong class="count-up" data-target="48" data-suffix="+">48+</strong>
+            <span>Mẫu sẵn sàng</span>
+          </div>
+          <div class="docs-stat">
+            <strong class="count-up" data-target="5" data-suffix=" phút">5 phút</strong>
+            <span>Bàn giao code</span>
+          </div>
+          <div class="docs-stat">
+            <strong class="count-up" data-target="100" data-suffix="%">100%</strong>
+            <span>Open source</span>
+          </div>
+        </div>
       </div>
-      {% endfor %}
+
+      <div class="docs-list">
+        {% for feat in features %}
+        <div class="docs-row">
+          <span class="docs-num">{{ feat.num }}</span>
+          <div class="docs-row-body">
+            <h3>{{ feat.title }}</h3>
+            <p>{{ feat.desc }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
     </div>
   </div>
 </section>
@@ -245,32 +267,38 @@
     }
   }
 
-  // Subtle 3D parallax on hero illustration
-  const heroVisual = document.querySelector('.hero-visual');
-  const parallaxLayers = [
-    { el: document.querySelector('.illus-code-win'), depth: 8 },
-    { el: document.querySelector('.illus-dash-win'), depth: 14 },
-    { el: document.querySelector('.illus-float-left'), depth: 22 },
-    { el: document.querySelector('.illus-float-center'), depth: 18 },
-    { el: document.querySelector('.illus-float-right-top'), depth: 24 },
-    { el: document.querySelector('.illus-float-right-bot'), depth: 20 },
-  ];
+  // Count-up animation when scrolling to stats
+  const statsContainer = document.getElementById('docsStats');
+  if (statsContainer && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const counters = statsContainer.querySelectorAll('.count-up');
+    const animateCounter = (el) => {
+      const target = Number(el.dataset.target || 0);
+      const suffix = el.dataset.suffix || '';
+      const duration = 1100;
+      const start = performance.now();
 
-  if (heroVisual && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-    heroVisual.addEventListener('mousemove', (e) => {
-      const rect = heroVisual.getBoundingClientRect();
-      const nx = (e.clientX - rect.left) / rect.width - 0.5;
-      const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      parallaxLayers.forEach(({ el, depth }) => {
-        if (el) el.style.margin = `${ny * depth}px 0 0 ${nx * depth}px`;
-      });
-    });
+      const step = (now) => {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = `${Math.round(target * eased)}${suffix}`;
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
 
-    heroVisual.addEventListener('mouseleave', () => {
-      parallaxLayers.forEach(({ el }) => {
-        if (el) el.style.margin = '0';
+    const observer = new IntersectionObserver((entries, obs) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          statsContainer.classList.add('is-visible');
+          counters.forEach((el, idx) => {
+            setTimeout(() => animateCounter(el), idx * 140);
+          });
+          obs.disconnect();
+        }
       });
-    });
+    }, { threshold: 0.35 });
+
+    observer.observe(statsContainer);
   }
 </script>
 {% endblock %}

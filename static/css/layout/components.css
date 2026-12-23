@@ -5,14 +5,8 @@
   border-radius: 16px;
   overflow: hidden;
   box-shadow: var(--shadow-card);
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
   display: flex;
   flex-direction: column;
-}
-
-.template-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-card-hover);
 }
 
 .card-preview {
