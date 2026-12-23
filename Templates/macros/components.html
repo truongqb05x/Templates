@@ -17,19 +17,47 @@
          data-title="{{ item.title | lower }}"
          data-search="{{ (item.title ~ ' ' ~ (item.tech | join(' '))) | lower }}">
   <a href="{{ item.detail_url | default(url_for('pages.detail')) }}" class="card-preview {{ item.theme_class }}">
-    <div class="mini-screen">
-      <div class="ms-head">
-        <span style="color:{{ item.brand_color }};">{{ item.brand }}</span>
-        <span style="color:#64748B;">{{ item.badge }}</span>
+    <div class="card-desktop-mockup">
+      <div class="card-browser-bar">
+        <div class="cb-dots">
+          <span style="background:#EF4444;"></span>
+          <span style="background:#F59E0B;"></span>
+          <span style="background:#10B981;"></span>
+        </div>
+        <div class="cb-url">codemarket.vn/{{ item.category }}</div>
       </div>
-      <div class="ms-hero" style="background:{{ item.hero_bg }};">
-        <h4 style="color:{{ item.title_color }};">{{ item.preview_title }}</h4>
-        <p style="color:{{ item.brand_color }};">{{ item.preview_sub }}</p>
+      <div class="card-mockup-body">
+        <div class="ms-head">
+          <span style="color:{{ item.brand_color }};">{{ item.icons[0] }} {{ item.brand }}</span>
+          <span class="ms-badge" style="background:{{ item.brand_color }};">{{ item.badge }}</span>
+        </div>
+        <div class="ms-hero" style="background:{{ item.hero_bg }};">
+          <div>
+            <h4 style="color:{{ item.title_color }};">{{ item.preview_title }}</h4>
+            <p style="color:{{ item.brand_color }};">{{ item.preview_sub }}</p>
+          </div>
+          <div class="ms-hero-art" style="background:{{ item.box_bg }};">{{ item.icons[0] }}</div>
+        </div>
+        <div class="ms-row">
+          {% for icon in item.icons %}
+          <div class="ms-box" style="background:{{ item.box_bg }};">{{ icon }}</div>
+          {% endfor %}
+        </div>
       </div>
-      <div class="ms-row">
-        {% for icon in item.icons %}
-        <div class="ms-box" style="background:{{ item.box_bg }};">{{ icon }}</div>
-        {% endfor %}
+    </div>
+
+    <div class="card-mobile-mockup" aria-hidden="true">
+      <div class="card-mob-notch"></div>
+      <div class="card-mob-head" style="color:{{ item.brand_color }};">
+        <span>{{ item.brand }}</span><span>☰</span>
+      </div>
+      <div class="card-mob-banner" style="background:{{ item.hero_bg }};">
+        <div style="font-size:13px;line-height:1.1;">{{ item.icons[0] }}</div>
+        <div style="font-size:6.5px;font-weight:700;color:{{ item.title_color }};">{{ item.badge }}</div>
+      </div>
+      <div class="card-mob-grid">
+        <div style="background:{{ item.box_bg }};">{{ item.icons[1] }}</div>
+        <div style="background:{{ item.box_bg }};">{{ item.icons[2] }}</div>
       </div>
     </div>
   </a>

@@ -17,10 +17,6 @@
         <p class="hero-subtitle">
           Sẵn sàng triển khai cho doanh nghiệp. Mẫu website, hệ thống đặt lịch và SaaS đầy đủ tài liệu, tối ưu hóa hiệu năng, dễ dàng tùy chỉnh.
         </p>
-        <form class="hero-form" onsubmit="handleHeroSubmit(event)">
-          <input id="heroInput" class="hero-input" type="text" placeholder="Nhập email của bạn hoặc tìm kiếm..." />
-          <button type="submit" class="btn-explore">Khám phá ngay</button>
-        </form>
         <div class="hero-features">
           {{ check_item("Mã Nguồn Đã Xác Minh") }}
           {{ check_item("Hỗ Trợ 24/7") }}
@@ -116,8 +112,18 @@
       </div>
       <a href="{{ url_for('pages.catalog') }}" class="view-all-link">Xem Tất Cả (48)</a>
     </div>
+
+    <div class="home-cat-tabs" role="tablist" aria-label="Phân loại mẫu mã nguồn">
+      {% for cat in categories if cat.slug != 'saas' %}
+      <button type="button" class="home-cat-tab {{ 'active' if loop.first else '' }}" data-category="{{ cat.slug }}">
+        <span>{{ cat.name }}</span>
+        <span class="home-cat-count">{{ cat.count }}</span>
+      </button>
+      {% endfor %}
+    </div>
+
     <div class="cards-grid" id="cardsGrid">
-      {% for item in featured_templates %}
+      {% for item in all_templates %}
         {{ template_card(item, show_actions=false) }}
       {% endfor %}
     </div>
@@ -184,7 +190,6 @@
             {{ check_item(pt) }}
           {% endfor %}
         </div>
-        <button type="button" class="btn-pricing" onclick="openZaloModal('{{ plan.name }} ({{ plan.price }})')">{{ plan.cta }}</button>
       </div>
       {% endfor %}
     </div>
@@ -218,9 +223,9 @@
     <div class="cta-banner">
       <div>
         <h2>Sẵn sàng ra mắt website chuyên nghiệp của bạn?</h2>
-        <p>Nhắn tin ngay qua Zalo để xem demo trực tiếp, nhận tư vấn chọn mẫu phù hợp và ưu đãi triển khai hôm nay.</p>
+        <p>Liên hệ tư vấn để xem demo trực tiếp, nhận hỗ trợ chọn mẫu phù hợp và ưu đãi triển khai hôm nay.</p>
       </div>
-      <button type="button" class="btn-cta-white" onclick="openZaloModal('Tư vấn &amp; Xem Demo trực tiếp')">Liên hệ Zalo ngay</button>
+      <button type="button" class="btn-cta-white" onclick="openModal('Liên hệ tư vấn', 'Đội ngũ CodeMarket VN sẵn sàng tư vấn chọn mẫu phù hợp, gửi demo trực tiếp và báo giá ưu đãi hôm nay.')">Liên hệ tư vấn</button>
     </div>
   </div>
 </section>
@@ -228,14 +233,13 @@
 
 {% block scripts %}
 <script>
-  const filterButtons = document.querySelectorAll('.filter-btn');
+  const filterButtons = document.querySelectorAll('.home-cat-tab');
   const cards = document.querySelectorAll('#cardsGrid .template-card');
   const navSearchInput = document.getElementById('navSearchInput');
-  const heroInput = document.getElementById('heroInput');
   let activeCategory = 'all';
 
   function applyFilters() {
-    const query = (navSearchInput.value || '').trim().toLowerCase();
+    const query = (navSearchInput ? navSearchInput.value : '').trim().toLowerCase();
     cards.forEach((card) => {
       const matchesCat = activeCategory === 'all' || card.dataset.category === activeCategory;
       const matchesSearch = !query || card.dataset.search.includes(query);
@@ -253,19 +257,6 @@
   });
 
   if (navSearchInput) navSearchInput.addEventListener('input', applyFilters);
-
-  function handleHeroSubmit(e) {
-    e.preventDefault();
-    const val = heroInput.value.trim();
-    if (val.includes('@')) {
-      openModal('Đăng ký nhận ưu đãi thành công', `Chúng tôi đã ghi nhận email ${val} và sẽ gửi bộ tài liệu mã nguồn mới nhất.`);
-      heroInput.value = '';
-    } else if (navSearchInput) {
-      navSearchInput.value = val;
-      applyFilters();
-      document.getElementById('templates').scrollIntoView({ behavior: 'smooth' });
-    }
-  }
 
   // Count-up animation when scrolling to stats
   const statsContainer = document.getElementById('docsStats');

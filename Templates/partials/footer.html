@@ -1,53 +1,55 @@
 <footer class="site-footer">
   <div class="container">
-    {% if not compact_footer %}
-    <div class="footer-grid">
-      <div>
-        <a href="{{ url_for('pages.home') }}" class="brand">
+    <div class="footer-top">
+      <div class="footer-brand-col">
+        <a href="{{ url_for('pages.home') }}" class="brand footer-brand">
           <span class="brand-icon">&lt;/&gt;</span>
-          <span>CodeMarket VN</span>
+          <span class="brand-text">CodeMarket VN</span>
         </a>
         <p class="footer-brand-desc">
-          Nền tảng cung cấp mã nguồn website, hệ thống đặt lịch và SaaS chuẩn chỉnh, tối ưu hiệu năng cho doanh nghiệp Việt Nam.
+          Kho mã nguồn website, hệ thống đặt lịch và SaaS chuẩn cấu trúc, tối ưu hiệu năng cho doanh nghiệp Việt Nam.
         </p>
       </div>
 
-      <div class="footer-col">
-        <h4>Danh Mục Mẫu</h4>
-        <ul>
-          <li><a href="{{ url_for('pages.catalog') }}">Website Bánh Sinh Nhật</a></li>
-          <li><a href="{{ url_for('pages.catalog') }}">Website Tiệm Nail &amp; Spa</a></li>
-          <li><a href="{{ url_for('pages.catalog') }}">Website Gia Sư &amp; Đặt Lịch</a></li>
-          <li><a href="{{ url_for('pages.catalog') }}">Tất cả 48+ mẫu</a></li>
-        </ul>
-      </div>
+      <div class="footer-links-grid">
+        <div class="footer-col">
+          <h4>Danh mục</h4>
+          <ul>
+            <li><a href="{{ url_for('pages.catalog') }}">Bánh sinh nhật</a></li>
+            <li><a href="{{ url_for('pages.catalog') }}">Nail &amp; Làm đẹp</a></li>
+            <li><a href="{{ url_for('pages.catalog') }}">Gia sư &amp; Giáo dục</a></li>
+            <li><a href="{{ url_for('pages.catalog') }}">Tất cả 48+ mẫu</a></li>
+          </ul>
+        </div>
 
-      <div class="footer-col">
-        <h4>Thông Tin &amp; Hỗ Trợ</h4>
-        <ul>
-          <li><a href="{{ url_for('pages.home') }}#docs">Tài liệu cài đặt</a></li>
-          <li><a href="{{ url_for('pages.home') }}#pricing">Bảng giá triển khai</a></li>
-          <li><a href="{{ url_for('pages.home') }}#faq">Câu hỏi thường gặp</a></li>
-          <li><a href="{{ url_for('pages.home') }}#docs">Chính sách bảo hành</a></li>
-        </ul>
-      </div>
+        <div class="footer-col">
+          <h4>Tài nguyên</h4>
+          <ul>
+            <li><a href="{{ url_for('pages.home') }}#docs">Tài liệu cài đặt</a></li>
+            <li><a href="{{ url_for('pages.home') }}#pricing">Bảng giá triển khai</a></li>
+            <li><a href="{{ url_for('pages.home') }}#faq">Câu hỏi thường gặp</a></li>
+            <li><a href="{{ url_for('pages.home') }}#docs">Chính sách bảo hành</a></li>
+          </ul>
+        </div>
 
-      <div class="footer-col">
-        <h4>Kết Nối</h4>
-        <ul>
-          <li><a href="javascript:void(0)" onclick="openZaloModal('Hỗ trợ khách hàng CodeMarket VN')">Zalo: 09xx.xxx.xxx</a></li>
-          <li><a href="mailto:support@codemarket.vn">support@codemarket.vn</a></li>
-          <li><a href="javascript:void(0)">Hỗ trợ: 08:00 - 22:00 hằng ngày</a></li>
-        </ul>
+        <div class="footer-col">
+          <h4>Liên hệ</h4>
+          <ul>
+            <li><a href="javascript:void(0)" onclick="openZaloModal('Hỗ trợ khách hàng CodeMarket VN')">Zalo: 09xx.xxx.xxx</a></li>
+            <li><a href="mailto:support@codemarket.vn">support@codemarket.vn</a></li>
+            <li><span>08:00 – 22:00 hằng ngày</span></li>
+          </ul>
+        </div>
       </div>
     </div>
-    {% endif %}
 
     <div class="footer-bottom">
       <span>&copy; 2026 CodeMarket VN. All rights reserved.</span>
-      <div style="display:flex; gap:18px;">
+      <div class="footer-bottom-links">
         <a href="{{ url_for('pages.home') }}">Trang chủ</a>
+        <span aria-hidden="true">·</span>
         <a href="{{ url_for('pages.catalog') }}">Kho giao diện</a>
+        <span aria-hidden="true">·</span>
         <a href="{{ url_for('pages.home') }}#pricing">Bảng giá</a>
       </div>
     </div>

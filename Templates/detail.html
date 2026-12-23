@@ -26,7 +26,7 @@
             </div>
             <div class="b-url" id="previewUrl">codemarket.vn/sweet-bites</div>
           </div>
-          <div class="mockup-content">
+          <div class="mockup-content" id="previewContent">
             <div class="mc-nav">
               <strong style="color:#BE185D; font-size:12px;">🎂 Sweet Bites</strong>
               <div style="display:flex; gap:10px; color:#64748B;">
@@ -56,25 +56,27 @@
 
         <div class="mobile-mockup">
           <div class="mob-notch"></div>
-          <div style="display:flex; justify-content:space-between; font-size:8px; font-weight:700; margin-bottom:6px; color:#BE185D;">
-            <span>Sweet Bites</span><span>☰</span>
-          </div>
-          <div class="mob-banner">
-            <div style="font-size:24px; margin-bottom:4px;">🎂</div>
-            <div style="font-size:9.5px; font-weight:800; color:#831843;">Tiệm Bánh Sinh Nhật</div>
-            <div style="font-size:7px; color:#9D174D; margin:3px 0 6px;">Đặt bánh nhanh trong 30 giây</div>
-            <span style="display:inline-block; background:#DB2777; color:#fff; font-size:7.5px; padding:3px 10px; border-radius:4px;">Đặt hàng ngay</span>
-          </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
-            <div style="background:#FFF1F2; border-radius:5px; height:32px; display:flex; align-items:center; justify-content:center; font-size:14px;">🍰</div>
-            <div style="background:#FFF1F2; border-radius:5px; height:32px; display:flex; align-items:center; justify-content:center; font-size:14px;">🧁</div>
+          <div class="mobile-mockup-inner" id="mobilePreviewContent">
+            <div style="display:flex; justify-content:space-between; font-size:8px; font-weight:700; margin-bottom:6px; color:#BE185D;">
+              <span>Sweet Bites</span><span>☰</span>
+            </div>
+            <div class="mob-banner">
+              <div style="font-size:24px; margin-bottom:4px;">🎂</div>
+              <div style="font-size:9.5px; font-weight:800; color:#831843;">Tiệm Bánh Sinh Nhật</div>
+              <div style="font-size:7px; color:#9D174D; margin:3px 0 6px;">Đặt bánh nhanh trong 30 giây</div>
+              <span style="display:inline-block; background:#DB2777; color:#fff; font-size:7.5px; padding:3px 10px; border-radius:4px;">Đặt hàng ngay</span>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
+              <div style="background:#FFF1F2; border-radius:5px; height:32px; display:flex; align-items:center; justify-content:center; font-size:14px;">🍰</div>
+              <div style="background:#FFF1F2; border-radius:5px; height:32px; display:flex; align-items:center; justify-content:center; font-size:14px;">🧁</div>
+            </div>
           </div>
         </div>
       </div>
 
       <div class="thumb-strip">
         {% for tab in product.preview_tabs %}
-        <button type="button" class="thumb-item {{ 'active' if loop.first else '' }}" onclick="switchPreview(this, '{{ tab.url }}')">{{ tab.label }}</button>
+        <button type="button" class="thumb-item {{ 'active' if loop.first else '' }}" onclick="switchPreview(this, '{{ tab.url }}', {{ loop.index0 }})">{{ tab.label }}</button>
         {% endfor %}
       </div>
 
@@ -83,7 +85,6 @@
         <div class="f-pill">&lt;/&gt; Code sạch &amp; Chuẩn SEO</div>
         <div class="f-pill">📘 Tài liệu hướng dẫn</div>
       </div>
-      <div class="trust-line">✓ Đã kiểm duyệt • Hỗ trợ 24/7 • Cập nhật trọn đời</div>
     </div>
 
     <aside class="info-card">
@@ -100,11 +101,34 @@
       </div>
 
       <div class="price-block">
-        <div class="price-main">{{ product.price }}</div>
+        <div class="price-main" id="detailPriceMain">149.000₫</div>
         <div class="price-sub">
-          <span class="price-old">{{ product.old_price }}</span>
-          <span class="discount-text">({{ product.discount }})</span>
-          <span class="lifetime-pill">Sở hữu vĩnh viễn</span>
+          <span class="price-old" id="detailPriceOld">199.000₫</span>
+          <span class="discount-text" id="detailDiscount">(-25%)</span>
+          <span class="lifetime-pill" id="detailPlanPill">Thuê 1 tháng • Kèm Hosting &amp; SSL</span>
+        </div>
+      </div>
+
+      <!-- Purchase Type & Month Selector -->
+      <div class="plan-box">
+        <div class="plan-label">Hình thức sử dụng</div>
+        <div class="plan-type-tabs">
+          <button type="button" class="plan-type-btn active" data-plan="monthly" onclick="selectPlanType('monthly', this)">
+            Thuê theo tháng
+          </button>
+          <button type="button" class="plan-type-btn" data-plan="lifetime" onclick="selectPlanType('lifetime', this)">
+            Mua vĩnh viễn
+          </button>
+        </div>
+
+        <div class="month-picker" id="monthPicker" style="display:block;">
+          <div class="plan-label" style="margin-top:12px;">Thời hạn thuê</div>
+          <div class="month-options">
+            <button type="button" class="month-btn active" data-months="1" data-total="149.000₫" data-old="199.000₫" data-disc="-25%" onclick="selectMonths(this)">1 tháng</button>
+            <button type="button" class="month-btn" data-months="5" data-total="645.000₫" data-old="745.000₫" data-disc="-13%" onclick="selectMonths(this)">5 tháng</button>
+            <button type="button" class="month-btn" data-months="9" data-total="1.071.000₫" data-old="1.341.000₫" data-disc="-20%" onclick="selectMonths(this)">9 tháng</button>
+            <button type="button" class="month-btn" data-months="12" data-total="1.188.000₫" data-old="1.788.000₫" data-disc="-34%" onclick="selectMonths(this)">12 tháng</button>
+          </div>
         </div>
       </div>
 
@@ -121,14 +145,30 @@
       </div>
 
       <div class="cta-row">
-        <button type="button" class="btn-demo-lg" onclick="openDemoModal('{{ product.title }}', '{{ product.tech | join(' • ') }}')">▶ Xem Demo</button>
-        <button type="button" class="btn-zalo-lg" onclick="openZaloModal('{{ product.title }} ({{ product.price }})')">💬 Liên hệ Zalo mua ngay</button>
+        <button type="button" class="btn-demo-lg" onclick="openDemoModal('{{ product.title }}', '{{ product.tech | join(' • ') }}')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <span>Xem Demo</span>
+        </button>
+        <button type="button" class="btn-zalo-lg btn-add-cart" id="addToCartBtn" onclick="addSelectedToCart(this)">
+          <svg class="cart-btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <svg class="cart-btn-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span class="cart-btn-label">Thêm vào giỏ hàng</span>
+        </button>
       </div>
 
-      <div class="meta-box">
-        <div>Nhà phát triển: <strong>{{ product.author }}</strong></div>
-        <div>Cập nhật: <strong>{{ product.updated }}</strong></div>
-        <div>Bản quyền: <strong>{{ product.license }}</strong></div>
+      <div class="post-add-bar" id="postAddBar" style="display:none;">
+        <span class="post-add-text">✓ Đã thêm vào giỏ hàng</span>
+        <button type="button" class="btn-checkout-now" onclick="openCartModal()">
+          Tiến hành thanh toán &rarr;
+        </button>
       </div>
     </aside>
   </div>
@@ -173,16 +213,199 @@
 
 {% block scripts %}
 <script>
-  function switchPreview(btn, url) {
+  const previewScreens = [
+    {
+      desktop: document.getElementById('previewContent').innerHTML,
+      mobile: document.getElementById('mobilePreviewContent').innerHTML,
+    },
+    {
+      desktop: `
+        <div class="mc-nav"><strong style="color:#BE185D;font-size:12px;">🎂 Sweet Bites</strong><span style="color:#64748B;">Sản phẩm / Bánh Kem Dâu</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1.15fr;gap:14px;align-items:center;background:#FFF5F7;padding:14px;border-radius:10px;">
+          <div class="mc-cake-art" style="height:135px;">🍰</div>
+          <div>
+            <div style="font-size:15px;font-weight:800;color:#831843;margin-bottom:4px;">Bánh Kem Dâu Tươi</div>
+            <div style="font-size:13px;font-weight:800;color:#DB2777;margin-bottom:8px;">390.000₫</div>
+            <div style="display:flex;gap:5px;margin-bottom:10px;">
+              <span style="border:1px solid #DB2777;background:#FCE7F3;color:#831843;font-size:8px;padding:3px 7px;border-radius:4px;font-weight:700;">Size M (18cm)</span>
+              <span style="border:1px solid #E2E8F0;background:#fff;font-size:8px;padding:3px 7px;border-radius:4px;">Size L (22cm)</span>
+            </div>
+            <span class="mc-btn-pink">+ Thêm vào giỏ hàng</span>
+          </div>
+        </div>`,
+      mobile: `
+        <div style="font-size:8px;font-weight:700;color:#BE185D;margin-bottom:6px;">← Chi tiết bánh</div>
+        <div style="background:#FFF1F2;border-radius:8px;height:54px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:6px;">🍰</div>
+        <div style="font-size:9px;font-weight:800;color:#0F172A;">Bánh Kem Dâu Tươi</div>
+        <div style="font-size:9px;font-weight:800;color:#DB2777;margin:2px 0 6px;">390.000₫</div>
+        <div style="background:#DB2777;color:#fff;text-align:center;font-size:7.5px;padding:4px;border-radius:4px;font-weight:600;">Thêm vào giỏ</div>`
+    },
+    {
+      desktop: `
+        <div class="mc-nav"><strong style="color:#BE185D;font-size:12px;">🛒 Giỏ hàng (2)</strong><span style="color:#64748B;">Sweet Bites</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid #F1F5F9;border-radius:8px;">
+            <span style="font-size:10px;font-weight:700;">🍰 Bánh Kem Dâu Tươi x1</span><span style="font-size:10px;font-weight:700;color:#DB2777;">390.000₫</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid #F1F5F9;border-radius:8px;">
+            <span style="font-size:10px;font-weight:700;">🧁 Hộp Cupcake Bơ x1</span><span style="font-size:10px;font-weight:700;color:#DB2777;">250.000₫</span>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;background:#FFF5F7;padding:10px 12px;border-radius:8px;">
+          <strong style="font-size:11px;color:#831843;">Tổng cộng: 640.000₫</strong>
+          <span class="mc-btn-pink">Thanh toán ngay →</span>
+        </div>`,
+      mobile: `
+        <div style="font-size:8.5px;font-weight:800;color:#831843;margin-bottom:6px;">🛒 Giỏ hàng (2)</div>
+        <div style="border:1px solid #F1F5F9;border-radius:5px;padding:5px;font-size:7px;margin-bottom:4px;">🍰 Kem Dâu • <b>390k</b></div>
+        <div style="border:1px solid #F1F5F9;border-radius:5px;padding:5px;font-size:7px;margin-bottom:8px;">🧁 Cupcake • <b>250k</b></div>
+        <div style="font-size:8px;font-weight:800;color:#0F172A;margin-bottom:5px;">Tổng: 640.000₫</div>
+        <div style="background:#DB2777;color:#fff;text-align:center;font-size:7.5px;padding:4px;border-radius:4px;font-weight:600;">Thanh toán</div>`
+    },
+    {
+      desktop: `
+        <div class="mc-nav"><strong style="color:#BE185D;font-size:12px;">💳 Thanh toán đơn hàng</strong><span style="color:#10B981;font-weight:700;">SSL Bảo mật</span></div>
+        <div style="display:grid;grid-template-columns:1.2fr 0.8fr;gap:12px;">
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:5px;padding:6px 8px;font-size:9px;color:#475569;">Nguyễn Minh Thư • 0912 345 678</div>
+            <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:5px;padding:6px 8px;font-size:9px;color:#475569;">Giao lúc 18:00 • Ghi chữ: Happy Birthday</div>
+            <span class="mc-btn-pink" style="text-align:center;">Xác nhận đặt bánh</span>
+          </div>
+          <div style="background:#FFF5F7;border:1px solid #FBCFE8;border-radius:8px;padding:10px;text-align:center;">
+            <div style="font-size:22px;">📱</div>
+            <div style="font-size:8.5px;font-weight:700;color:#831843;">Quét mã VietQR</div>
+            <div style="font-size:10px;font-weight:800;color:#DB2777;margin-top:2px;">640.000₫</div>
+          </div>
+        </div>`,
+      mobile: `
+        <div style="font-size:8.5px;font-weight:800;color:#831843;margin-bottom:6px;">💳 Thanh toán</div>
+        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:4px;padding:4px;font-size:6.5px;margin-bottom:4px;">0912 345 678</div>
+        <div style="background:#FFF5F7;border-radius:5px;padding:6px;text-align:center;margin-bottom:6px;">
+          <div style="font-size:16px;">📱</div>
+          <div style="font-size:7px;font-weight:700;color:#DB2777;">VietQR • 640k</div>
+        </div>
+        <div style="background:#10B981;color:#fff;text-align:center;font-size:7.5px;padding:4px;border-radius:4px;font-weight:600;">Hoàn tất đơn</div>`
+    },
+    {
+      desktop: `
+        <div class="mc-nav"><strong style="color:#0F172A;font-size:12px;">⚙️ Admin Dashboard</strong><span style="color:#4F46E5;font-weight:700;">Quản trị viên</span></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;">
+          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:8px;"><div style="font-size:7.5px;color:#64748B;">Đơn hôm nay</div><strong style="font-size:13px;">28</strong></div>
+          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:8px;"><div style="font-size:7.5px;color:#64748B;">Doanh thu</div><strong style="font-size:13px;color:#10B981;">12.4M</strong></div>
+          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:8px;"><div style="font-size:7.5px;color:#64748B;">Khách mới</div><strong style="font-size:13px;color:#4F46E5;">14</strong></div>
+        </div>
+        <div style="border:1px solid #F1F5F9;border-radius:6px;padding:8px;font-size:9px;display:flex;justify-content:space-between;">
+          <span>#DH1042 • Bánh Kem Dâu</span><span style="color:#10B981;font-weight:700;">Đã thanh toán</span>
+        </div>`,
+      mobile: `
+        <div style="font-size:8px;font-weight:800;color:#0F172A;margin-bottom:6px;">⚙️ Admin</div>
+        <div style="background:#EEF2FF;border-radius:5px;padding:5px;margin-bottom:4px;font-size:7.5px;">Đơn hôm nay: <b>28</b></div>
+        <div style="background:#ECFDF5;border-radius:5px;padding:5px;margin-bottom:4px;font-size:7.5px;">Doanh thu: <b style="color:#059669;">12.4M</b></div>
+        <div style="border:1px solid #E2E8F0;border-radius:4px;padding:4px;font-size:6.5px;">#DH1042 • Đã giao</div>`
+    }
+  ];
+
+  function switchPreview(btn, url, index) {
     document.querySelectorAll('.thumb-item').forEach(t => t.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('previewUrl').textContent = url;
+
+    const desktopEl = document.getElementById('previewContent');
+    const mobileEl = document.getElementById('mobilePreviewContent');
+    const screen = previewScreens[index] || previewScreens[0];
+
+    desktopEl.classList.add('is-switching');
+    mobileEl.classList.add('is-switching');
+
+    setTimeout(() => {
+      desktopEl.innerHTML = screen.desktop;
+      mobileEl.innerHTML = screen.mobile;
+      desktopEl.classList.remove('is-switching');
+      mobileEl.classList.remove('is-switching');
+    }, 180);
   }
+
   function switchTab(btn, panelId) {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById(panelId).classList.add('active');
+  }
+
+  let selectedPlanType = 'monthly';
+  let selectedMonths = 1;
+  const lifetimePricing = {
+    total: '{{ product.price }}',
+    old: '{{ product.old_price }}',
+    disc: '({{ product.discount }})',
+    pill: 'Sở hữu vĩnh viễn'
+  };
+
+  function updateDetailPriceDisplay() {
+    const priceMain = document.getElementById('detailPriceMain');
+    const priceOld = document.getElementById('detailPriceOld');
+    const discount = document.getElementById('detailDiscount');
+    const pill = document.getElementById('detailPlanPill');
+
+    if (selectedPlanType === 'lifetime') {
+      priceMain.textContent = lifetimePricing.total;
+      priceOld.textContent = lifetimePricing.old;
+      discount.textContent = lifetimePricing.disc;
+      pill.textContent = lifetimePricing.pill;
+    } else {
+      const activeMonthBtn = document.querySelector('.month-btn.active');
+      priceMain.textContent = activeMonthBtn.dataset.total;
+      priceOld.textContent = activeMonthBtn.dataset.old;
+      discount.textContent = `(${activeMonthBtn.dataset.disc})`;
+      pill.textContent = `Thuê ${selectedMonths} tháng • Kèm Hosting & SSL`;
+    }
+  }
+
+  function selectPlanType(type, btn) {
+    selectedPlanType = type;
+    document.querySelectorAll('.plan-type-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('monthPicker').style.display = type === 'monthly' ? 'block' : 'none';
+    updateDetailPriceDisplay();
+  }
+
+  function selectMonths(btn) {
+    selectedMonths = Number(btn.dataset.months);
+    document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    updateDetailPriceDisplay();
+  }
+
+  function addSelectedToCart(btn) {
+    const baseTitle = '{{ product.title }}';
+    const currentPrice = document.getElementById('detailPriceMain').textContent.trim();
+    const labelSuffix = selectedPlanType === 'lifetime' ? 'Mua vĩnh viễn' : `Thuê ${selectedMonths} tháng`;
+    addToCart(`${baseTitle} (${labelSuffix})`, currentPrice, btn);
+  }
+
+  function addToCart(title, price, btn) {
+    const items = getCartItems();
+    const existing = items.find(it => it.title === title);
+    if (existing) {
+      existing.qty = (existing.qty || 1) + 1;
+    } else {
+      items.push({ title, price, qty: 1 });
+    }
+    localStorage.setItem('codemarket_cart', JSON.stringify(items));
+    renderCartBadge(true);
+
+    const label = btn.querySelector('.cart-btn-label');
+    btn.classList.add('is-added');
+    if (label) label.textContent = 'Đã thêm vào giỏ';
+
+    const postAddBar = document.getElementById('postAddBar');
+    if (postAddBar) postAddBar.style.display = 'flex';
+
+    clearTimeout(btn._resetTimer);
+    btn._resetTimer = setTimeout(() => {
+      btn.classList.remove('is-added');
+      if (label) label.textContent = 'Thêm vào giỏ hàng';
+    }, 1400);
   }
 </script>
 {% endblock %}

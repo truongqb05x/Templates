@@ -30,16 +30,16 @@ FEATURES = [
 
 PRICING_PLANS = [
     {
-        "name": "Gói Mã Nguồn",
-        "desc": "Dành cho lập trình viên hoặc team kỹ thuật tự triển khai.",
-        "price": "1.200.000 ₫",
-        "unit": "/ mẫu",
+        "name": "Thuê Theo Tháng",
+        "desc": "Phù hợp cửa hàng & doanh nghiệp muốn dùng ngay với chi phí tối ưu hàng tháng.",
+        "price": "299.000 ₫",
+        "unit": "/ tháng",
         "popular": False,
-        "cta": "Chọn gói này",
+        "cta": "Thuê gói này",
         "points": [
-            "Full source code Frontend & Backend",
-            "File thiết kế & tài liệu cài đặt chi tiết",
-            "Cập nhật miễn phí phiên bản mới",
+            "Sử dụng đầy đủ giao diện & tính năng",
+            "Bao gồm Hosting tốc độ cao & chứng chỉ SSL",
+            "Bảo trì, sao lưu dữ liệu & hỗ trợ 24/7",
         ],
     },
     {

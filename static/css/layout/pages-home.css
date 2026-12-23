@@ -453,15 +453,69 @@
   white-space: nowrap;
 }
 
+.home-cat-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.home-cat-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 7px 13px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.home-cat-tab:hover {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+  color: var(--text-primary);
+}
+
+.home-cat-tab.active {
+  background: #0F172A;
+  border-color: #0F172A;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.home-cat-count {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  color: var(--text-muted);
+}
+
+.home-cat-tab.active .home-cat-count {
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+}
+
 .templates-section .cards-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
 }
 
+.templates-section .template-card {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
 .templates-section .template-card:hover {
   transform: none;
-  box-shadow: var(--shadow-card);
+  border-color: rgba(79, 70, 229, 0.45);
+  box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.25), 0 8px 24px rgba(79, 70, 229, 0.08);
 }
 
 .docs-section {
@@ -506,10 +560,12 @@
 }
 
 .docs-stats {
-  display: flex;
-  gap: 28px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
   padding-top: 22px;
   border-top: 1px solid #F1F5F9;
+  text-align: center;
 }
 
 .docs-stat {
@@ -676,25 +732,9 @@
 .pricing-list {
   display: flex;
   flex-direction: column;
-  gap: 11px;
-  margin-bottom: 26px;
-  flex: 1;
-}
-
-.btn-pricing {
-  width: 100%;
-  padding: 11px 16px;
-  border-radius: 9px;
-  font-size: 14px;
-  font-weight: 600;
-  border: 1px solid var(--border-input);
-  background: #FFFFFF;
-}
-
-.pricing-card.popular .btn-pricing {
-  background: var(--accent-indigo);
-  border-color: var(--accent-indigo);
-  color: #FFFFFF;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid #F1F5F9;
 }
 
 .faq-section {
@@ -746,37 +786,45 @@
 }
 
 .cta-banner {
-  background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 60%, #312E81 100%);
-  border-radius: 20px;
-  padding: 44px 48px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  padding: 40px 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 32px;
-  color: #FFFFFF;
+  color: var(--text-primary);
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.04);
 }
 
 .cta-banner h2 {
-  font-size: 26px;
+  font-size: 25px;
   font-weight: 700;
+  color: var(--text-primary);
   margin-bottom: 8px;
 }
 
 .cta-banner p {
   font-size: 15px;
-  color: #CBD5E1;
+  color: var(--text-secondary);
   max-width: 540px;
 }
 
 .btn-cta-white {
-  background: #FFFFFF;
-  color: #0F172A;
+  background: #0F172A;
+  color: #FFFFFF;
   border: none;
-  border-radius: 10px;
+  border-radius: 9px;
   padding: 13px 26px;
   font-size: 14.5px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
+  transition: background-color 0.15s;
+}
+
+.btn-cta-white:hover {
+  background: #1E293B;
 }
 
 @media (max-width: 1080px) {
@@ -802,21 +850,60 @@
 }
 
 @media (max-width: 640px) {
+  .hero {
+    padding: 36px 0 28px;
+  }
+  .hero-title {
+    font-size: 30px;
+  }
+  .hero-subtitle {
+    font-size: 14.5px;
+    margin-bottom: 20px;
+  }
+  .hero-features {
+    gap: 12px 18px;
+  }
+  .hero-visual {
+    height: 250px;
+    overflow: hidden;
+  }
+  .illus-canvas {
+    width: 490px;
+    max-width: none;
+    flex-shrink: 0;
+    transform: scale(0.68);
+    transform-origin: center center;
+  }
+  .section-header {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
   .templates-section .cards-grid {
     grid-template-columns: 1fr;
   }
-  .hero-form {
-    flex-direction: column;
-    align-items: stretch;
+  .docs-section {
+    padding: 48px 0;
   }
-  .hero-visual {
-    height: 290px;
-    transform: scale(0.82);
-    transform-origin: center top;
+  .docs-heading {
+    font-size: 25px;
+  }
+  .docs-stats {
+    gap: 10px;
+  }
+  .docs-stat strong {
+    font-size: 19px;
+  }
+  .pricing-section {
+    padding: 52px 0;
   }
   .cta-banner {
     flex-direction: column;
     align-items: flex-start;
-    padding: 32px 24px;
+    padding: 28px 20px;
+    gap: 20px;
+  }
+  .cta-banner h2 {
+    font-size: 21px;
   }
 }

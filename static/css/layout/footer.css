@@ -1,27 +1,46 @@
 .site-footer {
   background: #FFFFFF;
   border-top: 1px solid var(--border-light);
-  padding: 50px 0 26px;
+  color: var(--text-muted);
+  padding: 56px 0 28px;
 }
 
-.footer-grid {
+.footer-top {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1fr;
-  gap: 36px;
-  margin-bottom: 36px;
+  grid-template-columns: 1.2fr 1.8fr;
+  gap: 48px;
+  padding-bottom: 40px;
+}
+
+.footer-brand {
+  color: var(--text-primary);
+}
+
+.footer-brand .brand-icon {
+  background: #0F172A;
+  border: none;
+  color: #FFFFFF;
 }
 
 .footer-brand-desc {
   font-size: 13.5px;
   color: var(--text-muted);
   line-height: 1.65;
-  margin-top: 12px;
-  max-width: 290px;
+  margin-top: 14px;
+  max-width: 300px;
+}
+
+.footer-links-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
 }
 
 .footer-col h4 {
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   color: var(--text-primary);
   margin-bottom: 14px;
 }
@@ -30,21 +49,22 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 10px;
 }
 
-.footer-col a {
+.footer-col a,
+.footer-col span {
   font-size: 13.5px;
   color: var(--text-muted);
   transition: color 0.15s;
 }
 
 .footer-col a:hover {
-  color: var(--accent-indigo);
+  color: var(--text-primary);
 }
 
 .footer-bottom {
-  padding-top: 20px;
+  padding-top: 22px;
   border-top: 1px solid #F1F5F9;
   display: flex;
   align-items: center;
@@ -55,14 +75,31 @@
   color: var(--text-muted);
 }
 
-@media (max-width: 1024px) {
-  .footer-grid {
-    grid-template-columns: repeat(2, 1fr);
+.footer-bottom-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer-bottom-links a {
+  color: var(--text-muted);
+  transition: color 0.15s;
+}
+
+.footer-bottom-links a:hover {
+  color: var(--text-primary);
+}
+
+@media (max-width: 900px) {
+  .footer-top {
+    grid-template-columns: 1fr;
+    gap: 36px;
   }
 }
 
 @media (max-width: 640px) {
-  .footer-grid {
-    grid-template-columns: 1fr;
+  .footer-links-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
   }
 }

@@ -19,11 +19,6 @@
 <main class="container">
   <div class="catalog-layout">
     <aside class="sidebar">
-      <div class="sidebar-header">
-        <span class="sidebar-title">Bộ lọc tìm kiếm</span>
-        <button type="button" class="reset-link" onclick="resetCatalogFilters()">Đặt lại</button>
-      </div>
-
       <div class="filter-group">
         <div class="filter-group-title">Danh mục</div>
         <div class="cat-list">
@@ -33,25 +28,6 @@
             <span class="cat-count">{{ cat.count }}</span>
           </button>
           {% endfor %}
-        </div>
-      </div>
-
-      <div class="filter-group">
-        <div class="filter-group-title">Công nghệ (Tech Stack)</div>
-        <div class="check-list">
-          {% for tech in tech_filters %}
-          <label class="check-label"><input type="checkbox" class="tech-check" value="{{ tech.value }}" /> {{ tech.label }}</label>
-          {% endfor %}
-        </div>
-      </div>
-
-      <div class="filter-group">
-        <div class="filter-group-title">Khoảng giá (VND)</div>
-        <div class="check-list">
-          <label class="check-label"><input type="radio" name="priceRange" value="all" checked /> Tất cả mức giá</label>
-          <label class="check-label"><input type="radio" name="priceRange" value="low" /> Dưới 1.300.000 ₫</label>
-          <label class="check-label"><input type="radio" name="priceRange" value="mid" /> 1.300.000 ₫ - 1.600.000 ₫</label>
-          <label class="check-label"><input type="radio" name="priceRange" value="high" /> Trên 1.600.000 ₫</label>
         </div>
       </div>
     </aside>
@@ -95,29 +71,13 @@
 {% block scripts %}
 <script>
   const catButtons = document.querySelectorAll('.cat-item');
-  const techChecks = document.querySelectorAll('.tech-check');
-  const priceRadios = document.querySelectorAll('input[name="priceRange"]');
-  const searchInput = document.getElementById('catalogSearch');
   const cards = Array.from(document.querySelectorAll('#catalogGrid .template-card'));
   let activeCat = 'all';
 
   function filterCatalog() {
-    const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
-    const selectedTechs = Array.from(techChecks).filter(c => c.checked).map(c => c.value);
-    const priceRange = document.querySelector('input[name="priceRange"]:checked').value;
-
     let visibleCount = 0;
     cards.forEach(card => {
-      const catOk = activeCat === 'all' || card.dataset.cat === activeCat;
-      const searchOk = !q || card.dataset.title.includes(q) || card.dataset.tech.includes(q);
-      const techOk = selectedTechs.length === 0 || selectedTechs.every(t => card.dataset.tech.includes(t));
-      const price = Number(card.dataset.price);
-      let priceOk = true;
-      if (priceRange === 'low') priceOk = price < 1300000;
-      if (priceRange === 'mid') priceOk = price >= 1300000 && price <= 1600000;
-      if (priceRange === 'high') priceOk = price > 1600000;
-
-      const show = catOk && searchOk && techOk && priceOk;
+      const show = activeCat === 'all' || card.dataset.cat === activeCat;
       card.style.display = show ? 'flex' : 'none';
       if (show) visibleCount++;
     });
@@ -132,16 +92,10 @@
       filterCatalog();
     });
   });
-  techChecks.forEach(c => c.addEventListener('change', filterCatalog));
-  priceRadios.forEach(r => r.addEventListener('change', filterCatalog));
-  if (searchInput) searchInput.addEventListener('input', filterCatalog);
 
   function resetCatalogFilters() {
     activeCat = 'all';
     catButtons.forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
-    techChecks.forEach(c => c.checked = false);
-    document.querySelector('input[name="priceRange"][value="all"]').checked = true;
-    if (searchInput) searchInput.value = '';
     filterCatalog();
   }
 

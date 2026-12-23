@@ -1,3 +1,4 @@
+<!-- Info Modal -->
 <div id="infoModal" class="modal-backdrop" onclick="if(event.target.id==='infoModal') closeModal()">
   <div class="modal-box">
     <button type="button" class="modal-close" onclick="closeModal()" aria-label="Đóng">&times;</button>
@@ -5,10 +6,32 @@
     <p id="modalDesc" class="modal-desc"></p>
     <div class="modal-footer">
       <button type="button" class="btn-outline" onclick="closeModal()">Đóng</button>
-      <button type="button" class="btn-zalo-nav" onclick="closeModal()">Xác nhận</button>
+      <button type="button" class="btn-primary-sm" onclick="closeModal()">Xác nhận</button>
     </div>
   </div>
 </div>
+
+<!-- Cart Slide-Over Drawer -->
+<div id="cartBackdrop" class="cart-backdrop" onclick="closeCartDrawer()"></div>
+<aside id="cartDrawer" class="cart-drawer" aria-label="Giỏ hàng">
+  <div class="cart-drawer-head">
+    <h3>Giỏ hàng <span id="cartDrawerCount" class="cart-drawer-count">(0)</span></h3>
+    <button type="button" class="modal-close" style="position:static;" onclick="closeCartDrawer()" aria-label="Đóng">&times;</button>
+  </div>
+
+  <div id="cartDrawerBody" class="cart-drawer-body"></div>
+
+  <div id="cartDrawerFooter" class="cart-drawer-footer" style="display:none;">
+    <div class="cart-summary-row">
+      <span>Tổng cộng</span>
+      <strong id="cartTotalAmount">0₫</strong>
+    </div>
+    <div class="cart-footer-actions">
+      <button type="button" class="btn-outline" onclick="clearCart()">Xóa hết</button>
+      <button type="button" class="btn-primary-sm" style="flex:1;" onclick="checkoutCart()">Thanh toán đơn hàng</button>
+    </div>
+  </div>
+</aside>
 
 <script>
   function openModal(title, desc) {
@@ -16,13 +39,118 @@
     document.getElementById('modalDesc').textContent = desc;
     document.getElementById('infoModal').classList.add('open');
   }
+
   function closeModal() {
     document.getElementById('infoModal').classList.remove('open');
   }
+
   function openDemoModal(title, stack) {
     openModal(`Xem trước: ${title}`, `Công nghệ sử dụng: ${stack}. Giao diện đã tối ưu responsive, tốc độ tải trang cao và sẵn sàng triển khai.`);
   }
+
   function openZaloModal(item) {
-    openModal('Liên hệ mua qua Zalo', `Sản phẩm quan tâm: ${item}. Nhắn tin trực tiếp qua Zalo CodeMarket VN để nhận demo live và hướng dẫn cài đặt chi tiết.`);
+    openModal('Liên hệ tư vấn', `Sản phẩm quan tâm: ${item}. Đội ngũ CodeMarket VN sẵn sàng gửi demo live và hướng dẫn cài đặt chi tiết.`);
+  }
+
+  function parseVndPrice(priceStr) {
+    const digits = String(priceStr || '').replace(/[^\d]/g, '');
+    return digits ? Number(digits) : 0;
+  }
+
+  function formatVnd(num) {
+    return num.toLocaleString('vi-VN') + '₫';
+  }
+
+  function renderCartDrawer() {
+    const items = typeof getCartItems === 'function' ? getCartItems() : [];
+    const body = document.getElementById('cartDrawerBody');
+    const footer = document.getElementById('cartDrawerFooter');
+    const countEl = document.getElementById('cartDrawerCount');
+    const totalEl = document.getElementById('cartTotalAmount');
+
+    const totalQty = items.reduce((sum, it) => sum + (it.qty || 1), 0);
+    countEl.textContent = `(${totalQty})`;
+
+    if (items.length === 0) {
+      footer.style.display = 'none';
+      body.innerHTML = `
+        <div class="cart-empty">
+          <div class="cart-empty-icon">🛒</div>
+          <p>Giỏ hàng của bạn đang trống</p>
+          <a href="{{ url_for('pages.catalog') }}" class="btn-primary-sm" onclick="closeCartDrawer()">Khám phá kho mẫu</a>
+        </div>`;
+      return;
+    }
+
+    let totalMoney = 0;
+    body.innerHTML = items.map((item, idx) => {
+      const qty = item.qty || 1;
+      const unit = parseVndPrice(item.price);
+      totalMoney += unit * qty;
+      return `
+        <div class="cart-item">
+          <div class="cart-item-thumb">🎂</div>
+          <div class="cart-item-info">
+            <div class="cart-item-title">${item.title}</div>
+            <div class="cart-item-price">${item.price}</div>
+            <div class="cart-qty-row">
+              <button type="button" class="qty-btn" onclick="updateCartQty(${idx}, -1)">−</button>
+              <span class="qty-val">${qty}</span>
+              <button type="button" class="qty-btn" onclick="updateCartQty(${idx}, 1)">+</button>
+            </div>
+          </div>
+          <button type="button" class="cart-remove-btn" aria-label="Xóa" onclick="removeCartItem(${idx})">&times;</button>
+        </div>`;
+    }).join('');
+
+    totalEl.textContent = formatVnd(totalMoney);
+    footer.style.display = 'block';
+  }
+
+  function openCartModal() {
+    renderCartDrawer();
+    document.getElementById('cartBackdrop').classList.add('open');
+    document.getElementById('cartDrawer').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeCartDrawer() {
+    document.getElementById('cartBackdrop').classList.remove('open');
+    document.getElementById('cartDrawer').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function updateCartQty(idx, delta) {
+    const items = getCartItems();
+    if (!items[idx]) return;
+    const next = (items[idx].qty || 1) + delta;
+    if (next <= 0) {
+      items.splice(idx, 1);
+    } else {
+      items[idx].qty = next;
+    }
+    localStorage.setItem('codemarket_cart', JSON.stringify(items));
+    renderCartBadge(false);
+    renderCartDrawer();
+  }
+
+  function removeCartItem(idx) {
+    const items = getCartItems();
+    items.splice(idx, 1);
+    localStorage.setItem('codemarket_cart', JSON.stringify(items));
+    renderCartBadge(false);
+    renderCartDrawer();
+  }
+
+  function clearCart() {
+    localStorage.removeItem('codemarket_cart');
+    renderCartBadge(false);
+    renderCartDrawer();
+  }
+
+  function checkoutCart() {
+    const total = document.getElementById('cartTotalAmount').textContent;
+    closeCartDrawer();
+    openModal('Xác nhận đơn hàng', `Tổng thanh toán: ${total}. Đội ngũ CodeMarket VN sẽ liên hệ bàn giao mã nguồn GitHub/ZIP và hướng dẫn cài đặt ngay.`);
   }
 </script>
