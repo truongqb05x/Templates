@@ -113,18 +113,22 @@
       <a href="{{ url_for('pages.catalog') }}" class="view-all-link">Xem Tất Cả (48)</a>
     </div>
 
-    <div class="home-cat-tabs" role="tablist" aria-label="Phân loại mẫu mã nguồn">
-      {% for cat in categories if cat.slug != 'saas' %}
-      <button type="button" class="home-cat-tab {{ 'active' if loop.first else '' }}" data-category="{{ cat.slug }}">
-        <span>{{ cat.name }}</span>
-        <span class="home-cat-count">{{ cat.count }}</span>
-      </button>
-      {% endfor %}
+    <div class="home-cat-bar">
+      <button type="button" class="cat-scroll-btn" id="catPrevBtn" aria-label="Cuộn trái" onclick="scrollCatTabs(-1)">&lsaquo;</button>
+      <div class="home-cat-tabs" id="homeCatTabs" role="tablist" aria-label="Phân loại mẫu mã nguồn">
+        {% for cat in categories if cat.slug != 'saas' %}
+        <button type="button" class="home-cat-tab {{ 'active' if loop.first else '' }}" data-category="{{ cat.slug }}">
+          <span>{{ cat.name }}</span>
+          <span class="home-cat-count">{{ cat.count }}</span>
+        </button>
+        {% endfor %}
+      </div>
+      <button type="button" class="cat-scroll-btn" id="catNextBtn" aria-label="Cuộn phải" onclick="scrollCatTabs(1)">&rsaquo;</button>
     </div>
 
     <div class="cards-grid" id="cardsGrid">
       {% for item in all_templates %}
-        {{ template_card(item, show_actions=false) }}
+        {{ template_card(item, show_actions=false, show_tech=false, show_rating=false) }}
       {% endfor %}
     </div>
   </div>
@@ -253,8 +257,34 @@
       btn.classList.add('active');
       activeCategory = btn.dataset.category;
       applyFilters();
+      btn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
     });
   });
+
+  const catTabsEl = document.getElementById('homeCatTabs');
+  const catPrevBtn = document.getElementById('catPrevBtn');
+  const catNextBtn = document.getElementById('catNextBtn');
+
+  function updateCatArrows() {
+    if (!catTabsEl || !catPrevBtn || !catNextBtn) return;
+    const maxScroll = catTabsEl.scrollWidth - catTabsEl.clientWidth;
+    const hasOverflow = maxScroll > 4;
+    catPrevBtn.style.display = hasOverflow ? 'flex' : 'none';
+    catNextBtn.style.display = hasOverflow ? 'flex' : 'none';
+    catPrevBtn.disabled = catTabsEl.scrollLeft <= 2;
+    catNextBtn.disabled = catTabsEl.scrollLeft >= maxScroll - 2;
+  }
+
+  function scrollCatTabs(dir) {
+    if (!catTabsEl) return;
+    catTabsEl.scrollBy({ left: dir * 240, behavior: 'smooth' });
+  }
+
+  if (catTabsEl) {
+    catTabsEl.addEventListener('scroll', updateCatArrows);
+    window.addEventListener('resize', updateCatArrows);
+    window.addEventListener('DOMContentLoaded', updateCatArrows);
+  }
 
   if (navSearchInput) navSearchInput.addEventListener('input', applyFilters);
 

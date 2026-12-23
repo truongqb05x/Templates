@@ -147,10 +147,21 @@
   animation: codePulse 2.8s ease-in-out infinite;
 }
 
-.code-row:nth-child(2) .c-bar { animation-delay: 0.3s; }
-.code-row:nth-child(3) .c-bar { animation-delay: 0.6s; }
-.code-row:nth-child(4) .c-bar { animation-delay: 0.9s; }
-.code-row:nth-child(5) .c-bar { animation-delay: 1.2s; }
+.code-row:nth-child(2) .c-bar {
+  animation-delay: 0.3s;
+}
+
+.code-row:nth-child(3) .c-bar {
+  animation-delay: 0.6s;
+}
+
+.code-row:nth-child(4) .c-bar {
+  animation-delay: 0.9s;
+}
+
+.code-row:nth-child(5) .c-bar {
+  animation-delay: 1.2s;
+}
 
 .illus-dash-win {
   position: absolute;
@@ -360,6 +371,7 @@
     opacity: 0;
     transform: translateY(16px) scale(0.97);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -367,36 +379,48 @@
 }
 
 @keyframes floatSlow {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0px);
   }
+
   50% {
     transform: translateY(-6px);
   }
 }
 
 @keyframes floatAlt {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0px);
   }
+
   50% {
     transform: translateY(6px);
   }
 }
 
 @keyframes codePulse {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.72;
   }
+
   50% {
     opacity: 1;
   }
 }
 
 @keyframes gradientShift {
-  0%, 100% {
+
+  0%,
+  100% {
     background-position: 0% 50%;
   }
+
   50% {
     background-position: 100% 50%;
   }
@@ -408,6 +432,7 @@
     transform: none !important;
     animation: none !important;
   }
+
   .illus-code-win,
   .illus-dash-win,
   .illus-float-left,
@@ -453,18 +478,34 @@
   white-space: nowrap;
 }
 
+.home-cat-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
 .home-cat-tabs {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
-  margin-bottom: 24px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.home-cat-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .home-cat-tab {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  flex-shrink: 0;
   background: #FFFFFF;
   border: 1px solid var(--border-light);
   border-radius: 8px;
@@ -472,7 +513,34 @@
   font-size: 13px;
   font-weight: 500;
   color: var(--text-secondary);
+  white-space: nowrap;
   transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.cat-scroll-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+  background: #FFFFFF;
+  color: var(--text-primary);
+  font-size: 18px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+.cat-scroll-btn:hover:not(:disabled) {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+}
+
+.cat-scroll-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .home-cat-tab:hover {
@@ -590,14 +658,17 @@
     opacity: 0;
     transform: scale(1.75) translateY(-22px);
   }
+
   65% {
     opacity: 1;
     transform: scale(0.92) translateY(3px);
   }
+
   85% {
     opacity: 1;
     transform: scale(1.03) translateY(-1px);
   }
+
   100% {
     opacity: 1;
     transform: scale(1) translateY(0);
@@ -831,6 +902,7 @@
   .templates-section .cards-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
   .pricing-grid {
     grid-template-columns: 1fr;
     max-width: 480px;
@@ -839,11 +911,13 @@
 }
 
 @media (max-width: 900px) {
+
   .hero-grid,
   .docs-split {
     grid-template-columns: 1fr;
     gap: 32px;
   }
+
   .hero-title {
     font-size: 36px;
   }
@@ -853,20 +927,25 @@
   .hero {
     padding: 36px 0 28px;
   }
+
   .hero-title {
     font-size: 30px;
   }
+
   .hero-subtitle {
     font-size: 14.5px;
     margin-bottom: 20px;
   }
+
   .hero-features {
     gap: 12px 18px;
   }
+
   .hero-visual {
     height: 250px;
     overflow: hidden;
   }
+
   .illus-canvas {
     width: 490px;
     max-width: none;
@@ -874,35 +953,44 @@
     transform: scale(0.68);
     transform-origin: center center;
   }
+
   .section-header {
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
   }
+
   .templates-section .cards-grid {
     grid-template-columns: 1fr;
   }
+
   .docs-section {
     padding: 48px 0;
   }
+
   .docs-heading {
     font-size: 25px;
   }
+
   .docs-stats {
     gap: 10px;
   }
+
   .docs-stat strong {
     font-size: 19px;
   }
+
   .pricing-section {
     padding: 52px 0;
   }
+
   .cta-banner {
     flex-direction: column;
     align-items: flex-start;
     padding: 28px 20px;
     gap: 20px;
   }
+
   .cta-banner h2 {
     font-size: 21px;
   }

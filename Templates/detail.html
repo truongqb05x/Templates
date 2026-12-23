@@ -204,7 +204,81 @@
         </ul>
       </div>
       <div id="tab-reviews" class="tab-panel">
-        <p><strong>★★★★★ {{ product.rating }}/5</strong> dựa trên {{ product.reviews }} khách hàng đã mua và triển khai.</p>
+        <div class="reviews-summary">
+          <div class="reviews-score-box">
+            <div class="reviews-big-num">{{ product.rating }}</div>
+            <div class="reviews-stars">★★★★★</div>
+            <div class="reviews-count">{{ product.reviews }} đánh giá đã xác thực</div>
+          </div>
+          <div class="reviews-bars">
+            <div class="r-bar-row"><span>5 ★</span><div class="r-bar-track"><div class="r-bar-fill" style="width:88%;"></div></div><span>88%</span></div>
+            <div class="r-bar-row"><span>4 ★</span><div class="r-bar-track"><div class="r-bar-fill" style="width:10%;"></div></div><span>10%</span></div>
+            <div class="r-bar-row"><span>3 ★</span><div class="r-bar-track"><div class="r-bar-fill" style="width:2%;"></div></div><span>2%</span></div>
+            <div class="r-bar-row"><span>2 ★</span><div class="r-bar-track"><div class="r-bar-fill" style="width:0%;"></div></div><span>0%</span></div>
+            <div class="r-bar-row"><span>1 ★</span><div class="r-bar-track"><div class="r-bar-fill" style="width:0%;"></div></div><span>0%</span></div>
+          </div>
+        </div>
+
+        <div class="reviews-list" id="reviewsList">
+          <div class="review-item">
+            <div class="review-head">
+              <div class="review-author">
+                <span class="review-avatar">MT</span>
+                <div>
+                  <div class="review-name">Nguyễn Minh Thư <span class="verified-pill">Đã mua</span></div>
+                  <div class="review-date">3 ngày trước</div>
+                </div>
+              </div>
+              <div class="review-stars">★★★★★</div>
+            </div>
+            <p class="review-text">Giao diện rất đẹp, khách đặt bánh trên điện thoại cực kỳ tiện. Mình thuê gói 12 tháng được hỗ trợ gắn tên miền và chỉnh màu thương hiệu nhanh gọn.</p>
+          </div>
+
+          <div class="review-item">
+            <div class="review-head">
+              <div class="review-author">
+                <span class="review-avatar" style="background:#EEF2FF;color:#4F46E5;">HN</span>
+                <div>
+                  <div class="review-name">Trần Hoàng Nam <span class="verified-pill">Đã mua</span></div>
+                  <div class="review-date">1 tuần trước</div>
+                </div>
+              </div>
+              <div class="review-stars">★★★★★</div>
+            </div>
+            <p class="review-text">Code sạch, chia component rõ ràng, tài liệu tiếng Việt chi tiết nên mình tự deploy lên VPS trong 15 phút là chạy ổn định.</p>
+          </div>
+
+          <div class="review-item">
+            <div class="review-head">
+              <div class="review-author">
+                <span class="review-avatar" style="background:#ECFDF5;color:#059669;">LA</span>
+                <div>
+                  <div class="review-name">Lê Lan Anh <span class="verified-pill">Đã mua</span></div>
+                  <div class="review-date">2 tuần trước</div>
+                </div>
+              </div>
+              <div class="review-stars">★★★★☆</div>
+            </div>
+            <p class="review-text">Trang quản trị đơn hàng dễ dùng, có sẵn phần ghi lời chúc lên bánh kem rất đúng nhu cầu tiệm bánh nhà mình.</p>
+          </div>
+        </div>
+
+        <form class="review-form" onsubmit="submitReview(event)">
+          <div class="review-form-top" style="justify-content:space-between;">
+            <div class="review-form-title">Gửi đánh giá của bạn</div>
+            <div class="star-picker" id="starPicker">
+              <button type="button" class="star-pick active" data-star="1" onclick="setReviewStars(1)">★</button>
+              <button type="button" class="star-pick active" data-star="2" onclick="setReviewStars(2)">★</button>
+              <button type="button" class="star-pick active" data-star="3" onclick="setReviewStars(3)">★</button>
+              <button type="button" class="star-pick active" data-star="4" onclick="setReviewStars(4)">★</button>
+              <button type="button" class="star-pick active" data-star="5" onclick="setReviewStars(5)">★</button>
+            </div>
+          </div>
+          <textarea id="reviewTextInput" class="review-textarea" rows="2" placeholder="Chia sẻ trải nghiệm của bạn về mẫu giao diện này..." required></textarea>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="submit" class="btn-primary-sm">Gửi đánh giá</button>
+          </div>
+        </form>
       </div>
     </div>
   </section>
@@ -330,6 +404,43 @@
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById(panelId).classList.add('active');
+  }
+
+  let currentReviewStars = 5;
+  function setReviewStars(val) {
+    currentReviewStars = val;
+    document.querySelectorAll('#starPicker .star-pick').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.star) <= val);
+    });
+  }
+
+  function submitReview(e) {
+    e.preventDefault();
+    const textEl = document.getElementById('reviewTextInput');
+    const text = textEl.value.trim();
+    if (!text) return;
+
+    const starsStr = '★'.repeat(currentReviewStars) + '☆'.repeat(5 - currentReviewStars);
+    const list = document.getElementById('reviewsList');
+    const item = document.createElement('div');
+    item.className = 'review-item';
+    item.innerHTML = `
+      <div class="review-head">
+        <div class="review-author">
+          <span class="review-avatar">KH</span>
+          <div>
+            <div class="review-name">Khách hàng <span class="verified-pill">Vừa gửi</span></div>
+            <div class="review-date">Vừa xong</div>
+          </div>
+        </div>
+        <div class="review-stars">${starsStr}</div>
+      </div>
+      <p class="review-text"></p>`;
+    item.querySelector('.review-text').textContent = text;
+    list.prepend(item);
+
+    textEl.value = '';
+    setReviewStars(5);
   }
 
   let selectedPlanType = 'monthly';

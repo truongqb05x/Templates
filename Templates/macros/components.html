@@ -7,8 +7,8 @@
 </div>
 {% endmacro %}
 
-{% macro template_card(item, buy_style="outline", show_actions=true) %}
-<article class="template-card"
+{% macro template_card(item, buy_style="outline", show_actions=true, show_tech=true, show_rating=true) %}
+<article class="template-card {{ 'card-minimal' if (not show_actions and not show_tech) else '' }}"
          data-category="{{ item.category }}"
          data-cat="{{ item.category }}"
          data-tech="{{ item.tech | join(' ') | lower }}"
@@ -62,12 +62,24 @@
     </div>
   </a>
   <div class="card-body">
+    {% if not show_tech and not show_actions %}
+    <div class="card-minimal-row">
+      <div class="card-minimal-info">
+        <a href="{{ item.detail_url | default(url_for('pages.detail')) }}" class="card-title">{{ item.title }}</a>
+        <p class="card-short-desc">{{ item.brand }} · {{ item.preview_sub }}</p>
+      </div>
+      <span class="card-price-pill">{{ item.price }}</span>
+    </div>
+    {% else %}
     <a href="{{ item.detail_url | default(url_for('pages.detail')) }}" class="card-title">{{ item.title }}</a>
+    {% if show_tech %}
     <div class="tech-tags">
       {% for t in item.tech %}
       <span class="tech-tag">{{ t }}</span>
       {% endfor %}
     </div>
+    {% endif %}
+
     <div class="card-price-row">
       <span class="card-price">{{ item.price }}</span>
       {% if show_actions %}
@@ -95,11 +107,14 @@
       </div>
       {% endif %}
     </div>
+    {% endif %}
+    {% if show_rating %}
     <div class="card-rating">
       <span class="star">★</span>
       <strong>{{ item.rating }}</strong>
       <span>({{ item.reviews }} đánh giá)</span>
     </div>
+    {% endif %}
   </div>
 </article>
 {% endmacro %}
