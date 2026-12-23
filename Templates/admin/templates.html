@@ -1,0 +1,90 @@
+{% extends "admin/layout/base_admin.html" %}
+
+{% set admin_page = "templates" %}
+{% set dash_title = "Quản lý Mẫu giao diện" %}
+
+{% block title %}Quản lý Mẫu — Admin CodeMarket VN{% endblock %}
+
+{% block content %}
+<div class="app-card" style="margin-bottom:20px;">
+  <div class="app-card-head">
+    <h3>Thêm mẫu giao diện mới</h3>
+  </div>
+  <form class="srv-form-row" style="display:grid;grid-template-columns:1.2fr 0.8fr 0.8fr 0.8fr auto;gap:10px;align-items:center;" onsubmit="createAdminTemplate(event)">
+    <input type="text" id="newTplTitle" class="auth-input" placeholder="Tên mẫu website..." required />
+    <input type="text" id="newTplBrand" class="auth-input" placeholder="Thương hiệu (VD: Aura)" required />
+    <select id="newTplCat" class="auth-input">
+      <option value="cake">Bánh sinh nhật</option>
+      <option value="nail">Nail &amp; Làm đẹp</option>
+      <option value="tutor">Gia sư</option>
+      <option value="coffee">Quán Cà phê</option>
+      <option value="spa">Spa &amp; Thẩm mỹ</option>
+      <option value="fashion">Thời trang</option>
+    </select>
+    <input type="number" id="newTplPrice" class="auth-input" placeholder="Giá (VND)" value="1250000" required />
+    <button type="submit" class="btn-primary-sm">+ Thêm mẫu</button>
+  </form>
+</div>
+
+<div class="app-card">
+  <div class="app-card-head">
+    <h3>Danh sách mẫu trên hệ thống ({{ admin_templates | length }})</h3>
+  </div>
+  <div class="app-table-wrap">
+    <table class="app-table">
+      <thead>
+        <tr>
+          <th>Tên mẫu</th>
+          <th>Danh mục</th>
+          <th>Công nghệ</th>
+          <th>Giá bán</th>
+          <th>Đánh giá</th>
+          <th style="text-align:right;">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in admin_templates %}
+        <tr id="tpl-row-{{ t.id }}">
+          <td><strong>{{ t.title }}</strong></td>
+          <td>{{ t.category_label }}</td>
+          <td>{{ t.tech }}</td>
+          <td><strong>{{ t.price }}</strong></td>
+          <td>{{ t.reviews }} đánh giá</td>
+          <td style="text-align:right;">
+            <a href="/detail/{{ t.slug }}" class="btn-outline">Xem</a>
+            <button type="button" class="btn-outline" style="color:#DC2626;border-color:#FECACA;" onclick="deleteAdminTemplate({{ t.id }})">Xóa</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function createAdminTemplate(e) {
+    e.preventDefault();
+    const title = document.getElementById('newTplTitle').value.trim();
+    const brand = document.getElementById('newTplBrand').value.trim();
+    const category = document.getElementById('newTplCat').value;
+    const price = Number(document.getElementById('newTplPrice').value || 1200000);
+
+    const res = await fetch('/api/admin/templates', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, brand, category, price })
+    });
+    if (res.ok) window.location.reload();
+  }
+
+  async function deleteAdminTemplate(id) {
+    const res = await fetch(`/api/admin/templates/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      const row = document.getElementById(`tpl-row-${id}`);
+      if (row) row.remove();
+    }
+  }
+</script>
+{% endblock %}

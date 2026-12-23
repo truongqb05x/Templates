@@ -220,47 +220,25 @@
         </div>
 
         <div class="reviews-list" id="reviewsList">
+          {% for rev in product.review_items %}
           <div class="review-item">
             <div class="review-head">
               <div class="review-author">
-                <span class="review-avatar">MT</span>
+                <span class="review-avatar">{{ rev.initials }}</span>
                 <div>
-                  <div class="review-name">Nguyễn Minh Thư <span class="verified-pill">Đã mua</span></div>
-                  <div class="review-date">3 ngày trước</div>
+                  <div class="review-name">{{ rev.author_name }} {% if rev.is_verified %}<span class="verified-pill">Đã mua</span>{% endif %}</div>
+                  <div class="review-date">{{ rev.date_label }}</div>
                 </div>
               </div>
-              <div class="review-stars">★★★★★</div>
+              <div class="review-stars">{{ '★' * rev.rating }}{{ '☆' * (5 - rev.rating) }}</div>
             </div>
-            <p class="review-text">Giao diện rất đẹp, khách đặt bánh trên điện thoại cực kỳ tiện. Mình thuê gói 12 tháng được hỗ trợ gắn tên miền và chỉnh màu thương hiệu nhanh gọn.</p>
+            <p class="review-text">{{ rev.comment }}</p>
           </div>
-
+          {% else %}
           <div class="review-item">
-            <div class="review-head">
-              <div class="review-author">
-                <span class="review-avatar" style="background:#EEF2FF;color:#4F46E5;">HN</span>
-                <div>
-                  <div class="review-name">Trần Hoàng Nam <span class="verified-pill">Đã mua</span></div>
-                  <div class="review-date">1 tuần trước</div>
-                </div>
-              </div>
-              <div class="review-stars">★★★★★</div>
-            </div>
-            <p class="review-text">Code sạch, chia component rõ ràng, tài liệu tiếng Việt chi tiết nên mình tự deploy lên VPS trong 15 phút là chạy ổn định.</p>
+            <p class="review-text" style="color:var(--text-muted);">Chưa có đánh giá nào cho mẫu này. Hãy là người đầu tiên nhận xét!</p>
           </div>
-
-          <div class="review-item">
-            <div class="review-head">
-              <div class="review-author">
-                <span class="review-avatar" style="background:#ECFDF5;color:#059669;">LA</span>
-                <div>
-                  <div class="review-name">Lê Lan Anh <span class="verified-pill">Đã mua</span></div>
-                  <div class="review-date">2 tuần trước</div>
-                </div>
-              </div>
-              <div class="review-stars">★★★★☆</div>
-            </div>
-            <p class="review-text">Trang quản trị đơn hàng dễ dùng, có sẵn phần ghi lời chúc lên bánh kem rất đúng nhu cầu tiệm bánh nhà mình.</p>
-          </div>
+          {% endfor %}
         </div>
 
         <form class="review-form" onsubmit="submitReview(event)">
@@ -414,33 +392,49 @@
     });
   }
 
-  function submitReview(e) {
+  async function submitReview(e) {
     e.preventDefault();
     const textEl = document.getElementById('reviewTextInput');
     const text = textEl.value.trim();
     if (!text) return;
 
-    const starsStr = '★'.repeat(currentReviewStars) + '☆'.repeat(5 - currentReviewStars);
-    const list = document.getElementById('reviewsList');
-    const item = document.createElement('div');
-    item.className = 'review-item';
-    item.innerHTML = `
-      <div class="review-head">
-        <div class="review-author">
-          <span class="review-avatar">KH</span>
-          <div>
-            <div class="review-name">Khách hàng <span class="verified-pill">Vừa gửi</span></div>
-            <div class="review-date">Vừa xong</div>
-          </div>
-        </div>
-        <div class="review-stars">${starsStr}</div>
-      </div>
-      <p class="review-text"></p>`;
-    item.querySelector('.review-text').textContent = text;
-    list.prepend(item);
+    try {
+      const res = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slug: '{{ product.slug }}',
+          rating: currentReviewStars,
+          comment: text
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) return;
 
-    textEl.value = '';
-    setReviewStars(5);
+      const rev = data.review;
+      const initials = rev.author_name.split(' ').slice(-2).map(w => w[0]).join('').toUpperCase().slice(0, 2) || 'KH';
+      const starsStr = '★'.repeat(rev.rating) + '☆'.repeat(5 - rev.rating);
+      const list = document.getElementById('reviewsList');
+      const item = document.createElement('div');
+      item.className = 'review-item';
+      item.innerHTML = `
+        <div class="review-head">
+          <div class="review-author">
+            <span class="review-avatar">${initials}</span>
+            <div>
+              <div class="review-name">${rev.author_name} <span class="verified-pill">Vừa gửi</span></div>
+              <div class="review-date">${rev.date_label}</div>
+            </div>
+          </div>
+          <div class="review-stars">${starsStr}</div>
+        </div>
+        <p class="review-text"></p>`;
+      item.querySelector('.review-text').textContent = rev.comment;
+      list.prepend(item);
+
+      textEl.value = '';
+      setReviewStars(5);
+    } catch {}
   }
 
   let selectedPlanType = 'monthly';

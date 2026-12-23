@@ -15,11 +15,11 @@
       </a>
       <a href="{{ url_for('pages.dashboard_orders') }}" class="app-nav-btn {{ 'active' if dash_page == 'orders' else '' }}">
         <span>Mã nguồn của tôi</span>
-        <span class="app-nav-pill">2</span>
+        <span class="app-nav-pill">{{ dash_owned | length }}</span>
       </a>
       <a href="{{ url_for('pages.dashboard_rentals') }}" class="app-nav-btn {{ 'active' if dash_page == 'rentals' else '' }}">
         <span>Dịch vụ đang thuê</span>
-        <span class="app-nav-pill">1</span>
+        <span class="app-nav-pill">{{ dash_rentals | length }}</span>
       </a>
       <a href="{{ url_for('pages.dashboard_billing') }}" class="app-nav-btn {{ 'active' if dash_page == 'billing' else '' }}">
         <span>Lịch sử thanh toán</span>

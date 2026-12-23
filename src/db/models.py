@@ -1,0 +1,135 @@
+from datetime import datetime, timezone
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from src.db import Base
+
+
+def _utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    email: Mapped[str] = mapped_column(String(180), unique=True, nullable=False, index=True)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    phone: Mapped[str] = mapped_column(String(30), default="")
+    role: Mapped[str] = mapped_column(String(20), default="member")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+
+    orders: Mapped[list["Order"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+    rentals: Mapped[list["Rental"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+    notifications: Mapped[list["Notification"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+
+
+class Template(Base):
+    __tablename__ = "templates"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    slug: Mapped[str] = mapped_column(String(140), unique=True, nullable=False, index=True)
+    category: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
+    category_label: Mapped[str] = mapped_column(String(100), nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    brand: Mapped[str] = mapped_column(String(80), nullable=False)
+    badge: Mapped[str] = mapped_column(String(40), nullable=False)
+    brand_color: Mapped[str] = mapped_column(String(20), nullable=False)
+    title_color: Mapped[str] = mapped_column(String(20), nullable=False)
+    hero_bg: Mapped[str] = mapped_column(String(120), nullable=False)
+    box_bg: Mapped[str] = mapped_column(String(30), nullable=False)
+    theme_class: Mapped[str] = mapped_column(String(50), nullable=False)
+    preview_title: Mapped[str] = mapped_column(String(200), nullable=False)
+    preview_sub: Mapped[str] = mapped_column(String(255), nullable=False)
+    icons_json: Mapped[str] = mapped_column(Text, nullable=False)
+    tech_json: Mapped[str] = mapped_column(Text, nullable=False)
+    price_num: Mapped[int] = mapped_column(Integer, nullable=False)
+    price_display: Mapped[str] = mapped_column(String(40), nullable=False)
+    old_price_display: Mapped[str] = mapped_column(String(40), nullable=False)
+    discount_display: Mapped[str] = mapped_column(String(20), nullable=False)
+    rating: Mapped[str] = mapped_column(String(10), default="4.9")
+    reviews_count: Mapped[int] = mapped_column(Integer, default=0)
+    downloads_count: Mapped[int] = mapped_column(Integer, default=0)
+    version: Mapped[str] = mapped_column(String(20), default="v2.4.0")
+
+    reviews: Mapped[list["Review"]] = relationship(back_populates="template", cascade="all, delete-orphan")
+
+
+class Review(Base):
+    __tablename__ = "reviews"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    template_id: Mapped[int] = mapped_column(ForeignKey("templates.id", ondelete="CASCADE"), nullable=False, index=True)
+    author_name: Mapped[str] = mapped_column(String(100), default="Khách hàng")
+    rating: Mapped[int] = mapped_column(Integer, default=5)
+    comment: Mapped[str] = mapped_column(Text, nullable=False)
+    date_label: Mapped[str] = mapped_column(String(40), default="Vừa xong")
+    is_verified: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+
+    template: Mapped["Template"] = relationship(back_populates="reviews")
+
+
+class Order(Base):
+    __tablename__ = "orders"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    order_code: Mapped[str] = mapped_column(String(30), unique=True, nullable=False)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    total_amount: Mapped[int] = mapped_column(Integer, nullable=False)
+    payment_method: Mapped[str] = mapped_column(String(40), default="VietQR")
+    status: Mapped[str] = mapped_column(String(30), default="Thành công")
+    date_label: Mapped[str] = mapped_column(String(30), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+
+    user: Mapped["User"] = relationship(back_populates="orders")
+    items: Mapped[list["OrderItem"]] = relationship(back_populates="order", cascade="all, delete-orphan")
+
+
+class OrderItem(Base):
+    __tablename__ = "order_items"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id", ondelete="CASCADE"), nullable=False)
+    template_id: Mapped[int | None] = mapped_column(ForeignKey("templates.id", ondelete="SET NULL"), nullable=True)
+    title_snapshot: Mapped[str] = mapped_column(String(220), nullable=False)
+    plan_type: Mapped[str] = mapped_column(String(30), default="lifetime")
+    months: Mapped[int] = mapped_column(Integer, default=0)
+    qty: Mapped[int] = mapped_column(Integer, default=1)
+    unit_price: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    order: Mapped["Order"] = relationship(back_populates="items")
+    template: Mapped["Template | None"] = relationship()
+
+
+class Rental(Base):
+    __tablename__ = "rentals"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    template_id: Mapped[int | None] = mapped_column(ForeignKey("templates.id", ondelete="SET NULL"), nullable=True)
+    title_snapshot: Mapped[str] = mapped_column(String(220), nullable=False)
+    domain: Mapped[str] = mapped_column(String(160), nullable=False)
+    months_total: Mapped[int] = mapped_column(Integer, default=5)
+    days_remaining: Mapped[int] = mapped_column(Integer, default=142)
+    expires_label: Mapped[str] = mapped_column(String(30), default="15/05/2027")
+    ssl_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    status: Mapped[str] = mapped_column(String(30), default="Đang hoạt động")
+
+    user: Mapped["User"] = relationship(back_populates="rentals")
+    template: Mapped["Template | None"] = relationship()
+
+
+class Notification(Base):
+    __tablename__ = "notifications"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    title: Mapped[str] = mapped_column(String(160), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    time_label: Mapped[str] = mapped_column(String(40), default="Vừa xong")
+    is_read: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+
+    user: Mapped["User"] = relationship(back_populates="notifications")

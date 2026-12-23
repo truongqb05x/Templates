@@ -1,0 +1,59 @@
+{% extends "admin/layout/base_admin.html" %}
+
+{% set admin_page = "orders" %}
+{% set dash_title = "Quản lý Đơn hàng" %}
+
+{% block title %}Quản lý Đơn hàng — Admin CodeMarket VN{% endblock %}
+
+{% block content %}
+<div class="app-card">
+  <div class="app-card-head">
+    <h3>Tất cả đơn hàng ({{ admin_orders | length }})</h3>
+  </div>
+  <div class="app-table-wrap">
+    <table class="app-table">
+      <thead>
+        <tr>
+          <th>Mã đơn</th>
+          <th>Khách hàng</th>
+          <th>Sản phẩm</th>
+          <th>Phương thức</th>
+          <th>Tổng tiền</th>
+          <th>Trạng thái</th>
+          <th style="text-align:right;">Cập nhật</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in admin_orders %}
+        <tr>
+          <td><strong>{{ o.code }}</strong></td>
+          <td>{{ o.customer }}<br /><small style="color:var(--text-muted);">{{ o.email }}</small></td>
+          <td>{{ o.items }}</td>
+          <td>{{ o.method }}</td>
+          <td><strong>{{ o.total }}</strong></td>
+          <td><span class="status-pill {{ 'status-active' if o.status == 'Thành công' else 'status-ok' }}" id="ord-status-{{ o.id }}">{{ o.status }}</span></td>
+          <td style="text-align:right;">
+            <button type="button" class="btn-outline" onclick="toggleOrderStatus({{ o.id }})">Đổi trạng thái</button>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7">Chưa có đơn hàng nào.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function toggleOrderStatus(id) {
+    const res = await fetch(`/api/admin/orders/${id}/status`, { method: 'POST' });
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      const el = document.getElementById(`ord-status-${id}`);
+      if (el) el.textContent = data.status;
+    }
+  }
+</script>
+{% endblock %}

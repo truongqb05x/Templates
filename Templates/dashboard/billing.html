@@ -23,30 +23,18 @@
         </tr>
       </thead>
       <tbody>
+        {% for ord in dash_orders %}
         <tr>
-          <td><strong>#CM-1042</strong></td>
-          <td>20/12/2026</td>
-          <td>Sweet Bites (Mua vĩnh viễn)</td>
-          <td>VietQR</td>
-          <td><strong>499.000₫</strong></td>
-          <td><span class="status-pill status-active">Thành công</span></td>
+          <td><strong>{{ ord.code }}</strong></td>
+          <td>{{ ord.date }}</td>
+          <td>{{ ord.items_summary }}</td>
+          <td>{{ ord.method }}</td>
+          <td><strong>{{ ord.total }}</strong></td>
+          <td><span class="status-pill status-active">{{ ord.status }}</span></td>
         </tr>
-        <tr>
-          <td><strong>#CM-1018</strong></td>
-          <td>15/12/2026</td>
-          <td>Polished Nail Salon (Thuê 5 tháng)</td>
-          <td>MoMo</td>
-          <td><strong>645.000₫</strong></td>
-          <td><span class="status-pill status-active">Thành công</span></td>
-        </tr>
-        <tr>
-          <td><strong>#CM-0985</strong></td>
-          <td>02/12/2026</td>
-          <td>EduConnect (Mua vĩnh viễn)</td>
-          <td>VietQR</td>
-          <td><strong>1.650.000₫</strong></td>
-          <td><span class="status-pill status-active">Thành công</span></td>
-        </tr>
+        {% else %}
+        <tr><td colspan="6">Chưa có giao dịch nào.</td></tr>
+        {% endfor %}
       </tbody>
     </table>
   </div>

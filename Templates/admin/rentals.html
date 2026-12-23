@@ -1,0 +1,42 @@
+{% extends "admin/layout/base_admin.html" %}
+
+{% set admin_page = "rentals" %}
+{% set dash_title = "Quản lý Gói thuê tháng" %}
+
+{% block title %}Quản lý Gói thuê — Admin CodeMarket VN{% endblock %}
+
+{% block content %}
+<div class="app-card">
+  <div class="app-card-head">
+    <h3>Tất cả dịch vụ thuê tháng ({{ admin_rentals | length }})</h3>
+  </div>
+  <div class="app-table-wrap">
+    <table class="app-table">
+      <thead>
+        <tr>
+          <th>Gói dịch vụ</th>
+          <th>Khách hàng</th>
+          <th>Tên miền</th>
+          <th>Còn lại</th>
+          <th>Hết hạn</th>
+          <th>Trạng thái</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in admin_rentals %}
+        <tr>
+          <td><strong>{{ r.title }}</strong></td>
+          <td>{{ r.customer }}</td>
+          <td>{{ r.domain }}</td>
+          <td>{{ r.days_remaining }} ngày</td>
+          <td>{{ r.expires }}</td>
+          <td><span class="status-pill status-active">{{ r.status }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">Chưa có gói thuê nào.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

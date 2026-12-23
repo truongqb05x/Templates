@@ -8,7 +8,7 @@
 {% block content %}
 <div class="app-card">
   <div class="app-card-head">
-    <h3>Danh sách mã nguồn đã sở hữu (2)</h3>
+    <h3>Danh sách mã nguồn đã sở hữu ({{ dash_owned | length }})</h3>
   </div>
   <div class="app-table-wrap">
     <table class="app-table">
@@ -22,26 +22,20 @@
         </tr>
       </thead>
       <tbody>
+        {% for owned in dash_owned %}
         <tr>
-          <td><strong>Sweet Bites — Tiệm Bánh Sinh Nhật</strong></td>
-          <td>Next.js, Tailwind, Stripe</td>
-          <td>v2.4.0</td>
+          <td><strong>{{ owned.title }}</strong></td>
+          <td>{{ owned.tech }}</td>
+          <td>{{ owned.version }}</td>
           <td><span class="status-pill status-ok">Vĩnh viễn</span></td>
           <td style="text-align:right;">
-            <button type="button" class="btn-outline" onclick="openModal('Tài liệu Sweet Bites', 'Hướng dẫn cài đặt Node.js, cấu hình .env và deploy lên Vercel.')">Tài liệu</button>
-            <button type="button" class="btn-primary-sm" onclick="openModal('Tải mã nguồn', 'Đang tải xuống sweet-bites-v2.4.0.zip')">Tải ZIP</button>
+            <button type="button" class="btn-outline" onclick="openModal('Tài liệu', 'Hướng dẫn cài đặt chi tiết và cấu hình .env cho {{ owned.title }}.')">Tài liệu</button>
+            <button type="button" class="btn-primary-sm" onclick="openModal('Tải mã nguồn', 'Đang chuẩn bị gói ZIP {{ owned.title }} ({{ owned.version }}).')">Tải ZIP</button>
           </td>
         </tr>
-        <tr>
-          <td><strong>EduConnect — Gia Sư &amp; Đặt Lịch</strong></td>
-          <td>Vue 3, Nuxt, PostgreSQL</td>
-          <td>v1.8.2</td>
-          <td><span class="status-pill status-ok">Vĩnh viễn</span></td>
-          <td style="text-align:right;">
-            <button type="button" class="btn-outline" onclick="openModal('Tài liệu EduConnect', 'Hướng dẫn cấu hình PostgreSQL và chạy Nuxt 3.')">Tài liệu</button>
-            <button type="button" class="btn-primary-sm" onclick="openModal('Tải mã nguồn', 'Đang tải xuống educonnect-v1.8.2.zip')">Tải ZIP</button>
-          </td>
-        </tr>
+        {% else %}
+        <tr><td colspan="5">Chưa có mã nguồn nào.</td></tr>
+        {% endfor %}
       </tbody>
     </table>
   </div>

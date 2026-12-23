@@ -16,18 +16,18 @@
 <div class="app-kpi-grid">
   <div class="app-kpi-card">
     <span class="kpi-label">Mã nguồn sở hữu</span>
-    <strong class="kpi-value">2</strong>
+    <strong class="kpi-value">{{ dash_owned | length }}</strong>
     <span class="kpi-sub">Bản quyền vĩnh viễn</span>
   </div>
   <div class="app-kpi-card">
     <span class="kpi-label">Dịch vụ đang thuê</span>
-    <strong class="kpi-value">1</strong>
+    <strong class="kpi-value">{{ dash_rentals | length }}</strong>
     <span class="kpi-sub">Hosting &amp; SSL hoạt động</span>
   </div>
   <div class="app-kpi-card">
     <span class="kpi-label">Tổng chi tiêu</span>
-    <strong class="kpi-value">2.794.000₫</strong>
-    <span class="kpi-sub">3 đơn hàng hoàn tất</span>
+    <strong class="kpi-value">{{ dash_total_spent }}</strong>
+    <span class="kpi-sub">{{ dash_orders | length }} đơn hàng hoàn tất</span>
   </div>
   <div class="app-kpi-card">
     <span class="kpi-label">Hỗ trợ kỹ thuật</span>
@@ -43,20 +43,17 @@
       <a href="{{ url_for('pages.dashboard_orders') }}" class="dash-text-link">Xem tất cả &rarr;</a>
     </div>
     <div class="app-list">
+      {% for owned in dash_owned[:3] %}
       <div class="app-list-row">
         <div>
-          <div class="app-row-title">Sweet Bites — Website Tiệm Bánh Sinh Nhật</div>
-          <div class="app-row-sub">v2.4.0 • Next.js, Tailwind CSS • Vĩnh viễn</div>
+          <div class="app-row-title">{{ owned.title }}</div>
+          <div class="app-row-sub">{{ owned.version }} • {{ owned.tech }} • Vĩnh viễn</div>
         </div>
-        <button type="button" class="btn-outline" onclick="openModal('Tải mã nguồn Sweet Bites', 'Link GitHub repository và file ZIP đầy đủ đã sẵn sàng tải xuống.')">Tải ZIP</button>
+        <button type="button" class="btn-outline" onclick="openModal('Tải {{ owned.title }}', 'Link GitHub repository và file ZIP đầy đủ đã sẵn sàng tải xuống.')">Tải ZIP</button>
       </div>
-      <div class="app-list-row">
-        <div>
-          <div class="app-row-title">EduConnect — Nền Tảng Gia Sư &amp; Đặt Lịch</div>
-          <div class="app-row-sub">v1.8.2 • Vue 3, Nuxt • Vĩnh viễn</div>
-        </div>
-        <button type="button" class="btn-outline" onclick="openModal('Tải mã nguồn EduConnect', 'Link GitHub repository và file ZIP đầy đủ đã sẵn sàng tải xuống.')">Tải ZIP</button>
-      </div>
+      {% else %}
+      <div class="app-list-row"><div class="app-row-sub">Chưa có mã nguồn nào được mua.</div></div>
+      {% endfor %}
     </div>
   </div>
 
@@ -65,18 +62,23 @@
       <h3>Dịch vụ thuê đang chạy</h3>
       <a href="{{ url_for('pages.dashboard_rentals') }}" class="dash-text-link">Quản lý &rarr;</a>
     </div>
+    {% if dash_rentals %}
+    {% set r = dash_rentals[0] %}
     <div class="rental-highlight">
       <div class="rental-head">
-        <strong>Polished — Tiệm Nail &amp; Làm Đẹp</strong>
-        <span class="status-pill status-active">SSL Hoạt động</span>
+        <strong>{{ r.title }}</strong>
+        <span class="status-pill status-active">{{ 'SSL Hoạt động' if r.ssl_active else 'Đang cấu hình' }}</span>
       </div>
-      <div class="rental-domain">polished-demo.codemarket.vn</div>
+      <div class="rental-domain">{{ r.domain }}</div>
       <div class="rental-progress-meta">
-        <span>Gói 5 tháng</span>
-        <span>Còn lại 142 / 150 ngày</span>
+        <span>Gói {{ r.months }} tháng</span>
+        <span>Còn lại {{ r.days_remaining }} ngày</span>
       </div>
       <div class="rental-bar"><div class="rental-bar-fill" style="width:94%;"></div></div>
     </div>
+    {% else %}
+    <div class="app-row-sub">Chưa có gói thuê nào đang hoạt động.</div>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

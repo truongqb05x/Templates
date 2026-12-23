@@ -37,7 +37,7 @@
       <div class="auth-field">
         <label for="loginPassword">Mật khẩu</label>
         <div class="auth-pass-wrap">
-          <input id="loginPassword" type="password" class="auth-input" placeholder="••••••••" minlength="6" required />
+          <input id="loginPassword" type="password" class="auth-input" placeholder="••••••••" minlength="3" required />
           <button type="button" class="auth-eye-btn" onclick="togglePass('loginPassword', this)" aria-label="Hiện/ẩn mật khẩu">👁</button>
         </div>
       </div>
@@ -71,7 +71,7 @@
     <!-- Forgot Password Form -->
     <form id="forgotForm" class="auth-form" onsubmit="handleForgotSubmit(event)">
       <div class="auth-field">
-        <label for="forgotEmail">Địa chỉ Gmail / Email đã đăng ký</label>
+        <label for="forgotEmail">Địa chỉ Email đã đăng ký</label>
         <input id="forgotEmail" type="email" class="auth-input" placeholder="tenban@gmail.com" required />
       </div>
       <button type="submit" class="btn-auth-submit" id="forgotSubmitBtn">Gửi liên kết khôi phục</button>
@@ -132,11 +132,17 @@
     openModal('Liên hệ tư vấn', `Sản phẩm quan tâm: ${item}. Đội ngũ CodeMarket VN sẵn sàng gửi demo live và hướng dẫn cài đặt chi tiết.`);
   }
 
+  function getPostLoginUrl(user) {
+    return user && user.role === 'admin'
+      ? "{{ url_for('admin.overview') }}"
+      : "{{ url_for('pages.dashboard') }}";
+  }
+
   /* Auth Modal Logic */
   function openAuthModal(tab = 'login') {
     const savedUser = getSavedUser();
     if (savedUser) {
-      window.location.href = "{{ url_for('pages.dashboard') }}";
+      window.location.href = getPostLoginUrl(savedUser);
       return;
     }
     switchAuthTab(tab);
@@ -203,7 +209,7 @@
     }
   }
 
-  function handleForgotSubmit(e) {
+  async function handleForgotSubmit(e) {
     e.preventDefault();
     const emailEl = document.getElementById('forgotEmail');
     const email = emailEl.value.trim();
@@ -213,10 +219,19 @@
     btn.disabled = true;
     btn.textContent = 'Đang gửi...';
 
-    setTimeout(() => {
+    try {
+      const res = await fetch('/api/auth/forgot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json();
       btn.textContent = 'Đã gửi liên kết ✓';
-      showAuthFeedback(`✓ Đã gửi liên kết khôi phục mật khẩu tới ${email}. Vui lòng kiểm tra hộp thư đến (hoặc mục Spam).`);
-    }, 350);
+      showAuthFeedback(`✓ ${data.message || 'Đã gửi liên kết khôi phục mật khẩu.'}`);
+    } catch {
+      btn.disabled = false;
+      btn.textContent = 'Gửi liên kết khôi phục';
+    }
   }
 
   function togglePass(inputId, btn) {
@@ -267,26 +282,55 @@
     }
   }
 
-  function handleAuthSubmit(e, mode) {
+  async function handleAuthSubmit(e, mode) {
     e.preventDefault();
     const email = mode === 'login'
       ? document.getElementById('loginEmail').value.trim()
       : document.getElementById('regEmail').value.trim();
+    const password = mode === 'login'
+      ? document.getElementById('loginPassword').value
+      : document.getElementById('regPassword').value;
     const name = mode === 'register'
       ? document.getElementById('regName').value.trim()
-      : email.split('@')[0];
+      : '';
 
-    localStorage.setItem('codemarket_user', JSON.stringify({ name, email }));
-    syncAuthButton();
-    closeAuthModal();
-    window.location.href = "{{ url_for('pages.dashboard') }}";
+    const endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/register';
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        showAuthFeedback(data.error || 'Có lỗi xảy ra, vui lòng thử lại.');
+        return;
+      }
+      localStorage.setItem('codemarket_user', JSON.stringify(data.user));
+      syncAuthButton();
+      closeAuthModal();
+      window.location.href = getPostLoginUrl(data.user);
+    } catch {
+      showAuthFeedback('Không thể kết nối máy chủ.');
+    }
   }
 
-  function socialDemoLogin(provider) {
-    localStorage.setItem('codemarket_user', JSON.stringify({ name: `User ${provider}`, email: `user@${provider.toLowerCase()}.com` }));
-    syncAuthButton();
-    closeAuthModal();
-    window.location.href = "{{ url_for('pages.dashboard') }}";
+  async function socialDemoLogin(provider) {
+    const email = `user@${provider.toLowerCase()}.com`;
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: 'social-oauth-login' })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        localStorage.setItem('codemarket_user', JSON.stringify(data.user));
+        syncAuthButton();
+        closeAuthModal();
+        window.location.href = getPostLoginUrl(data.user);
+      }
+    } catch {}
   }
 
   document.addEventListener('DOMContentLoaded', syncAuthButton);
@@ -388,10 +432,29 @@
     renderCartDrawer();
   }
 
-  function checkoutCart() {
+  async function checkoutCart() {
+    const items = typeof getCartItems === 'function' ? getCartItems() : [];
     const total = document.getElementById('cartTotalAmount').textContent;
-    closeCartDrawer();
-    openModal('Xác nhận đơn hàng', `Tổng thanh toán: ${total}. Đội ngũ CodeMarket VN sẽ liên hệ bàn giao mã nguồn GitHub/ZIP và hướng dẫn cài đặt ngay.`);
+    if (items.length === 0) return;
+
+    try {
+      const res = await fetch('/api/orders/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items })
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        localStorage.removeItem('codemarket_cart');
+        if (typeof renderCartBadge === 'function') renderCartBadge(false);
+        closeCartDrawer();
+        openModal('Thanh toán thành công ' + data.order_code, `Tổng thanh toán: ${total}. Đơn hàng đã được lưu vào Dashboard của bạn.`);
+      } else {
+        openModal('Lỗi thanh toán', data.error || 'Vui lòng thử lại.');
+      }
+    } catch {
+      openModal('Lỗi kết nối', 'Không thể gửi đơn hàng lúc này.');
+    }
   }
 
   /* Notifications Popover Logic */
@@ -424,14 +487,29 @@
     if (btn) btn.setAttribute('aria-expanded', 'false');
   }
 
-  function markNotifRead(itemEl) {
+  async function markNotifRead(itemEl) {
     itemEl.classList.remove('unread');
     syncNotifBadge();
+    const id = itemEl.dataset.notifId;
+    try {
+      await fetch('/api/notifications/read', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+    } catch {}
   }
 
-  function markAllNotifsRead() {
+  async function markAllNotifsRead() {
     document.querySelectorAll('#notifList .notif-item.unread').forEach(el => el.classList.remove('unread'));
     syncNotifBadge();
+    try {
+      await fetch('/api/notifications/read', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+    } catch {}
   }
 
   document.addEventListener('click', (e) => {

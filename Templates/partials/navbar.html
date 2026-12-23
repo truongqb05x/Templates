@@ -17,7 +17,6 @@
       <ul class="nav-links">
         <li><a href="{{ url_for('pages.home') }}" class="{{ 'active' if active_page == 'home' else '' }}">Trang chủ</a></li>
         <li><a href="{{ url_for('pages.catalog') }}" class="{{ 'active' if active_page == 'catalog' else '' }}">Kho giao diện</a></li>
-        <li><a href="{{ url_for('pages.services') }}" class="{{ 'active' if active_page == 'services' else '' }}">Dịch vụ khác</a></li>
         <li><a href="{{ url_for('pages.home') }}#pricing">Bảng giá</a></li>
       </ul>
       {% if show_auth_buttons %}

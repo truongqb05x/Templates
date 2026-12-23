@@ -60,8 +60,9 @@
       document.getElementById('appBackdrop').classList.remove('open');
     }
 
-    function logoutUser() {
+    async function logoutUser() {
       localStorage.removeItem('codemarket_user');
+      try { await fetch('/api/auth/logout', { method: 'POST' }); } catch {}
       window.location.href = "{{ url_for('pages.home') }}";
     }
 
