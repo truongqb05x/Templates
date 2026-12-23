@@ -79,12 +79,6 @@
         <button type="button" class="thumb-item {{ 'active' if loop.first else '' }}" onclick="switchPreview(this, '{{ tab.url }}', {{ loop.index0 }})">{{ tab.label }}</button>
         {% endfor %}
       </div>
-
-      <div class="feature-pills">
-        <div class="f-pill">📱 Giao diện Responsive</div>
-        <div class="f-pill">&lt;/&gt; Code sạch &amp; Chuẩn SEO</div>
-        <div class="f-pill">📘 Tài liệu hướng dẫn</div>
-      </div>
     </div>
 
     <aside class="info-card">
@@ -101,10 +95,10 @@
       </div>
 
       <div class="price-block">
-        <div class="price-main" id="detailPriceMain">149.000₫</div>
+        <div class="price-main" id="detailPriceMain">{{ product.monthly_plans[0].total }}</div>
         <div class="price-sub">
-          <span class="price-old" id="detailPriceOld">199.000₫</span>
-          <span class="discount-text" id="detailDiscount">(-25%)</span>
+          <span class="price-old" id="detailPriceOld">{{ product.monthly_plans[0].old }}</span>
+          <span class="discount-text" id="detailDiscount">({{ product.monthly_plans[0].disc }})</span>
           <span class="lifetime-pill" id="detailPlanPill">Thuê 1 tháng • Kèm Hosting &amp; SSL</span>
         </div>
       </div>
@@ -124,10 +118,9 @@
         <div class="month-picker" id="monthPicker" style="display:block;">
           <div class="plan-label" style="margin-top:12px;">Thời hạn thuê</div>
           <div class="month-options">
-            <button type="button" class="month-btn active" data-months="1" data-total="149.000₫" data-old="199.000₫" data-disc="-25%" onclick="selectMonths(this)">1 tháng</button>
-            <button type="button" class="month-btn" data-months="5" data-total="645.000₫" data-old="745.000₫" data-disc="-13%" onclick="selectMonths(this)">5 tháng</button>
-            <button type="button" class="month-btn" data-months="9" data-total="1.071.000₫" data-old="1.341.000₫" data-disc="-20%" onclick="selectMonths(this)">9 tháng</button>
-            <button type="button" class="month-btn" data-months="12" data-total="1.188.000₫" data-old="1.788.000₫" data-disc="-34%" onclick="selectMonths(this)">12 tháng</button>
+            {% for mp in product.monthly_plans %}
+            <button type="button" class="month-btn {{ 'active' if loop.first else '' }}" data-months="{{ mp.months }}" data-total="{{ mp.total }}" data-old="{{ mp.old }}" data-disc="{{ mp.disc }}" onclick="selectMonths(this)">{{ mp.months }} tháng</button>
+            {% endfor %}
           </div>
         </div>
       </div>
@@ -179,27 +172,27 @@
         <button type="button" class="tab-btn active" onclick="switchTab(this, 'tab-desc')">Mô tả chi tiết</button>
         <button type="button" class="tab-btn" onclick="switchTab(this, 'tab-features')">Tính năng nổi bật</button>
         <button type="button" class="tab-btn" onclick="switchTab(this, 'tab-tech')">Cấu trúc &amp; Công nghệ</button>
-        <button type="button" class="tab-btn" onclick="switchTab(this, 'tab-reviews')">Đánh giá ({{ product.reviews }})</button>
+        <button type="button" class="tab-btn" onclick="switchTab(this, 'tab-reviews')">Đánh giá</button>
       </div>
       <div id="tab-desc" class="tab-panel active">
-        <p><strong>Sweet Bites</strong> là bộ mã nguồn website thương mại điện tử thiết kế chuyên biệt cho các tiệm bánh sinh nhật, bánh kem, tiệm trà bánh và cửa hàng quà tặng.</p>
+        <p><strong>{{ product.brand }}</strong> — {{ product.short_title }} là bộ giao diện chuyên biệt cho lĩnh vực <strong>{{ product.category_label }}</strong>. {{ product.desc }}</p>
         <ul>
           <li>Tối ưu hoàn hảo cho cả Desktop, Tablet và Mobile (chuẩn Mobile-First).</li>
-          <li>Hỗ trợ khách hàng chọn size bánh, ghi lời chúc lên bánh và chọn khung giờ giao hàng.</li>
-          <li>Tích hợp sẵn trang quản trị đơn hàng, thêm/sửa/xóa sản phẩm và quản lý mã giảm giá.</li>
+          <li>Thiết kế đồng bộ thương hiệu {{ product.brand }}, dễ dàng tùy biến màu sắc và nội dung.</li>
+          <li>Tích hợp sẵn trang quản trị đơn hàng, quản lý sản phẩm và báo cáo doanh thu.</li>
         </ul>
       </div>
       <div id="tab-features" class="tab-panel">
         <ul>
-          <li><strong>Giỏ hàng &amp; Checkout thông minh:</strong> Cập nhật số lượng real-time, tính phí ship tự động.</li>
-          <li><strong>Thông báo đơn hàng:</strong> Gửi thông báo đơn mới về Email và Telegram/Zalo OA.</li>
+          <li><strong>Giỏ hàng &amp; Checkout thông minh:</strong> Cập nhật số lượng real-time, hỗ trợ mua vĩnh viễn và thuê theo tháng.</li>
+          <li><strong>Thông báo đơn hàng:</strong> Gửi thông báo đơn mới về Dashboard và email quản trị.</li>
           <li><strong>SEO Friendly:</strong> Hỗ trợ thẻ meta động, OpenGraph và Sitemap XML tự động.</li>
         </ul>
       </div>
       <div id="tab-tech" class="tab-panel">
         <ul>
-          <li><strong>Frontend:</strong> Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS.</li>
-          <li><strong>Backend &amp; API:</strong> Next.js Route Handlers / Node.js, tích hợp Stripe &amp; VietQR.</li>
+          <li><strong>Công nghệ sử dụng:</strong> {{ product.tech | join(', ') }}.</li>
+          <li><strong>Backend &amp; API:</strong> Tích hợp thanh toán VietQR, MoMo và quản lý dữ liệu chuẩn hóa.</li>
           <li><strong>Triển khai:</strong> Chạy tốt trên Vercel, Netlify hoặc VPS Ubuntu với Docker/PM2.</li>
         </ul>
       </div>
@@ -440,10 +433,10 @@
   let selectedPlanType = 'monthly';
   let selectedMonths = 1;
   const lifetimePricing = {
-    total: '{{ product.price }}',
-    old: '{{ product.old_price }}',
-    disc: '({{ product.discount }})',
-    pill: 'Sở hữu vĩnh viễn'
+    total: '{{ product.lifetime_plan.total }}',
+    old: '{{ product.lifetime_plan.old }}',
+    disc: '{{ product.lifetime_plan.disc }}',
+    pill: '{{ product.lifetime_plan.pill }}'
   };
 
   function updateDetailPriceDisplay() {
@@ -481,36 +474,37 @@
     updateDetailPriceDisplay();
   }
 
-  function addSelectedToCart(btn) {
-    const baseTitle = '{{ product.title }}';
-    const currentPrice = document.getElementById('detailPriceMain').textContent.trim();
-    const labelSuffix = selectedPlanType === 'lifetime' ? 'Mua vĩnh viễn' : `Thuê ${selectedMonths} tháng`;
-    addToCart(`${baseTitle} (${labelSuffix})`, currentPrice, btn);
-  }
-
-  function addToCart(title, price, btn) {
-    const items = getCartItems();
-    const existing = items.find(it => it.title === title);
-    if (existing) {
-      existing.qty = (existing.qty || 1) + 1;
-    } else {
-      items.push({ title, price, qty: 1 });
-    }
-    localStorage.setItem('codemarket_cart', JSON.stringify(items));
-    renderCartBadge(true);
-
+  async function addSelectedToCart(btn) {
     const label = btn.querySelector('.cart-btn-label');
-    btn.classList.add('is-added');
-    if (label) label.textContent = 'Đã thêm vào giỏ';
+    try {
+      const res = await fetch('/api/cart/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slug: '{{ product.slug }}',
+          plan_type: selectedPlanType,
+          months: selectedMonths
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) return;
 
-    const postAddBar = document.getElementById('postAddBar');
-    if (postAddBar) postAddBar.style.display = 'flex';
+      if (typeof renderCartBadge === 'function') {
+        renderCartBadge(true, data.total_qty);
+      }
 
-    clearTimeout(btn._resetTimer);
-    btn._resetTimer = setTimeout(() => {
-      btn.classList.remove('is-added');
-      if (label) label.textContent = 'Thêm vào giỏ hàng';
-    }, 1400);
+      btn.classList.add('is-added');
+      if (label) label.textContent = 'Đã thêm vào giỏ';
+
+      const postAddBar = document.getElementById('postAddBar');
+      if (postAddBar) postAddBar.style.display = 'flex';
+
+      clearTimeout(btn._resetTimer);
+      btn._resetTimer = setTimeout(() => {
+        btn.classList.remove('is-added');
+        if (label) label.textContent = 'Thêm vào giỏ hàng';
+      }, 1400);
+    } catch {}
   }
 </script>
 {% endblock %}

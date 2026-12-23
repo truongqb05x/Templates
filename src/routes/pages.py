@@ -1,11 +1,27 @@
 import json
 from flask import Blueprint, abort, redirect, render_template, session, url_for
 
-from src.data import SHARED_CONTEXT
 from src.db import get_db
-from src.db.models import Notification, Order, OrderItem, Rental, Review, Template, User
+from src.db.models import (
+    FaqItem,
+    FeatureItem,
+    Notification,
+    Order,
+    OrderItem,
+    PricingPlan,
+    Rental,
+    Review,
+    Template,
+    User,
+)
 
 pages_bp = Blueprint("pages", __name__)
+
+_CATEGORY_ORDER = ["cake", "nail", "tutor", "coffee", "spa", "fashion"]
+
+
+def _format_vnd(amount: int) -> str:
+    return f"{amount:,}₫".replace(",", ".")
 
 
 def _template_to_dict(tpl: Template) -> dict:
@@ -38,18 +54,59 @@ def _template_to_dict(tpl: Template) -> dict:
     }
 
 
-def _get_db_templates() -> list[dict]:
-    with get_db() as db:
-        rows = db.query(Template).order_by(Template.id.asc()).all()
-        return [_template_to_dict(r) for r in rows]
+def _build_categories_from_templates(templates: list[dict]) -> list[dict]:
+    counts: dict[str, int] = {}
+    labels: dict[str, str] = {}
+    for tpl in templates:
+        cat = tpl["category"]
+        counts[cat] = counts.get(cat, 0) + 1
+        labels.setdefault(cat, tpl["category_label"])
+
+    ordered_slugs = [c for c in _CATEGORY_ORDER if c in counts] + [
+        c for c in counts if c not in _CATEGORY_ORDER
+    ]
+    categories = [{"slug": "all", "name": "Tất cả", "count": len(templates)}]
+    for slug in ordered_slugs:
+        categories.append({"slug": slug, "name": labels[slug], "count": counts[slug]})
+    return categories
 
 
 def _render_page(template_name: str, extra: dict | None = None):
-    templates = _get_db_templates() or SHARED_CONTEXT["all_templates"]
+    with get_db() as db:
+        tpl_rows = db.query(Template).order_by(Template.id.asc()).all()
+        templates = [_template_to_dict(r) for r in tpl_rows]
+
+        feat_rows = db.query(FeatureItem).order_by(FeatureItem.sort_order.asc()).all()
+        features = [
+            {"num": f.num, "title": f.title, "desc": f.desc}
+            for f in feat_rows
+        ]
+
+        plan_rows = db.query(PricingPlan).order_by(PricingPlan.sort_order.asc()).all()
+        pricing_plans = [
+            {
+                "name": p.name,
+                "desc": p.desc,
+                "price": p.price_display,
+                "unit": p.unit,
+                "popular": p.popular,
+                "cta": p.cta,
+                "points": json.loads(p.points_json),
+            }
+            for p in plan_rows
+        ]
+
+        faq_rows = db.query(FaqItem).order_by(FaqItem.sort_order.asc()).all()
+        faqs = [{"q": q.question, "a": q.answer} for q in faq_rows]
+
     ctx = {
-        **SHARED_CONTEXT,
+        "static_prefix": "/static",
         "all_templates": templates,
         "featured_templates": templates[:3],
+        "categories": _build_categories_from_templates(templates),
+        "features": features,
+        "pricing_plans": pricing_plans,
+        "faqs": faqs,
     }
     if extra:
         ctx.update(extra)
@@ -84,8 +141,34 @@ def catalog_redirect():
 
 def _build_product_context(item: dict, reviews: list[dict]) -> dict:
     slug = item["slug"]
+    price_num = item["price_num"]
+    monthly_base = max(99000, round(price_num * 0.12 / 1000) * 1000)
+    monthly_old_base = round(monthly_base * 1.25 / 1000) * 1000
+    month_discounts = {1: 0, 5: 10, 9: 15, 12: 20}
+
+    monthly_plans = []
+    for m, disc_pct in month_discounts.items():
+        raw_total = monthly_base * m
+        total = round(raw_total * (100 - disc_pct) / 100 / 1000) * 1000
+        old_total = monthly_old_base * m
+        save_pct = round((1 - total / old_total) * 100) if old_total > 0 else disc_pct
+        monthly_plans.append(
+            {
+                "months": m,
+                "total": _format_vnd(total),
+                "old": _format_vnd(old_total),
+                "disc": f"-{save_pct}%",
+            }
+        )
+
+    lifetime_plan = {
+        "total": item["price"],
+        "old": item.get("old_price", _format_vnd(round(price_num * 1.3 / 1000) * 1000)),
+        "disc": f"({item.get('discount', '-25%')})",
+        "pill": f"Bản quyền vĩnh viễn • Full source {', '.join(item['tech'][:2])}",
+    }
+
     return {
-        **SHARED_CONTEXT["product"],
         "slug": slug,
         "kicker": f"MÃ NGUỒN WEBSITE • {item['category_label'].upper()}",
         "short_title": item["title"],
@@ -93,13 +176,16 @@ def _build_product_context(item: dict, reviews: list[dict]) -> dict:
         "desc": f"{item['preview_sub']}. Giao diện hiện đại, chuẩn SEO và đầy đủ tài liệu hướng dẫn cài đặt.",
         "rating": item["rating"],
         "reviews": item["reviews"],
-        "downloads": item.get("downloads", 90),
+        "downloads": item.get("downloads", 0),
         "price": item["price"],
-        "old_price": item.get("old_price", "1.800.000 ₫"),
-        "discount": item.get("discount", "-30%"),
+        "old_price": lifetime_plan["old"],
+        "discount": item.get("discount", "-25%"),
+        "monthly_plans": monthly_plans,
+        "lifetime_plan": lifetime_plan,
         "tech": item["tech"],
         "brand": item["brand"],
         "badge": item["badge"],
+        "category_label": item["category_label"],
         "icons": item["icons"],
         "hero_bg": item["hero_bg"],
         "box_bg": item["box_bg"],
@@ -107,6 +193,12 @@ def _build_product_context(item: dict, reviews: list[dict]) -> dict:
         "title_color": item["title_color"],
         "preview_title": item["preview_title"],
         "preview_sub": item["preview_sub"],
+        "highlights": [
+            f"Giao diện chuẩn ngành {item['category_label']}, tối ưu chuyển đổi trên Mobile & Desktop",
+            f"Mã nguồn sạch ({', '.join(item['tech'])}), dễ dàng tùy biến thương hiệu",
+            "Tích hợp giỏ hàng, thanh toán VietQR/MoMo và trang quản trị",
+            "Kèm tài liệu hướng dẫn cài đặt & hỗ trợ kỹ thuật trực tiếp",
+        ],
         "review_items": reviews,
         "preview_tabs": [
             {"label": "Trang chủ", "url": f"codemarket.vn/{slug}"},
@@ -153,11 +245,15 @@ def detail_redirect():
 
 
 # ================= DASHBOARD PAGES =================
-def _get_dashboard_context() -> dict:
+def _get_dashboard_context() -> dict | None:
+    user_id = session.get("user_id")
+    if not user_id:
+        return None
     with get_db() as db:
-        user_id = session.get("user_id")
-        user = db.get(User, user_id) if user_id else db.query(User).first()
-        orders = db.query(Order).filter(Order.user_id == user.id).order_by(Order.id.desc()).all() if user else []
+        user = db.get(User, user_id)
+        if not user:
+            return None
+        orders = db.query(Order).filter(Order.user_id == user.id).order_by(Order.id.desc()).all()
         order_items = (
             db.query(OrderItem)
             .join(Order, OrderItem.order_id == Order.id)
@@ -227,34 +323,52 @@ def _get_dashboard_context() -> dict:
 @pages_bp.route("/dashboard")
 def dashboard():
     """Render the dashboard overview page."""
-    return _render_page("dashboard/overview.html", _get_dashboard_context())
+    ctx = _get_dashboard_context()
+    if not ctx:
+        return redirect(url_for("pages.home"))
+    return _render_page("dashboard/overview.html", ctx)
 
 
 @pages_bp.route("/dashboard/orders")
 def dashboard_orders():
     """Render the user's owned templates page."""
-    return _render_page("dashboard/orders.html", _get_dashboard_context())
+    ctx = _get_dashboard_context()
+    if not ctx:
+        return redirect(url_for("pages.home"))
+    return _render_page("dashboard/orders.html", ctx)
 
 
 @pages_bp.route("/dashboard/rentals")
 def dashboard_rentals():
     """Render the active rentals page."""
-    return _render_page("dashboard/rentals.html", _get_dashboard_context())
+    ctx = _get_dashboard_context()
+    if not ctx:
+        return redirect(url_for("pages.home"))
+    return _render_page("dashboard/rentals.html", ctx)
 
 
 @pages_bp.route("/dashboard/billing")
 def dashboard_billing():
     """Render the billing history page."""
-    return _render_page("dashboard/billing.html", _get_dashboard_context())
+    ctx = _get_dashboard_context()
+    if not ctx:
+        return redirect(url_for("pages.home"))
+    return _render_page("dashboard/billing.html", ctx)
 
 
 @pages_bp.route("/dashboard/docs")
 def dashboard_docs():
     """Render the documentation page."""
-    return _render_page("dashboard/docs.html", _get_dashboard_context())
+    ctx = _get_dashboard_context()
+    if not ctx:
+        return redirect(url_for("pages.home"))
+    return _render_page("dashboard/docs.html", ctx)
 
 
 @pages_bp.route("/dashboard/profile")
 def dashboard_profile():
     """Render the account profile page."""
-    return _render_page("dashboard/profile.html", _get_dashboard_context())
+    ctx = _get_dashboard_context()
+    if not ctx:
+        return redirect(url_for("pages.home"))
+    return _render_page("dashboard/profile.html", ctx)

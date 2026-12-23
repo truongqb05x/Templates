@@ -110,7 +110,7 @@
         <h2 class="section-title">Mẫu Mã Nguồn Nổi Bật</h2>
         <p class="section-subtitle">Giải pháp sẵn sàng triển khai, tối ưu bởi chuyên gia lập trình</p>
       </div>
-      <a href="{{ url_for('pages.catalog') }}" class="view-all-link">Xem Tất Cả (48)</a>
+      <a href="{{ url_for('pages.catalog') }}" class="view-all-link">Xem Tất Cả ({{ all_templates | length }})</a>
     </div>
 
     <div class="home-cat-bar">
@@ -146,7 +146,7 @@
         </p>
         <div class="docs-stats" id="docsStats">
           <div class="docs-stat">
-            <strong class="count-up" data-target="48" data-suffix="+">48+</strong>
+            <strong class="count-up" data-target="{{ all_templates | length }}" data-suffix="+">{{ all_templates | length }}+</strong>
             <span>Mẫu sẵn sàng</span>
           </div>
           <div class="docs-stat">

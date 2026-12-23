@@ -11,8 +11,8 @@
 {% block content %}
 <section class="catalog-hero">
   <div class="container">
-    <h1>Kho Mã Nguồn &amp; Giao Diện Website Sẵn Sàng Triển Khai</h1>
-    <p>Sở hữu mã nguồn website, hệ thống đặt lịch, SaaS chất lượng cao, tối ưu SEO và đầy đủ tài liệu hướng dẫn.</p>
+    <h1>Kho Giao Diện Website Sẵn Sàng Triển Khai</h1>
+    <p>Sở hữu giao diện website, hệ thống đặt lịch, SaaS chất lượng cao, tối ưu SEO và đầy đủ tài liệu hướng dẫn.</p>
   </div>
 </section>
 
@@ -54,15 +54,7 @@
         {% endfor %}
       </div>
 
-      <div class="pagination">
-        <button type="button" class="page-btn">&lsaquo;</button>
-        <button type="button" class="page-btn active">1</button>
-        <button type="button" class="page-btn">2</button>
-        <button type="button" class="page-btn">3</button>
-        <button type="button" class="page-btn">...</button>
-        <button type="button" class="page-btn">8</button>
-        <button type="button" class="page-btn">&rsaquo;</button>
-      </div>
+      <div class="pagination" id="catalogPagination"></div>
     </div>
   </div>
 </main>
@@ -70,43 +62,133 @@
 
 {% block scripts %}
 <script>
+  const PER_PAGE = 6;
   const catButtons = document.querySelectorAll('.cat-item');
-  const cards = Array.from(document.querySelectorAll('#catalogGrid .template-card'));
-  let activeCat = 'all';
+  const sortSelect = document.getElementById('sortSelect');
+  const grid = document.getElementById('catalogGrid');
+  const paginationEl = document.getElementById('catalogPagination');
+  const allCards = Array.from(document.querySelectorAll('#catalogGrid .template-card'));
 
-  function filterCatalog() {
-    let visibleCount = 0;
-    cards.forEach(card => {
-      const show = activeCat === 'all' || card.dataset.cat === activeCat;
-      card.style.display = show ? 'flex' : 'none';
-      if (show) visibleCount++;
+  let activeCat = 'all';
+  let activeSort = 'default';
+  let currentPage = 1;
+
+  function readStateFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const cat = params.get('cat') || 'all';
+    const sort = params.get('sort') || 'default';
+    const page = Math.max(1, parseInt(params.get('page') || '1', 10) || 1);
+
+    const validCat = Array.from(catButtons).some(b => b.dataset.cat === cat) ? cat : 'all';
+    const validSort = ['default', 'price-asc', 'price-desc', 'rating'].includes(sort) ? sort : 'default';
+
+    activeCat = validCat;
+    activeSort = validSort;
+    currentPage = page;
+
+    catButtons.forEach(b => b.classList.toggle('active', b.dataset.cat === activeCat));
+    sortSelect.value = activeSort;
+  }
+
+  function syncUrl(replace = false) {
+    const params = new URLSearchParams();
+    if (activeCat !== 'all') params.set('cat', activeCat);
+    if (activeSort !== 'default') params.set('sort', activeSort);
+    if (currentPage > 1) params.set('page', String(currentPage));
+
+    const qs = params.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    if (replace) {
+      window.history.replaceState({}, '', nextUrl);
+    } else {
+      window.history.pushState({}, '', nextUrl);
+    }
+  }
+
+  function getSortedCards() {
+    const list = [...allCards];
+    if (activeSort === 'price-asc') list.sort((a, b) => Number(a.dataset.price) - Number(b.dataset.price));
+    if (activeSort === 'price-desc') list.sort((a, b) => Number(b.dataset.price) - Number(a.dataset.price));
+    if (activeSort === 'rating') list.sort((a, b) => Number(b.dataset.rating) - Number(a.dataset.rating));
+    return list;
+  }
+
+  function renderPagination(totalPages) {
+    if (totalPages <= 1) {
+      paginationEl.innerHTML = '';
+      return;
+    }
+
+    let html = `<button type="button" class="page-btn" ${currentPage <= 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})">&lsaquo;</button>`;
+    for (let p = 1; p <= totalPages; p++) {
+      html += `<button type="button" class="page-btn ${p === currentPage ? 'active' : ''}" onclick="goToPage(${p})">${p}</button>`;
+    }
+    html += `<button type="button" class="page-btn" ${currentPage >= totalPages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})">&rsaquo;</button>`;
+    paginationEl.innerHTML = html;
+  }
+
+  function applyCatalogState(syncHistory = true, replaceHistory = false) {
+    const sorted = getSortedCards();
+    sorted.forEach(c => grid.appendChild(c));
+
+    const matched = sorted.filter(card => activeCat === 'all' || card.dataset.cat === activeCat);
+    const totalItems = matched.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / PER_PAGE));
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const startIdx = (currentPage - 1) * PER_PAGE;
+    const endIdx = startIdx + PER_PAGE;
+    const pageSet = new Set(matched.slice(startIdx, endIdx));
+
+    allCards.forEach(card => {
+      card.style.display = pageSet.has(card) ? 'flex' : 'none';
     });
-    document.getElementById('resultCount').textContent = `Hiển thị ${visibleCount} mẫu mã nguồn`;
+
+    const showingCount = pageSet.size;
+    document.getElementById('resultCount').textContent = totalItems === showingCount
+      ? `Hiển thị ${totalItems} mẫu mã nguồn`
+      : `Hiển thị ${startIdx + 1}–${startIdx + showingCount} / ${totalItems} mẫu mã nguồn`;
+
+    renderPagination(totalPages);
+    if (syncHistory) syncUrl(replaceHistory);
+  }
+
+  function goToPage(page) {
+    currentPage = Math.max(1, page);
+    applyCatalogState(true, false);
+    grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   catButtons.forEach(btn => {
     btn.addEventListener('click', () => {
-      catButtons.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
       activeCat = btn.dataset.cat;
-      filterCatalog();
+      currentPage = 1;
+      catButtons.forEach(b => b.classList.toggle('active', b === btn));
+      applyCatalogState(true, false);
     });
   });
 
-  function resetCatalogFilters() {
-    activeCat = 'all';
-    catButtons.forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
-    filterCatalog();
+  function sortCards() {
+    activeSort = sortSelect.value;
+    currentPage = 1;
+    applyCatalogState(true, false);
   }
 
-  function sortCards() {
-    const mode = document.getElementById('sortSelect').value;
-    const grid = document.getElementById('catalogGrid');
-    const sorted = [...cards];
-    if (mode === 'price-asc') sorted.sort((a, b) => Number(a.dataset.price) - Number(b.dataset.price));
-    if (mode === 'price-desc') sorted.sort((a, b) => Number(b.dataset.price) - Number(a.dataset.price));
-    if (mode === 'rating') sorted.sort((a, b) => Number(b.dataset.rating) - Number(a.dataset.rating));
-    sorted.forEach(c => grid.appendChild(c));
+  function resetCatalogFilters() {
+    activeCat = 'all';
+    activeSort = 'default';
+    currentPage = 1;
+    catButtons.forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+    sortSelect.value = 'default';
+    applyCatalogState(true, false);
   }
+
+  window.addEventListener('popstate', () => {
+    readStateFromUrl();
+    applyCatalogState(false);
+  });
+
+  readStateFromUrl();
+  applyCatalogState(true, true);
 </script>
 {% endblock %}

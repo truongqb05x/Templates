@@ -15,9 +15,9 @@
         <button type="button" class="mobile-drawer-close" aria-label="Đóng menu" onclick="closeMobileNav()">&times;</button>
       </div>
       <ul class="nav-links">
-        <li><a href="{{ url_for('pages.home') }}" class="{{ 'active' if active_page == 'home' else '' }}">Trang chủ</a></li>
+        <li><a href="{{ url_for('pages.home') }}" id="navHomeLink" class="{{ 'active' if active_page == 'home' else '' }}">Trang chủ</a></li>
         <li><a href="{{ url_for('pages.catalog') }}" class="{{ 'active' if active_page == 'catalog' else '' }}">Kho giao diện</a></li>
-        <li><a href="{{ url_for('pages.home') }}#pricing">Bảng giá</a></li>
+        <li><a href="{{ url_for('pages.home') }}#pricing" id="navPricingLink">Bảng giá</a></li>
       </ul>
       {% if show_auth_buttons %}
       <div class="mobile-auth-actions">
@@ -91,18 +91,19 @@
     if (e.key === 'Escape') closeMobileNav();
   });
 
-  function getCartItems() {
-    try {
-      return JSON.parse(localStorage.getItem('codemarket_cart') || '[]');
-    } catch {
-      return [];
-    }
-  }
-
-  function renderCartBadge(animate = false) {
+  async function renderCartBadge(animate = false, countOverride = null) {
     const badge = document.getElementById('headerCartBadge');
     if (!badge) return;
-    const count = getCartItems().reduce((sum, it) => sum + (it.qty || 1), 0);
+    let count = countOverride;
+    if (count === null) {
+      try {
+        const res = await fetch('/api/cart');
+        const data = await res.json();
+        count = data && data.ok ? (data.total_qty || 0) : 0;
+      } catch {
+        count = 0;
+      }
+    }
     badge.textContent = count;
     badge.classList.toggle('has-items', count > 0);
     if (animate && count > 0) {
@@ -112,5 +113,22 @@
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => renderCartBadge(false));
+  function syncActiveNavHash() {
+    const homeLink = document.getElementById('navHomeLink');
+    const pricingLink = document.getElementById('navPricingLink');
+    if (!homeLink || !pricingLink) return;
+
+    const isHomePath = window.location.pathname === '/' || window.location.pathname === '/index';
+    if (!isHomePath) return;
+
+    const isPricingHash = window.location.hash === '#pricing';
+    homeLink.classList.toggle('active', !isPricingHash);
+    pricingLink.classList.toggle('active', isPricingHash);
+  }
+
+  window.addEventListener('hashchange', syncActiveNavHash);
+  document.addEventListener('DOMContentLoaded', () => {
+    renderCartBadge(false);
+    syncActiveNavHash();
+  });
 </script>

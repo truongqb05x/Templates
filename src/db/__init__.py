@@ -33,9 +33,7 @@ def get_db():
 
 
 def init_db() -> None:
-    """Create all database tables and seed initial data if empty."""
+    """Create all database tables."""
     from src.db import models  # noqa: F401
-    from src.db.seed import seed_initial_data
 
     Base.metadata.create_all(bind=engine)
-    seed_initial_data()

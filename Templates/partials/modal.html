@@ -79,15 +79,6 @@
     </form>
 
     <div id="authFeedback" class="auth-feedback" style="display:none;"></div>
-
-    <div class="auth-divider" id="authDivider"><span>hoặc tiếp tục với</span></div>
-
-    <div class="auth-social-grid" id="authSocialGrid">
-      <button type="button" class="btn-social" onclick="socialDemoLogin('Google')">
-        <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12S6.7 21.6 12 21.6c6.9 0 9.6-4.8 9.6-7.3 0-.5 0-.9-.1-1.3H12z"/></svg>
-        <span>Tiếp tục với Google</span>
-      </button>
-    </div>
   </div>
 </div>
 
@@ -138,8 +129,10 @@
       : "{{ url_for('pages.dashboard') }}";
   }
 
+  let pendingCheckoutAfterAuth = false;
+
   /* Auth Modal Logic */
-  function openAuthModal(tab = 'login') {
+  function openAuthModal(tab = 'login', promptMsg = '') {
     const savedUser = getSavedUser();
     if (savedUser) {
       window.location.href = getPostLoginUrl(savedUser);
@@ -147,20 +140,26 @@
     }
     switchAuthTab(tab);
     const fb = document.getElementById('authFeedback');
-    if (fb) fb.style.display = 'none';
+    if (fb) {
+      if (promptMsg) {
+        fb.textContent = promptMsg;
+        fb.style.display = 'block';
+      } else {
+        fb.style.display = 'none';
+      }
+    }
     document.getElementById('authModal').classList.add('open');
     document.body.style.overflow = 'hidden';
   }
 
-  function closeAuthModal() {
+  function closeAuthModal(keepPending = false) {
+    if (!keepPending) pendingCheckoutAfterAuth = false;
     document.getElementById('authModal').classList.remove('open');
     document.body.style.overflow = '';
   }
 
   function switchAuthTab(tab) {
     document.getElementById('authTabs').style.display = 'grid';
-    document.getElementById('authDivider').style.display = 'flex';
-    document.getElementById('authSocialGrid').style.display = 'grid';
 
     document.querySelectorAll('.auth-tab').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.authTab === tab);
@@ -184,8 +183,6 @@
 
   function openForgotView() {
     document.getElementById('authTabs').style.display = 'none';
-    document.getElementById('authDivider').style.display = 'none';
-    document.getElementById('authSocialGrid').style.display = 'none';
 
     document.getElementById('loginForm').classList.remove('active');
     document.getElementById('registerForm').classList.remove('active');
@@ -308,6 +305,12 @@
       }
       localStorage.setItem('codemarket_user', JSON.stringify(data.user));
       syncAuthButton();
+      if (pendingCheckoutAfterAuth) {
+        pendingCheckoutAfterAuth = false;
+        closeAuthModal();
+        openCartModal();
+        return;
+      }
       closeAuthModal();
       window.location.href = getPostLoginUrl(data.user);
     } catch {
@@ -315,45 +318,22 @@
     }
   }
 
-  async function socialDemoLogin(provider) {
-    const email = `user@${provider.toLowerCase()}.com`;
-    try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password: 'social-oauth-login' })
-      });
-      const data = await res.json();
-      if (data.ok) {
-        localStorage.setItem('codemarket_user', JSON.stringify(data.user));
-        syncAuthButton();
-        closeAuthModal();
-        window.location.href = getPostLoginUrl(data.user);
-      }
-    } catch {}
-  }
-
   document.addEventListener('DOMContentLoaded', syncAuthButton);
 
-  /* Cart Drawer Logic */
-  function parseVndPrice(priceStr) {
-    const digits = String(priceStr || '').replace(/[^\d]/g, '');
-    return digits ? Number(digits) : 0;
-  }
+  /* Cart Drawer Logic (DB-backed via /api/cart) */
+  let currentCartItems = [];
 
-  function formatVnd(num) {
-    return num.toLocaleString('vi-VN') + '₫';
-  }
-
-  function renderCartDrawer() {
-    const items = typeof getCartItems === 'function' ? getCartItems() : [];
+  function renderCartFromData(data) {
+    const items = (data && Array.isArray(data.items)) ? data.items : [];
+    currentCartItems = items;
     const body = document.getElementById('cartDrawerBody');
     const footer = document.getElementById('cartDrawerFooter');
     const countEl = document.getElementById('cartDrawerCount');
     const totalEl = document.getElementById('cartTotalAmount');
 
-    const totalQty = items.reduce((sum, it) => sum + (it.qty || 1), 0);
+    const totalQty = data ? (data.total_qty || 0) : 0;
     countEl.textContent = `(${totalQty})`;
+    if (typeof renderCartBadge === 'function') renderCartBadge(false, totalQty);
 
     if (items.length === 0) {
       footer.style.display = 'none';
@@ -366,33 +346,37 @@
       return;
     }
 
-    let totalMoney = 0;
-    body.innerHTML = items.map((item, idx) => {
-      const qty = item.qty || 1;
-      const unit = parseVndPrice(item.price);
-      totalMoney += unit * qty;
-      return `
-        <div class="cart-item">
-          <div class="cart-item-thumb">🎂</div>
-          <div class="cart-item-info">
-            <div class="cart-item-title">${item.title}</div>
-            <div class="cart-item-price">${item.price}</div>
-            <div class="cart-qty-row">
-              <button type="button" class="qty-btn" onclick="updateCartQty(${idx}, -1)">−</button>
-              <span class="qty-val">${qty}</span>
-              <button type="button" class="qty-btn" onclick="updateCartQty(${idx}, 1)">+</button>
-            </div>
+    body.innerHTML = items.map((item) => `
+      <div class="cart-item">
+        <div class="cart-item-thumb">${item.icon || '💎'}</div>
+        <div class="cart-item-info">
+          <div class="cart-item-title">${item.title}</div>
+          <div class="cart-item-price">${item.price}</div>
+          <div class="cart-qty-row">
+            <button type="button" class="qty-btn" onclick="updateCartQty(${item.id}, -1)">−</button>
+            <span class="qty-val">${item.qty}</span>
+            <button type="button" class="qty-btn" onclick="updateCartQty(${item.id}, 1)">+</button>
           </div>
-          <button type="button" class="cart-remove-btn" aria-label="Xóa" onclick="removeCartItem(${idx})">&times;</button>
-        </div>`;
-    }).join('');
+        </div>
+        <button type="button" class="cart-remove-btn" aria-label="Xóa" onclick="removeCartItem(${item.id})">&times;</button>
+      </div>`).join('');
 
-    totalEl.textContent = formatVnd(totalMoney);
+    totalEl.textContent = data.total_display || '0₫';
     footer.style.display = 'block';
   }
 
-  function openCartModal() {
-    renderCartDrawer();
+  async function renderCartDrawer() {
+    try {
+      const res = await fetch('/api/cart');
+      const data = await res.json();
+      renderCartFromData(data);
+    } catch {
+      renderCartFromData({ items: [], total_qty: 0, total_display: '0₫' });
+    }
+  }
+
+  async function openCartModal() {
+    await renderCartDrawer();
     document.getElementById('cartBackdrop').classList.add('open');
     document.getElementById('cartDrawer').classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -404,49 +388,63 @@
     document.body.style.overflow = '';
   }
 
-  function updateCartQty(idx, delta) {
-    const items = getCartItems();
-    if (!items[idx]) return;
-    const next = (items[idx].qty || 1) + delta;
-    if (next <= 0) {
-      items.splice(idx, 1);
-    } else {
-      items[idx].qty = next;
-    }
-    localStorage.setItem('codemarket_cart', JSON.stringify(items));
-    renderCartBadge(false);
-    renderCartDrawer();
+  async function updateCartQty(itemId, delta) {
+    try {
+      const res = await fetch('/api/cart/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: itemId, delta })
+      });
+      const data = await res.json();
+      if (data.ok) renderCartFromData(data);
+    } catch {}
   }
 
-  function removeCartItem(idx) {
-    const items = getCartItems();
-    items.splice(idx, 1);
-    localStorage.setItem('codemarket_cart', JSON.stringify(items));
-    renderCartBadge(false);
-    renderCartDrawer();
+  async function removeCartItem(itemId) {
+    try {
+      const res = await fetch(`/api/cart/item/${itemId}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.ok) renderCartFromData(data);
+    } catch {}
   }
 
-  function clearCart() {
-    localStorage.removeItem('codemarket_cart');
-    renderCartBadge(false);
-    renderCartDrawer();
+  async function clearCart() {
+    try {
+      const res = await fetch('/api/cart', { method: 'DELETE' });
+      const data = await res.json();
+      if (data.ok) renderCartFromData(data);
+    } catch {}
   }
 
   async function checkoutCart() {
-    const items = typeof getCartItems === 'function' ? getCartItems() : [];
     const total = document.getElementById('cartTotalAmount').textContent;
-    if (items.length === 0) return;
+    if (currentCartItems.length === 0) return;
+
+    if (!getSavedUser()) {
+      closeCartDrawer();
+      pendingCheckoutAfterAuth = true;
+      openAuthModal('login', 'Vui lòng đăng nhập để tiến hành thanh toán đơn hàng.');
+      return;
+    }
 
     try {
       const res = await fetch('/api/orders/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items })
+        body: JSON.stringify({})
       });
       const data = await res.json();
+      if (res.status === 401 || data.require_auth) {
+        localStorage.removeItem('codemarket_user');
+        syncAuthButton();
+        closeCartDrawer();
+        pendingCheckoutAfterAuth = true;
+        openAuthModal('login', data.error || 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.');
+        return;
+      }
       if (res.ok && data.ok) {
-        localStorage.removeItem('codemarket_cart');
-        if (typeof renderCartBadge === 'function') renderCartBadge(false);
+        currentCartItems = [];
+        if (typeof renderCartBadge === 'function') renderCartBadge(false, 0);
         closeCartDrawer();
         openModal('Thanh toán thành công ' + data.order_code, `Tổng thanh toán: ${total}. Đơn hàng đã được lưu vào Dashboard của bạn.`);
       } else {

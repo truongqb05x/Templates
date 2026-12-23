@@ -1,7 +1,6 @@
 import json
 from flask import Blueprint, redirect, render_template, session, url_for
 
-from src.data import SHARED_CONTEXT
 from src.db import get_db
 from src.db.models import Notification, Order, Rental, Template, User
 
@@ -44,7 +43,7 @@ def _admin_context(extra: dict | None = None) -> dict:
 
         total_revenue = sum(o.total_amount for o in orders)
         ctx = {
-            **SHARED_CONTEXT,
+            "static_prefix": "/static",
             "dash_user": {
                 "name": admin_user.name if admin_user else "Admin",
                 "email": admin_user.email if admin_user else "admin@gmail.com",

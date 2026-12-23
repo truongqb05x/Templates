@@ -133,3 +133,53 @@ class Notification(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
 
     user: Mapped["User"] = relationship(back_populates="notifications")
+
+
+class CartItem(Base):
+    __tablename__ = "cart_items"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    guest_token: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    template_id: Mapped[int | None] = mapped_column(ForeignKey("templates.id", ondelete="SET NULL"), nullable=True)
+    title_snapshot: Mapped[str] = mapped_column(String(220), nullable=False)
+    plan_type: Mapped[str] = mapped_column(String(20), default="monthly")
+    months: Mapped[int] = mapped_column(Integer, default=1)
+    unit_price: Mapped[int] = mapped_column(Integer, nullable=False)
+    qty: Mapped[int] = mapped_column(Integer, default=1)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+
+    template: Mapped["Template | None"] = relationship()
+
+
+class FeatureItem(Base):
+    __tablename__ = "feature_items"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    num: Mapped[str] = mapped_column(String(10), nullable=False)
+    title: Mapped[str] = mapped_column(String(160), nullable=False)
+    desc: Mapped[str] = mapped_column(Text, nullable=False)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class PricingPlan(Base):
+    __tablename__ = "pricing_plans"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    desc: Mapped[str] = mapped_column(Text, nullable=False)
+    price_display: Mapped[str] = mapped_column(String(60), nullable=False)
+    unit: Mapped[str] = mapped_column(String(40), nullable=False)
+    popular: Mapped[bool] = mapped_column(Boolean, default=False)
+    cta: Mapped[str] = mapped_column(String(80), nullable=False)
+    points_json: Mapped[str] = mapped_column(Text, nullable=False)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class FaqItem(Base):
+    __tablename__ = "faq_items"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    question: Mapped[str] = mapped_column(Text, nullable=False)
+    answer: Mapped[str] = mapped_column(Text, nullable=False)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)

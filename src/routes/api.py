@@ -1,11 +1,13 @@
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
+from uuid import uuid4
 from flask import Blueprint, jsonify, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from src.db import get_db
 from src.db.models import (
+    CartItem,
     Notification,
     Order,
     OrderItem,
@@ -28,6 +30,99 @@ def _serialize_user(user: User) -> dict:
     }
 
 
+def _format_vnd(amount: int) -> str:
+    return f"{amount:,}₫".replace(",", ".")
+
+
+def _calculate_plan_price(tpl: Template, plan_type: str, months: int) -> tuple[int, str, int]:
+    if plan_type == "lifetime":
+        return tpl.price_num, f"{tpl.title} (Mua vĩnh viễn)", 0
+    valid_months = months if months in (1, 5, 9, 12) else 1
+    monthly_base = max(99000, round(tpl.price_num * 0.12 / 1000) * 1000)
+    disc_map = {1: 0, 5: 10, 9: 15, 12: 20}
+    disc_pct = disc_map[valid_months]
+    total = round((monthly_base * valid_months) * (100 - disc_pct) / 100 / 1000) * 1000
+    return total, f"{tpl.title} (Thuê {valid_months} tháng)", valid_months
+
+
+def _get_cart_owner() -> tuple[int | None, str | None]:
+    user_id = session.get("user_id")
+    if user_id:
+        return int(user_id), None
+    guest_token = session.get("guest_token")
+    if not guest_token:
+        guest_token = uuid4().hex
+        session["guest_token"] = guest_token
+    return None, guest_token
+
+
+def _merge_guest_cart(db, user_id: int) -> None:
+    guest_token = session.get("guest_token")
+    if not guest_token:
+        return
+    guest_items = db.query(CartItem).filter(CartItem.guest_token == guest_token).all()
+    for gi in guest_items:
+        existing = (
+            db.query(CartItem)
+            .filter(
+                CartItem.user_id == user_id,
+                CartItem.title_snapshot == gi.title_snapshot,
+                CartItem.plan_type == gi.plan_type,
+                CartItem.months == gi.months,
+            )
+            .first()
+        )
+        if existing:
+            existing.qty += gi.qty
+            db.delete(gi)
+        else:
+            gi.user_id = user_id
+            gi.guest_token = None
+
+
+def _serialize_cart(db, user_id: int | None, guest_token: str | None) -> dict:
+    q = db.query(CartItem)
+    if user_id:
+        q = q.filter(CartItem.user_id == user_id)
+    else:
+        q = q.filter(CartItem.guest_token == guest_token)
+    rows = q.order_by(CartItem.id.asc()).all()
+    items = []
+    total_qty = 0
+    total_amount = 0
+    for r in rows:
+        total_qty += r.qty
+        total_amount += r.unit_price * r.qty
+        icon = "💎"
+        if r.template and r.template.icons_json:
+            try:
+                icons = json.loads(r.template.icons_json)
+                if icons:
+                    icon = icons[0]
+            except Exception:
+                pass
+        items.append(
+            {
+                "id": r.id,
+                "template_id": r.template_id,
+                "title": r.title_snapshot,
+                "plan_type": r.plan_type,
+                "months": r.months,
+                "unit_price": r.unit_price,
+                "price": _format_vnd(r.unit_price),
+                "qty": r.qty,
+                "icon": icon,
+            }
+        )
+    return {
+        "ok": True,
+        "items": items,
+        "total_qty": total_qty,
+        "total_amount": total_amount,
+        "total_display": _format_vnd(total_amount),
+    }
+
+
 @api_bp.post("/auth/login")
 def api_login():
     data = request.get_json(silent=True) or {}
@@ -38,18 +133,10 @@ def api_login():
 
     with get_db() as db:
         user = db.query(User).filter(User.email == email).first()
-        if not user:
-            # Auto-create demo account on first login for frictionless testing if not found
-            user = User(
-                name=email.split("@")[0],
-                email=email,
-                password_hash=generate_password_hash(password),
-            )
-            db.add(user)
-            db.flush()
-        elif not check_password_hash(user.password_hash, password):
-            return jsonify({"ok": False, "error": "Mật khẩu không chính xác."}), 401
+        if not user or not check_password_hash(user.password_hash, password):
+            return jsonify({"ok": False, "error": "Email hoặc mật khẩu không chính xác."}), 401
 
+        _merge_guest_cart(db, user.id)
         session["user_id"] = user.id
         return jsonify({"ok": True, "user": _serialize_user(user)})
 
@@ -83,6 +170,7 @@ def api_register():
                 is_read=False,
             )
         )
+        _merge_guest_cart(db, user.id)
         session["user_id"] = user.id
         return jsonify({"ok": True, "user": _serialize_user(user)}), 201
 
@@ -146,28 +234,145 @@ def api_create_review():
         ), 201
 
 
+@api_bp.get("/cart")
+def api_get_cart():
+    user_id, guest_token = _get_cart_owner()
+    with get_db() as db:
+        return jsonify(_serialize_cart(db, user_id, guest_token))
+
+
+@api_bp.post("/cart/add")
+def api_add_to_cart():
+    data = request.get_json(silent=True) or {}
+    slug = (data.get("slug") or "").strip()
+    plan_type = "lifetime" if data.get("plan_type") == "lifetime" else "monthly"
+    months = int(data.get("months") or 1)
+    user_id, guest_token = _get_cart_owner()
+
+    with get_db() as db:
+        tpl = db.query(Template).filter(Template.slug == slug).first()
+        if not tpl:
+            return jsonify({"ok": False, "error": "Không tìm thấy mẫu giao diện."}), 404
+
+        unit_price, title_snapshot, valid_months = _calculate_plan_price(tpl, plan_type, months)
+        q = db.query(CartItem).filter(
+            CartItem.template_id == tpl.id,
+            CartItem.plan_type == plan_type,
+            CartItem.months == valid_months,
+        )
+        q = q.filter(CartItem.user_id == user_id) if user_id else q.filter(CartItem.guest_token == guest_token)
+        existing = q.first()
+        if existing:
+            existing.qty += 1
+        else:
+            db.add(
+                CartItem(
+                    user_id=user_id,
+                    guest_token=guest_token,
+                    template_id=tpl.id,
+                    title_snapshot=title_snapshot,
+                    plan_type=plan_type,
+                    months=valid_months,
+                    unit_price=unit_price,
+                    qty=1,
+                )
+            )
+        db.flush()
+        return jsonify(_serialize_cart(db, user_id, guest_token)), 201
+
+
+@api_bp.post("/cart/update")
+def api_update_cart_item():
+    data = request.get_json(silent=True) or {}
+    item_id = int(data.get("id") or 0)
+    delta = int(data.get("delta") or 0)
+    user_id, guest_token = _get_cart_owner()
+
+    with get_db() as db:
+        q = db.query(CartItem).filter(CartItem.id == item_id)
+        q = q.filter(CartItem.user_id == user_id) if user_id else q.filter(CartItem.guest_token == guest_token)
+        item = q.first()
+        if not item:
+            return jsonify({"ok": False, "error": "Không tìm thấy sản phẩm trong giỏ."}), 404
+        next_qty = item.qty + delta
+        if next_qty <= 0:
+            db.delete(item)
+        else:
+            item.qty = next_qty
+        db.flush()
+        return jsonify(_serialize_cart(db, user_id, guest_token))
+
+
+@api_bp.delete("/cart/item/<int:item_id>")
+def api_delete_cart_item(item_id: int):
+    user_id, guest_token = _get_cart_owner()
+    with get_db() as db:
+        q = db.query(CartItem).filter(CartItem.id == item_id)
+        q = q.filter(CartItem.user_id == user_id) if user_id else q.filter(CartItem.guest_token == guest_token)
+        item = q.first()
+        if item:
+            db.delete(item)
+            db.flush()
+        return jsonify(_serialize_cart(db, user_id, guest_token))
+
+
+@api_bp.delete("/cart")
+def api_clear_cart():
+    user_id, guest_token = _get_cart_owner()
+    with get_db() as db:
+        q = db.query(CartItem)
+        q = q.filter(CartItem.user_id == user_id) if user_id else q.filter(CartItem.guest_token == guest_token)
+        q.delete()
+        db.flush()
+        return jsonify(_serialize_cart(db, user_id, guest_token))
+
+
 @api_bp.post("/orders/checkout")
 def api_checkout():
     data = request.get_json(silent=True) or {}
-    items = data.get("items") or []
-    if not items:
-        return jsonify({"ok": False, "error": "Giỏ hàng trống."}), 400
-
     with get_db() as db:
         user_id = session.get("user_id")
-        user = db.get(User, user_id) if user_id else db.query(User).first()
+        user = db.get(User, user_id) if user_id else None
         if not user:
-            return jsonify({"ok": False, "error": "Không tìm thấy tài khoản."}), 400
+            return jsonify(
+                {
+                    "ok": False,
+                    "require_auth": True,
+                    "error": "Vui lòng đăng nhập để tiến hành thanh toán.",
+                }
+            ), 401
 
-        total_amount = 0
+        _merge_guest_cart(db, user.id)
+        cart_rows = db.query(CartItem).filter(CartItem.user_id == user.id).all()
+
         parsed_items = []
-        for it in items:
-            qty = max(1, int(it.get("qty") or 1))
-            digits = "".join(ch for ch in str(it.get("price") or "") if ch.isdigit())
-            unit_price = int(digits) if digits else 0
-            total_amount += unit_price * qty
-            parsed_items.append((it.get("title") or "Mã nguồn", qty, unit_price))
+        if cart_rows:
+            for cr in cart_rows:
+                parsed_items.append(
+                    (
+                        cr.template_id,
+                        cr.title_snapshot,
+                        cr.plan_type,
+                        cr.months,
+                        cr.qty,
+                        cr.unit_price,
+                    )
+                )
+        else:
+            for it in (data.get("items") or []):
+                qty = max(1, int(it.get("qty") or 1))
+                digits = "".join(ch for ch in str(it.get("price") or "") if ch.isdigit())
+                unit_price = int(digits) if digits else 0
+                title_str = it.get("title") or "Mã nguồn"
+                is_monthly = "Thuê" in title_str
+                parsed_items.append(
+                    (None, title_str, "monthly" if is_monthly else "lifetime", 1 if is_monthly else 0, qty, unit_price)
+                )
 
+        if not parsed_items:
+            return jsonify({"ok": False, "error": "Giỏ hàng trống."}), 400
+
+        total_amount = sum(unit_price * qty for _, _, _, _, qty, unit_price in parsed_items)
         code = f"#CM-{int(datetime.now().timestamp()) % 10000:04d}"
         order = Order(
             order_code=code,
@@ -180,36 +385,53 @@ def api_checkout():
         db.add(order)
         db.flush()
 
-        for title_str, qty, unit_price in parsed_items:
-            is_monthly = "Thuê" in title_str
+        for tpl_id, title_str, plan_type, months, qty, unit_price in parsed_items:
             db.add(
                 OrderItem(
                     order_id=order.id,
+                    template_id=tpl_id,
                     title_snapshot=title_str,
-                    plan_type="monthly" if is_monthly else "lifetime",
+                    plan_type=plan_type,
+                    months=months,
                     qty=qty,
                     unit_price=unit_price,
                 )
             )
-            if is_monthly:
+            if tpl_id:
+                tpl_obj = db.get(Template, tpl_id)
+                if tpl_obj:
+                    tpl_obj.downloads_count += qty
+            if plan_type == "monthly":
+                months_total = max(1, months)
+                days_rem = months_total * 30
+                expires_dt = datetime.now() + timedelta(days=days_rem)
+                slug_part = f"site-{order.id}"
+                if tpl_id:
+                    tpl_obj = db.get(Template, tpl_id)
+                    if tpl_obj:
+                        slug_part = tpl_obj.slug.split("-")[0]
                 db.add(
                     Rental(
                         user_id=user.id,
+                        template_id=tpl_id,
                         title_snapshot=title_str,
-                        domain="client-site.codemarket.vn",
-                        months_total=1,
-                        days_remaining=30,
-                        expires_label="24/01/2027",
+                        domain=f"{slug_part}-{order.id}.codemarket.vn",
+                        months_total=months_total,
+                        days_remaining=days_rem,
+                        expires_label=expires_dt.strftime("%d/%m/%Y"),
                         ssl_active=True,
                         status="Đang hoạt động",
                     )
                 )
 
+        for cr in cart_rows:
+            db.delete(cr)
+
         db.add(
             Notification(
                 user_id=user.id,
                 title=f"Đơn hàng {code} thành công",
-                description=f"Đã kích hoạt {len(parsed_items)} sản phẩm với tổng {total_amount:,}₫.".replace(",", "."),
+                description=f"Đã kích hoạt {len(parsed_items)} sản phẩm với tổng {_format_vnd(total_amount)}.",
                 time_label="Vừa xong",
                 is_read=False,
             )
@@ -222,11 +444,13 @@ def api_mark_notifs_read():
     data = request.get_json(silent=True) or {}
     notif_id = data.get("id")
     user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"ok": False, "error": "Chưa đăng nhập."}), 401
 
     with get_db() as db:
-        user = db.get(User, user_id) if user_id else db.query(User).first()
+        user = db.get(User, user_id)
         if not user:
-            return jsonify({"ok": True})
+            return jsonify({"ok": False, "error": "Chưa đăng nhập."}), 401
         q = db.query(Notification).filter(Notification.user_id == user.id)
         if notif_id:
             q = q.filter(Notification.id == int(notif_id))
@@ -245,7 +469,7 @@ def api_update_profile():
 
     with get_db() as db:
         user_id = session.get("user_id")
-        user = db.get(User, user_id) if user_id else db.query(User).first()
+        user = db.get(User, user_id) if user_id else None
         if not user:
             return jsonify({"ok": False, "error": "Chưa đăng nhập."}), 401
         user.name = name
