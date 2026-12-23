@@ -12,6 +12,7 @@ from src.db.models import (
     Rental,
     Review,
     Template,
+    TopupTransaction,
     User,
 )
 
@@ -265,6 +266,7 @@ def _get_dashboard_context() -> dict | None:
         )
         rentals = db.query(Rental).filter(Rental.user_id == user.id).order_by(Rental.id.desc()).all() if user else []
         notifs = db.query(Notification).filter(Notification.user_id == user.id).order_by(Notification.id.desc()).all() if user else []
+        topups = db.query(TopupTransaction).filter(TopupTransaction.user_id == user.id).order_by(TopupTransaction.id.desc()).all() if user else []
 
         total_spent = sum(o.total_amount for o in orders)
         return {
@@ -272,6 +274,7 @@ def _get_dashboard_context() -> dict | None:
                 "name": user.name if user else "Khách hàng",
                 "email": user.email if user else "user@codemarket.vn",
                 "phone": user.phone if user else "",
+                "balance": _format_vnd(user.balance or 0) if user else "0₫",
             },
             "dash_orders": [
                 {
@@ -287,6 +290,7 @@ def _get_dashboard_context() -> dict | None:
             "dash_owned": [
                 {
                     "title": it.title_snapshot,
+                    "domain": f"{it.template.slug.split('-')[0]}.codemarket.vn" if it.template else "site.codemarket.vn",
                     "price": f"{it.unit_price:,}₫".replace(",", "."),
                     "version": it.template.version if it.template else "v2.4.0",
                     "tech": ", ".join(json.loads(it.template.tech_json)[:3]) if it.template else "Next.js, Tailwind",
@@ -295,6 +299,7 @@ def _get_dashboard_context() -> dict | None:
             ],
             "dash_rentals": [
                 {
+                    "id": r.id,
                     "title": r.title_snapshot,
                     "domain": r.domain,
                     "months": r.months_total,
@@ -302,6 +307,7 @@ def _get_dashboard_context() -> dict | None:
                     "expires": r.expires_label,
                     "ssl_active": r.ssl_active,
                     "status": r.status,
+                    "monthly_base": max(99000, round(r.template.price_num * 0.12 / 1000) * 1000) if r.template else 149000,
                 }
                 for r in rentals
             ],
@@ -317,6 +323,16 @@ def _get_dashboard_context() -> dict | None:
             ],
             "dash_unread_count": sum(1 for n in notifs if not n.is_read),
             "dash_total_spent": f"{total_spent:,}₫".replace(",", "."),
+            "dash_topups": [
+                {
+                    "code": t.tx_code,
+                    "date": t.date_label,
+                    "method": t.method,
+                    "amount": _format_vnd(t.amount),
+                    "status": t.status,
+                }
+                for t in topups
+            ],
         }
 
 
@@ -347,6 +363,41 @@ def dashboard_rentals():
     return _render_page("dashboard/rentals.html", ctx)
 
 
+@pages_bp.route("/dashboard/rentals/<int:rental_id>")
+def dashboard_rental_detail(rental_id: int):
+    """Render detailed hosting/website management page for a rented service."""
+    ctx = _get_dashboard_context()
+    if not ctx:
+        return redirect(url_for("pages.home"))
+    user_id = session.get("user_id")
+    with get_db() as db:
+        r = db.query(Rental).filter(Rental.id == rental_id, Rental.user_id == user_id).first()
+        if not r:
+            abort(404)
+        monthly_base = max(99000, round(r.template.price_num * 0.12 / 1000) * 1000) if r.template else 149000
+        rental_ctx = {
+            "id": r.id,
+            "title": r.title_snapshot,
+            "type_label": "Cloud Hosting + Website",
+            "domain": r.domain,
+            "spec_summary": "0 Miền bổ trợ / 1 CPU / RAM 2GB / Bộ nhớ SSD 10GB",
+            "ip_address": "103.82.24.7",
+            "admin_url": f"https://{r.domain}/admin",
+            "nameservers": ["ns1.codemarket.vn", "ns2.codemarket.vn"],
+            "status": r.status,
+            "created_label": "20/12/2026",
+            "expires": r.expires_label,
+            "days_remaining": r.days_remaining,
+            "months": r.months_total,
+            "monthly_base": monthly_base,
+            "renew_price": _format_vnd(monthly_base),
+            "auto_renew": bool(r.auto_renew),
+            "ssl_active": bool(r.ssl_active),
+        }
+    ctx["rental"] = rental_ctx
+    return _render_page("dashboard/rental_detail.html", ctx)
+
+
 @pages_bp.route("/dashboard/billing")
 def dashboard_billing():
     """Render the billing history page."""
@@ -356,13 +407,13 @@ def dashboard_billing():
     return _render_page("dashboard/billing.html", ctx)
 
 
-@pages_bp.route("/dashboard/docs")
-def dashboard_docs():
-    """Render the documentation page."""
+@pages_bp.route("/dashboard/topup")
+def dashboard_topup():
+    """Render the wallet top-up page."""
     ctx = _get_dashboard_context()
     if not ctx:
         return redirect(url_for("pages.home"))
-    return _render_page("dashboard/docs.html", ctx)
+    return _render_page("dashboard/topup.html", ctx)
 
 
 @pages_bp.route("/dashboard/profile")

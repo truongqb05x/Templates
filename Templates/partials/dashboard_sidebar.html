@@ -13,13 +13,16 @@
       <a href="{{ url_for('pages.dashboard') }}" class="app-nav-btn {{ 'active' if dash_page == 'overview' else '' }}">
         <span>Tổng quan</span>
       </a>
-      <a href="{{ url_for('pages.dashboard_orders') }}" class="app-nav-btn {{ 'active' if dash_page == 'orders' else '' }}">
-        <span>Mã nguồn của tôi</span>
-        <span class="app-nav-pill">{{ dash_owned | length }}</span>
-      </a>
       <a href="{{ url_for('pages.dashboard_rentals') }}" class="app-nav-btn {{ 'active' if dash_page == 'rentals' else '' }}">
-        <span>Dịch vụ đang thuê</span>
-        <span class="app-nav-pill">{{ dash_rentals | length }}</span>
+        <span>Dịch vụ của tôi</span>
+        <span class="app-nav-pill">{{ (dash_rentals | length) + (dash_owned | length) }}</span>
+      </a>
+    </div>
+
+    <div class="app-nav-group">
+      <div class="app-nav-label">Ví &amp; Thanh toán</div>
+      <a href="{{ url_for('pages.dashboard_topup') }}" class="app-nav-btn {{ 'active' if dash_page == 'topup' else '' }}">
+        <span>Nạp tiền</span>
       </a>
       <a href="{{ url_for('pages.dashboard_billing') }}" class="app-nav-btn {{ 'active' if dash_page == 'billing' else '' }}">
         <span>Lịch sử thanh toán</span>
@@ -27,10 +30,7 @@
     </div>
 
     <div class="app-nav-group">
-      <div class="app-nav-label">Tài nguyên &amp; Tài khoản</div>
-      <a href="{{ url_for('pages.dashboard_docs') }}" class="app-nav-btn {{ 'active' if dash_page == 'docs' else '' }}">
-        <span>Tài liệu hướng dẫn</span>
-      </a>
+      <div class="app-nav-label">Tài khoản</div>
       <a href="{{ url_for('pages.dashboard_profile') }}" class="app-nav-btn {{ 'active' if dash_page == 'profile' else '' }}">
         <span>Hồ sơ &amp; Bảo mật</span>
       </a>

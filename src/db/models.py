@@ -18,6 +18,7 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     phone: Mapped[str] = mapped_column(String(30), default="")
     role: Mapped[str] = mapped_column(String(20), default="member")
+    balance: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
 
     orders: Mapped[list["Order"]] = relationship(back_populates="user", cascade="all, delete-orphan")
@@ -115,6 +116,7 @@ class Rental(Base):
     days_remaining: Mapped[int] = mapped_column(Integer, default=142)
     expires_label: Mapped[str] = mapped_column(String(30), default="15/05/2027")
     ssl_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    auto_renew: Mapped[bool] = mapped_column(Boolean, default=True)
     status: Mapped[str] = mapped_column(String(30), default="Đang hoạt động")
 
     user: Mapped["User"] = relationship(back_populates="rentals")
@@ -183,3 +185,16 @@ class FaqItem(Base):
     question: Mapped[str] = mapped_column(Text, nullable=False)
     answer: Mapped[str] = mapped_column(Text, nullable=False)
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class TopupTransaction(Base):
+    __tablename__ = "topup_transactions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    tx_code: Mapped[str] = mapped_column(String(30), unique=True, nullable=False)
+    amount: Mapped[int] = mapped_column(Integer, nullable=False)
+    method: Mapped[str] = mapped_column(String(40), default="VietQR")
+    status: Mapped[str] = mapped_column(String(30), default="Thành công")
+    date_label: Mapped[str] = mapped_column(String(30), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)

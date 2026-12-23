@@ -14,6 +14,7 @@ from src.db.models import (
     Rental,
     Review,
     Template,
+    TopupTransaction,
     User,
 )
 
@@ -476,6 +477,204 @@ def api_update_profile():
         user.email = email
         user.phone = phone
         return jsonify({"ok": True, "user": _serialize_user(user)})
+
+
+@api_bp.post("/topup")
+def api_topup():
+    data = request.get_json(silent=True) or {}
+    try:
+        amount = int(data.get("amount") or 0)
+    except (TypeError, ValueError):
+        amount = 0
+    method = (data.get("method") or "VietQR").strip()
+    if method not in ("VietQR", "MoMo", "ZaloPay"):
+        method = "VietQR"
+    if amount < 50000 or amount > 50000000:
+        return jsonify({"ok": False, "error": "Số tiền nạp phải từ 50.000₫ đến 50.000.000₫."}), 400
+
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"ok": False, "error": "Vui lòng đăng nhập để nạp tiền."}), 401
+
+    with get_db() as db:
+        user = db.get(User, user_id)
+        if not user:
+            return jsonify({"ok": False, "error": "Không tìm thấy tài khoản."}), 401
+
+        code = f"#TOP-{int(datetime.now().timestamp()) % 100000:05d}"
+        date_label = datetime.now().strftime("%d/%m/%Y")
+        user.balance = (user.balance or 0) + amount
+        tx = TopupTransaction(
+            user_id=user.id,
+            tx_code=code,
+            amount=amount,
+            method=method,
+            status="Thành công",
+            date_label=date_label,
+        )
+        db.add(tx)
+        db.add(
+            Notification(
+                user_id=user.id,
+                title=f"Nạp tiền thành công +{ _format_vnd(amount) }",
+                description=f"Giao dịch {code} qua {method}. Số dư hiện tại: {_format_vnd(user.balance)}.",
+                time_label="Vừa xong",
+                is_read=False,
+            )
+        )
+        db.flush()
+        return jsonify(
+            {
+                "ok": True,
+                "balance": user.balance,
+                "balance_display": _format_vnd(user.balance),
+                "transaction": {
+                    "code": code,
+                    "date": date_label,
+                    "method": method,
+                    "amount": _format_vnd(amount),
+                    "status": "Thành công",
+                },
+            }
+        ), 201
+
+
+@api_bp.post("/rentals/<int:rental_id>/renew")
+def api_renew_rental(rental_id: int):
+    data = request.get_json(silent=True) or {}
+    try:
+        months = int(data.get("months") or 1)
+    except (TypeError, ValueError):
+        months = 1
+    if months not in (1, 5, 9, 12):
+        months = 1
+
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"ok": False, "error": "Vui lòng đăng nhập để gia hạn."}), 401
+
+    with get_db() as db:
+        user = db.get(User, user_id)
+        if not user:
+            return jsonify({"ok": False, "error": "Không tìm thấy tài khoản."}), 401
+
+        rental = (
+            db.query(Rental)
+            .filter(Rental.id == rental_id, Rental.user_id == user.id)
+            .first()
+        )
+        if not rental:
+            return jsonify({"ok": False, "error": "Không tìm thấy gói thuê."}), 404
+
+        if rental.template:
+            renew_cost, _, valid_months = _calculate_plan_price(rental.template, "monthly", months)
+        else:
+            valid_months = months
+            disc_map = {1: 0, 5: 10, 9: 15, 12: 20}
+            renew_cost = round((149000 * valid_months) * (100 - disc_map[valid_months]) / 100 / 1000) * 1000
+
+        if (user.balance or 0) < renew_cost:
+            return jsonify(
+                {
+                    "ok": False,
+                    "insufficient_balance": True,
+                    "required": renew_cost,
+                    "balance": user.balance or 0,
+                    "error": f"Số dư ví không đủ (cần {_format_vnd(renew_cost)}, hiện có {_format_vnd(user.balance or 0)}).",
+                }
+            ), 400
+
+        user.balance = (user.balance or 0) - renew_cost
+        rental.months_total = (rental.months_total or 0) + valid_months
+        rental.days_remaining = (rental.days_remaining or 0) + valid_months * 30
+        try:
+            base_dt = datetime.strptime(rental.expires_label, "%d/%m/%Y")
+        except Exception:
+            base_dt = datetime.now()
+        new_exp_dt = base_dt + timedelta(days=valid_months * 30)
+        rental.expires_label = new_exp_dt.strftime("%d/%m/%Y")
+        rental.status = "Đang hoạt động"
+
+        code = f"#RN-{int(datetime.now().timestamp()) % 100000:05d}"
+        date_label = datetime.now().strftime("%d/%m/%Y")
+        order = Order(
+            order_code=code,
+            user_id=user.id,
+            total_amount=renew_cost,
+            payment_method="Ví CodeMarket",
+            status="Thành công",
+            date_label=date_label,
+        )
+        db.add(order)
+        db.flush()
+        db.add(
+            OrderItem(
+                order_id=order.id,
+                template_id=rental.template_id,
+                title_snapshot=f"Gia hạn {rental.title_snapshot} (+{valid_months} tháng)",
+                plan_type="monthly",
+                months=valid_months,
+                qty=1,
+                unit_price=renew_cost,
+            )
+        )
+        db.add(
+            Notification(
+                user_id=user.id,
+                title=f"Gia hạn thành công +{valid_months} tháng",
+                description=f"Dịch vụ {rental.domain} đã được gia hạn tới {rental.expires_label} ({_format_vnd(renew_cost)}).",
+                time_label="Vừa xong",
+                is_read=False,
+            )
+        )
+        db.flush()
+
+        return jsonify(
+            {
+                "ok": True,
+                "order_code": code,
+                "balance_display": _format_vnd(user.balance),
+                "rental": {
+                    "id": rental.id,
+                    "months": rental.months_total,
+                    "days_remaining": rental.days_remaining,
+                    "expires": rental.expires_label,
+                    "status": rental.status,
+                },
+            }
+        )
+
+
+@api_bp.post("/rentals/<int:rental_id>/domain")
+def api_update_rental_domain(rental_id: int):
+    data = request.get_json(silent=True) or {}
+    domain = (data.get("domain") or "").strip().lower()
+    if not domain or "." not in domain or " " in domain:
+        return jsonify({"ok": False, "error": "Tên miền không hợp lệ."}), 400
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"ok": False, "error": "Chưa đăng nhập."}), 401
+
+    with get_db() as db:
+        rental = db.query(Rental).filter(Rental.id == rental_id, Rental.user_id == user_id).first()
+        if not rental:
+            return jsonify({"ok": False, "error": "Không tìm thấy dịch vụ."}), 404
+        rental.domain = domain
+        return jsonify({"ok": True, "domain": rental.domain, "admin_url": f"https://{rental.domain}/admin"})
+
+
+@api_bp.post("/rentals/<int:rental_id>/auto-renew")
+def api_toggle_rental_auto_renew(rental_id: int):
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"ok": False, "error": "Chưa đăng nhập."}), 401
+
+    with get_db() as db:
+        rental = db.query(Rental).filter(Rental.id == rental_id, Rental.user_id == user_id).first()
+        if not rental:
+            return jsonify({"ok": False, "error": "Không tìm thấy dịch vụ."}), 404
+        rental.auto_renew = not bool(rental.auto_renew)
+        return jsonify({"ok": True, "auto_renew": rental.auto_renew})
 
 
 _ADMIN_CATEGORY_LABELS = {

@@ -12,6 +12,14 @@
 
   <div class="app-topbar-right">
     <a href="{{ url_for('pages.catalog') }}" class="btn-outline">+ Mua thêm mẫu</a>
+    <a href="{{ url_for('pages.dashboard_topup') }}" class="app-balance-pill" id="headerBalancePill" title="Số dư tài khoản — Bấm để nạp tiền">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+        <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+        <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
+      </svg>
+      <span>{{ dash_user.balance | default("0₫") }}</span>
+    </a>
     <div class="app-notif-wrap" id="notifWrap">
       <button type="button" class="app-icon-btn" id="notifBellBtn" aria-label="Thông báo" aria-expanded="false" onclick="toggleNotifPopover()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -48,12 +56,11 @@
         </div>
       </div>
     </div>
-    <a href="{{ url_for('pages.dashboard_profile') }}" class="app-user-chip" title="Hồ sơ tài khoản">
-      <span class="app-user-avatar" id="dashAvatar">KH</span>
-      <div class="app-user-info">
-        <strong id="dashUserName">Khách hàng</strong>
-        <span id="dashUserEmail">user@codemarket.vn</span>
-      </div>
+    <a href="{{ url_for('pages.dashboard_profile') }}" class="app-icon-btn" aria-label="Hồ sơ tài khoản" title="Hồ sơ tài khoản: {{ dash_user.name | default('Khách hàng') }}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
     </a>
   </div>
 </header>

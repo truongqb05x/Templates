@@ -48,6 +48,7 @@ def _admin_context(extra: dict | None = None) -> dict:
                 "name": admin_user.name if admin_user else "Admin",
                 "email": admin_user.email if admin_user else "admin@gmail.com",
                 "role": "admin",
+                "balance": f"{(admin_user.balance or 0):,}₫".replace(",", ".") if admin_user else "0₫",
             },
             "dash_notifs": [
                 {

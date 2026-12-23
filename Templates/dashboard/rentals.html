@@ -1,30 +1,214 @@
 {% extends "dashboard/layout/base_dashboard.html" %}
 
 {% set dash_page = "rentals" %}
-{% set dash_title = "Dịch vụ đang thuê" %}
+{% set dash_title = "Dịch vụ của tôi" %}
 
-{% block title %}Dịch vụ đang thuê — Dashboard CodeMarket VN{% endblock %}
+{% block title %}Dịch vụ của tôi — Dashboard CodeMarket VN{% endblock %}
 
 {% block content %}
 <div class="app-card">
   <div class="app-card-head">
-    <h3>Dịch vụ thuê theo tháng ({{ dash_rentals | length }})</h3>
+    <h3>Dịch vụ của bạn ({{ (dash_rentals | length) + (dash_owned | length) }})</h3>
   </div>
   <div class="app-list">
     {% for r in dash_rentals %}
-    <div class="app-list-row">
+    <div class="app-list-row" id="rental-row-{{ r.id }}">
       <div>
-        <div class="app-row-title">{{ r.title }}</div>
-        <div class="app-row-sub">Tên miền: {{ r.domain }} • Hết hạn: {{ r.expires }} • Hosting SSD + SSL</div>
+        <div class="app-row-title">
+          <a href="{{ url_for('pages.dashboard_rental_detail', rental_id=r.id) }}" class="app-row-title-link">{{ r.title }}</a>
+        </div>
+        <div class="app-row-sub" id="rental-sub-{{ r.id }}">
+          Tên miền: <a href="https://{{ r.domain }}" target="_blank" rel="noopener noreferrer" class="rental-domain-link">{{ r.domain }}</a> • Còn <strong>{{ r.days_remaining }} ngày</strong> • Hết hạn: <strong>{{ r.expires }}</strong> • Hosting SSD + SSL
+        </div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
-        <span class="status-pill status-active">{{ r.status }}</span>
-        <button type="button" class="btn-primary-sm" onclick="openModal('Gia hạn gói thuê', 'Chọn thêm 1, 5, 9 hoặc 12 tháng để cộng dồn trực tiếp vào thời hạn hiện tại.')">Gia hạn</button>
+        <span class="status-pill status-active" id="rental-status-{{ r.id }}">{{ r.status }}</span>
+        <button
+          type="button"
+          class="btn-primary-sm"
+          data-id="{{ r.id }}"
+          data-title="{{ r.title }}"
+          data-domain="{{ r.domain }}"
+          data-expires="{{ r.expires }}"
+          data-base="{{ r.monthly_base }}"
+          onclick="openRenewModal(this)"
+        >Gia hạn</button>
       </div>
     </div>
-    {% else %}
-    <div class="app-list-row"><div class="app-row-sub">Chưa có dịch vụ thuê nào.</div></div>
     {% endfor %}
+
+    {% for item in dash_owned %}
+    <div class="app-list-row">
+      <div>
+        <div class="app-row-title">{{ item.title }}</div>
+        <div class="app-row-sub">
+          Tên miền: <a href="https://{{ item.domain }}" target="_blank" rel="noopener noreferrer" class="rental-domain-link">{{ item.domain }}</a> • Thời hạn: <strong>Vĩnh viễn</strong> • Hosting SSD + SSL
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="status-pill status-active">Đang hoạt động</span>
+      </div>
+    </div>
+    {% endfor %}
+
+    {% if (dash_rentals | length) == 0 and (dash_owned | length) == 0 %}
+    <div class="app-list-row"><div class="app-row-sub">Chưa có dịch vụ nào.</div></div>
+    {% endif %}
   </div>
 </div>
+
+<!-- Renew Rental Modal -->
+<div id="renewModal" class="modal-backdrop" onclick="if(event.target === this) closeRenewModal()">
+  <div class="modal-box" style="max-width:460px;">
+    <button type="button" class="modal-close" onclick="closeRenewModal()" aria-label="Đóng">&times;</button>
+    <h3 style="margin-bottom:4px;">Gia hạn gói thuê</h3>
+    <p id="renewModalDesc" style="margin-bottom:16px;"></p>
+
+    <div class="topup-section-label">Chọn thời gian gia hạn</div>
+    <div class="month-options" id="renewMonthOptions" style="margin-bottom:16px;">
+      <button type="button" class="month-btn active" data-months="1" onclick="selectRenewMonths(this)">1 tháng</button>
+      <button type="button" class="month-btn" data-months="5" onclick="selectRenewMonths(this)">5 tháng (-10%)</button>
+      <button type="button" class="month-btn" data-months="9" onclick="selectRenewMonths(this)">9 tháng (-15%)</button>
+      <button type="button" class="month-btn" data-months="12" onclick="selectRenewMonths(this)">12 tháng (-20%)</button>
+    </div>
+
+    <div class="topup-summary-box" style="margin-bottom:14px;">
+      <div class="topup-summary-row">
+        <span>Hạn sử dụng hiện tại</span>
+        <strong id="renewCurrentExp">—</strong>
+      </div>
+      <div class="topup-summary-row">
+        <span>Số dư ví hiện tại</span>
+        <strong id="renewWalletBalance">{{ dash_user.balance }}</strong>
+      </div>
+      <div class="topup-summary-row">
+        <span>Chi phí gia hạn</span>
+        <strong id="renewCostLabel" style="color:var(--accent-indigo);font-size:15px;">0₫</strong>
+      </div>
+    </div>
+
+    <div id="renewFeedback" class="auth-feedback" style="display:none;margin-bottom:12px;"></div>
+    <div id="renewTopupHint" style="display:none;margin-bottom:12px;text-align:right;">
+      <a href="{{ url_for('pages.dashboard_topup') }}" class="btn-outline">Nạp tiền vào ví &rarr;</a>
+    </div>
+
+    <div style="display:flex;gap:10px;">
+      <button type="button" class="btn-outline" onclick="closeRenewModal()" style="flex:1;justify-content:center;">Đóng</button>
+      <button type="button" class="btn-primary-sm" id="renewConfirmBtn" onclick="confirmRenewRental()" style="flex:1.4;justify-content:center;">Xác nhận gia hạn</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let activeRenewId = null;
+  let activeRenewBase = 149000;
+  let activeRenewMonths = 1;
+  let activeRenewDomain = '';
+
+  function formatVnd(num) {
+    return Number(num || 0).toLocaleString('vi-VN') + '₫';
+  }
+
+  function calcRenewCost(base, months) {
+    const discMap = { 1: 0, 5: 10, 9: 15, 12: 20 };
+    const disc = discMap[months] || 0;
+    return Math.round(((base * months) * (100 - disc) / 100) / 1000) * 1000;
+  }
+
+  function decodeEntities(str) {
+    const t = document.createElement('textarea');
+    t.innerHTML = str || '';
+    return t.value;
+  }
+
+  function openRenewModal(btn) {
+    activeRenewId = Number(btn.dataset.id);
+    activeRenewBase = Number(btn.dataset.base || 149000);
+    activeRenewDomain = btn.dataset.domain || '';
+    activeRenewMonths = 1;
+    const title = decodeEntities(btn.dataset.title || '');
+    const expires = btn.dataset.expires || '';
+
+    document.getElementById('renewModalDesc').textContent = `${title} (${activeRenewDomain})`;
+    document.getElementById('renewCurrentExp').textContent = expires;
+    document.getElementById('renewFeedback').style.display = 'none';
+    document.getElementById('renewTopupHint').style.display = 'none';
+    document.getElementById('renewConfirmBtn').disabled = false;
+    document.getElementById('renewConfirmBtn').textContent = 'Xác nhận gia hạn';
+
+    document.querySelectorAll('#renewMonthOptions .month-btn').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.months) === 1);
+    });
+    document.getElementById('renewCostLabel').textContent = formatVnd(calcRenewCost(activeRenewBase, 1));
+    document.getElementById('renewModal').classList.add('open');
+  }
+
+  function closeRenewModal() {
+    document.getElementById('renewModal').classList.remove('open');
+  }
+
+  function selectRenewMonths(btn) {
+    activeRenewMonths = Number(btn.dataset.months || 1);
+    document.querySelectorAll('#renewMonthOptions .month-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('renewCostLabel').textContent = formatVnd(calcRenewCost(activeRenewBase, activeRenewMonths));
+  }
+
+  async function confirmRenewRental() {
+    if (!activeRenewId) return;
+    const btn = document.getElementById('renewConfirmBtn');
+    const fb = document.getElementById('renewFeedback');
+    const hint = document.getElementById('renewTopupHint');
+
+    fb.style.display = 'none';
+    hint.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = 'Đang xử lý...';
+
+    try {
+      const res = await fetch(`/api/rentals/${activeRenewId}/renew`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ months: activeRenewMonths })
+      });
+      const data = await res.json();
+      btn.disabled = false;
+      btn.textContent = 'Xác nhận gia hạn';
+
+      if (!res.ok || !data.ok) {
+        fb.textContent = data.error || 'Không thể gia hạn lúc này.';
+        fb.classList.add('is-error');
+        fb.classList.remove('is-success');
+        fb.style.display = 'block';
+        if (data.insufficient_balance) hint.style.display = 'block';
+        return;
+      }
+
+      document.getElementById('renewWalletBalance').textContent = data.balance_display;
+      const headerPillSpan = document.querySelector('#headerBalancePill span');
+      if (headerPillSpan) headerPillSpan.textContent = data.balance_display;
+
+      const subEl = document.getElementById(`rental-sub-${activeRenewId}`);
+      if (subEl && data.rental) {
+        subEl.innerHTML = `Tên miền: <a href="https://${activeRenewDomain}" target="_blank" rel="noopener noreferrer" class="rental-domain-link">${activeRenewDomain}</a> • Còn <strong>${data.rental.days_remaining} ngày</strong> • Hết hạn: <strong>${data.rental.expires}</strong> • Hosting SSD + SSL`;
+      }
+
+      fb.textContent = `✓ Gia hạn thành công +${activeRenewMonths} tháng (Hết hạn mới: ${data.rental.expires}).`;
+      fb.classList.remove('is-error');
+      fb.classList.add('is-success');
+      fb.style.display = 'block';
+
+      setTimeout(() => closeRenewModal(), 1600);
+    } catch {
+      btn.disabled = false;
+      btn.textContent = 'Xác nhận gia hạn';
+      fb.textContent = 'Không thể kết nối máy chủ.';
+      fb.classList.add('is-error');
+      fb.classList.remove('is-success');
+      fb.style.display = 'block';
+    }
+  }
+</script>
 {% endblock %}

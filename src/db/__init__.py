@@ -33,7 +33,16 @@ def get_db():
 
 
 def init_db() -> None:
-    """Create all database tables."""
+    """Create all database tables and apply lightweight column migrations."""
+    from sqlalchemy import text
     from src.db import models  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
+    with engine.begin() as conn:
+        cols = [row[1] for row in conn.execute(text("PRAGMA table_info(users)")).fetchall()]
+        if "balance" not in cols:
+            conn.execute(text("ALTER TABLE users ADD COLUMN balance INTEGER NOT NULL DEFAULT 0"))
+            conn.execute(text("UPDATE users SET balance = 2500000 WHERE email = 'demo@codemarket.vn'"))
+        rental_cols = [row[1] for row in conn.execute(text("PRAGMA table_info(rentals)")).fetchall()]
+        if "auto_renew" not in rental_cols:
+            conn.execute(text("ALTER TABLE rentals ADD COLUMN auto_renew BOOLEAN NOT NULL DEFAULT 1"))

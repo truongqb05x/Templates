@@ -17,10 +17,14 @@
 
 .catalog-layout {
   display: grid;
-  grid-template-columns: 260px 1fr;
+  grid-template-columns: 260px minmax(0, 1fr);
   gap: 28px;
   padding-bottom: 72px;
   align-items: start;
+}
+
+.catalog-layout > div {
+  min-width: 0;
 }
 
 .sidebar {
@@ -176,7 +180,7 @@
 
 .catalog-layout .cards-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -207,13 +211,13 @@
 
 @media (max-width: 1100px) {
   .catalog-layout .cards-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 900px) {
   .catalog-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -229,6 +233,35 @@
     justify-content: space-between;
   }
   .catalog-layout .cards-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+
+#catalogGrid .card-preview {
+  height: 190px;
+  padding: 12px 12px 10px;
+}
+
+#catalogGrid .card-mobile-mockup {
+  width: 66px;
+  right: 10px;
+  bottom: 8px;
+}
+
+#catalogGrid .card-body {
+  padding: 15px 18px 16px;
+}
+
+#catalogGrid .card-title {
+  margin-bottom: 12px;
+}
+
+#catalogGrid .card-price-row {
+  margin-bottom: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #F1F5F9;
+}
+
+#catalogGrid .card-rating {
+  font-size: 12px;
 }

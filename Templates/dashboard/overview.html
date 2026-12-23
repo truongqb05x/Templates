@@ -39,20 +39,20 @@
 <div class="app-two-col">
   <div class="app-card">
     <div class="app-card-head">
-      <h3>Mã nguồn gần đây</h3>
-      <a href="{{ url_for('pages.dashboard_orders') }}" class="dash-text-link">Xem tất cả &rarr;</a>
+      <h3>Dịch vụ vĩnh viễn gần đây</h3>
+      <a href="{{ url_for('pages.dashboard_rentals') }}" class="dash-text-link">Xem tất cả &rarr;</a>
     </div>
     <div class="app-list">
       {% for owned in dash_owned[:3] %}
       <div class="app-list-row">
         <div>
           <div class="app-row-title">{{ owned.title }}</div>
-          <div class="app-row-sub">{{ owned.version }} • {{ owned.tech }} • Vĩnh viễn</div>
+          <div class="app-row-sub">Tên miền: <a href="https://{{ owned.domain }}" target="_blank" rel="noopener noreferrer" class="rental-domain-link">{{ owned.domain }}</a> • Thời hạn: <strong>Vĩnh viễn</strong> • Hosting SSD + SSL</div>
         </div>
-        <button type="button" class="btn-outline" onclick="openModal('Tải {{ owned.title }}', 'Link GitHub repository và file ZIP đầy đủ đã sẵn sàng tải xuống.')">Tải ZIP</button>
+        <span class="status-pill status-active">Đang hoạt động</span>
       </div>
       {% else %}
-      <div class="app-list-row"><div class="app-row-sub">Chưa có mã nguồn nào được mua.</div></div>
+      <div class="app-list-row"><div class="app-row-sub">Chưa có dịch vụ vĩnh viễn nào.</div></div>
       {% endfor %}
     </div>
   </div>
@@ -66,10 +66,10 @@
     {% set r = dash_rentals[0] %}
     <div class="rental-highlight">
       <div class="rental-head">
-        <strong>{{ r.title }}</strong>
+        <a href="{{ url_for('pages.dashboard_rental_detail', rental_id=r.id) }}" class="app-row-title-link"><strong>{{ r.title }}</strong></a>
         <span class="status-pill status-active">{{ 'SSL Hoạt động' if r.ssl_active else 'Đang cấu hình' }}</span>
       </div>
-      <div class="rental-domain">{{ r.domain }}</div>
+      <div class="rental-domain"><a href="https://{{ r.domain }}" target="_blank" rel="noopener noreferrer" class="rental-domain-link">{{ r.domain }}</a></div>
       <div class="rental-progress-meta">
         <span>Gói {{ r.months }} tháng</span>
         <span>Còn lại {{ r.days_remaining }} ngày</span>

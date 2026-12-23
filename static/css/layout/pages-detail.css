@@ -73,6 +73,9 @@
   color: #64748B;
   text-align: center;
   padding: 2px 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .mockup-content {
@@ -81,17 +84,79 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: opacity 0.22s ease, transform 0.22s ease;
-}
-
-.mockup-content.is-switching,
-.mobile-mockup-inner.is-switching {
-  opacity: 0;
-  transform: translateY(6px);
+  transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1), transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .mobile-mockup-inner {
-  transition: opacity 0.22s ease, transform 0.22s ease;
+  transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1), transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mockup-content.slide-out-left,
+.mobile-mockup-inner.slide-out-left {
+  opacity: 0;
+  transform: translateX(-18px);
+}
+
+.mockup-content.slide-out-right,
+.mobile-mockup-inner.slide-out-right {
+  opacity: 0;
+  transform: translateX(18px);
+}
+
+.mockup-content.slide-in-right,
+.mobile-mockup-inner.slide-in-right {
+  opacity: 0;
+  transform: translateX(18px);
+  transition: none;
+}
+
+.mockup-content.slide-in-left,
+.mobile-mockup-inner.slide-in-left {
+  opacity: 0;
+  transform: translateX(-18px);
+  transition: none;
+}
+
+.showcase-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+  color: var(--text-primary);
+  font-size: 20px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 4;
+  transition: transform 0.18s ease, border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.showcase-nav-btn.prev {
+  left: 12px;
+}
+
+.showcase-nav-btn.next {
+  right: 12px;
+}
+
+.showcase-nav-btn:hover {
+  background: #FFFFFF;
+  border-color: var(--accent-indigo);
+  color: var(--accent-indigo);
+  transform: translateY(-50%) scale(1.06);
+  box-shadow: 0 8px 22px rgba(79, 70, 229, 0.18);
+}
+
+.showcase-nav-btn:active {
+  transform: translateY(-50%) scale(0.96);
 }
 
 .mc-nav {

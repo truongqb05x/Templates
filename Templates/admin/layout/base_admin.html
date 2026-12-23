@@ -39,9 +39,12 @@
         return;
       }
       const initials = user.name.split(' ').slice(-2).map(w => w[0]).join('').toUpperCase().slice(0, 2) || 'AD';
-      document.getElementById('dashAvatar').textContent = initials;
-      document.getElementById('dashUserName').textContent = user.name;
-      document.getElementById('dashUserEmail').textContent = user.email;
+      const avatarEl = document.getElementById('dashAvatar');
+      const nameEl = document.getElementById('dashUserName');
+      const emailEl = document.getElementById('dashUserEmail');
+      if (avatarEl) avatarEl.textContent = initials;
+      if (nameEl) nameEl.textContent = user.name;
+      if (emailEl) emailEl.textContent = user.email;
     }
 
     function openAppSidebar() {

@@ -1,0 +1,339 @@
+{% extends "dashboard/layout/base_dashboard.html" %}
+
+{% set dash_page = "topup" %}
+{% set dash_title = "Nạp tiền vào ví" %}
+
+{% block title %}Nạp tiền — Dashboard CodeMarket VN{% endblock %}
+
+{% block content %}
+<div class="topup-grid">
+  <div class="app-card">
+    <div class="app-card-head">
+      <h3>Chọn mức nạp &amp; phương thức</h3>
+    </div>
+
+    <form id="topupForm" onsubmit="submitTopup(event)">
+      <div class="topup-section-label">Chọn nhanh số tiền</div>
+      <div class="topup-presets">
+        <button type="button" class="topup-preset-btn" data-amount="100000" onclick="selectTopupPreset(this)">100.000₫</button>
+        <button type="button" class="topup-preset-btn" data-amount="200000" onclick="selectTopupPreset(this)">200.000₫</button>
+        <button type="button" class="topup-preset-btn active" data-amount="500000" onclick="selectTopupPreset(this)">500.000₫</button>
+        <button type="button" class="topup-preset-btn" data-amount="1000000" onclick="selectTopupPreset(this)">1.000.000₫</button>
+        <button type="button" class="topup-preset-btn" data-amount="2000000" onclick="selectTopupPreset(this)">2.000.000₫</button>
+        <button type="button" class="topup-preset-btn" data-amount="5000000" onclick="selectTopupPreset(this)">5.000.000₫</button>
+      </div>
+
+      <div class="auth-field" style="margin-top:16px;">
+        <label for="topupAmountInput">Hoặc nhập số tiền khác (VND)</label>
+        <input type="number" id="topupAmountInput" class="auth-input" min="50000" max="50000000" step="10000" value="500000" oninput="onTopupAmountInput()" required />
+      </div>
+
+      <div class="topup-section-label" style="margin-top:18px;">Phương thức thanh toán</div>
+      <div class="topup-methods">
+        <label class="topup-method-item active">
+          <input type="radio" name="topupMethod" value="VietQR" checked onchange="selectTopupMethod(this)" />
+          <div>
+            <strong>VietQR — Chuyển khoản ngân hàng 24/7</strong>
+            <span>Tự động cộng tiền sau 5–10 giây, miễn phí giao dịch</span>
+          </div>
+        </label>
+        <label class="topup-method-item">
+          <input type="radio" name="topupMethod" value="MoMo" onchange="selectTopupMethod(this)" />
+          <div>
+            <strong>Ví điện tử MoMo</strong>
+            <span>Quét mã QR hoặc liên kết trực tiếp ứng dụng MoMo</span>
+          </div>
+        </label>
+        <label class="topup-method-item">
+          <input type="radio" name="topupMethod" value="ZaloPay" onchange="selectTopupMethod(this)" />
+          <div>
+            <strong>Ví ZaloPay</strong>
+            <span>Xác nhận nhanh qua ứng dụng Zalo</span>
+          </div>
+        </label>
+      </div>
+
+      <div id="topupFeedback" class="auth-feedback" style="display:none;"></div>
+
+      <div style="margin-top:18px;">
+        <button type="submit" class="btn-primary-sm" id="topupSubmitBtn" style="width:100%;justify-content:center;padding:12px 16px;">
+          Xác nhận nạp tiền
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="app-card">
+    <div class="app-card-head">
+      <h3>Quét mã QR thanh toán</h3>
+      <span class="topup-timer-pill" id="qrTimerPill">05:00</span>
+    </div>
+
+    <div class="topup-qr-box" id="topupQrBox">
+      <div class="topup-qr-meta">
+        <span class="topup-qr-method" id="qrMethodLabel">VietQR</span>
+        <strong class="topup-qr-amount" id="qrAmountLabel">500.000₫</strong>
+      </div>
+
+      <div class="topup-qr-frame">
+        <svg id="qrSvgCode" viewBox="0 0 120 120" width="168" height="168" aria-label="Mã QR thanh toán">
+          <rect width="120" height="120" rx="8" fill="#FFFFFF"/>
+          <!-- Finder patterns -->
+          <rect x="8" y="8" width="28" height="28" rx="4" fill="#0F172A"/>
+          <rect x="13" y="13" width="18" height="18" rx="2" fill="#FFFFFF"/>
+          <rect x="17" y="17" width="10" height="10" rx="1.5" fill="#4F46E5"/>
+
+          <rect x="84" y="8" width="28" height="28" rx="4" fill="#0F172A"/>
+          <rect x="89" y="13" width="18" height="18" rx="2" fill="#FFFFFF"/>
+          <rect x="93" y="17" width="10" height="10" rx="1.5" fill="#4F46E5"/>
+
+          <rect x="8" y="84" width="28" height="28" rx="4" fill="#0F172A"/>
+          <rect x="13" y="89" width="18" height="18" rx="2" fill="#FFFFFF"/>
+          <rect x="17" y="93" width="10" height="10" rx="1.5" fill="#4F46E5"/>
+
+          <!-- Data modules -->
+          <g fill="#0F172A">
+            <rect x="44" y="10" width="6" height="6"/><rect x="56" y="10" width="6" height="6"/><rect x="68" y="10" width="6" height="6"/>
+            <rect x="44" y="20" width="6" height="6"/><rect x="62" y="20" width="12" height="6"/>
+            <rect x="44" y="30" width="12" height="6"/><rect x="68" y="30" width="6" height="6"/>
+            <rect x="10" y="44" width="6" height="6"/><rect x="22" y="44" width="12" height="6"/><rect x="44" y="44" width="6" height="6"/><rect x="74" y="44" width="6" height="6"/><rect x="88" y="44" width="12" height="6"/>
+            <rect x="16" y="54" width="12" height="6"/><rect x="34" y="54" width="6" height="6"/><rect x="80" y="54" width="6" height="6"/><rect x="98" y="54" width="12" height="6"/>
+            <rect x="10" y="66" width="12" height="6"/><rect x="30" y="66" width="6" height="6"/><rect x="74" y="66" width="12" height="6"/><rect x="94" y="66" width="6" height="6"/><rect x="106" y="66" width="6" height="6"/>
+            <rect x="44" y="76" width="6" height="6"/><rect x="58" y="76" width="12" height="6"/><rect x="80" y="76" width="6" height="6"/><rect x="98" y="76" width="12" height="6"/>
+            <rect x="44" y="88" width="12" height="6"/><rect x="64" y="88" width="6" height="6"/><rect x="78" y="88" width="12" height="6"/><rect x="100" y="88" width="12" height="6"/>
+            <rect x="44" y="100" width="6" height="6"/><rect x="56" y="100" width="12" height="6"/><rect x="74" y="100" width="6" height="6"/><rect x="88" y="100" width="12" height="6"/><rect x="106" y="100" width="6" height="6"/>
+          </g>
+          <rect x="48" y="48" width="24" height="24" rx="6" fill="#4F46E5"/>
+          <text x="60" y="64" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="800" font-family="Inter, sans-serif">QR</text>
+        </svg>
+
+        <div class="topup-qr-overlay" id="qrExpiredOverlay" style="display:none;">
+          <span id="qrOverlayText">Mã QR đã hết hạn</span>
+          <button type="button" class="btn-primary-sm" onclick="resetQrSession()">Tạo mã QR mới</button>
+        </div>
+      </div>
+
+      <div class="topup-qr-note-row">
+        <span>Nội dung CK:</span>
+        <strong id="qrTransferCode">NAP {{ dash_user.email.split('@')[0] | upper }}</strong>
+      </div>
+    </div>
+
+    <div class="topup-countdown-wrap">
+      <div class="topup-countdown-text">
+        <span>Thời gian còn lại trước khi tự động hủy</span>
+        <strong id="qrCountdownText">05:00</strong>
+      </div>
+      <div class="topup-countdown-track">
+        <div class="topup-countdown-fill" id="qrCountdownBar" style="width:100%;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="app-card" style="margin-top:20px;">
+  <div class="app-card-head">
+    <h3>Lịch sử nạp tiền gần đây</h3>
+  </div>
+  <div class="app-table-wrap">
+    <table class="app-table">
+      <thead>
+        <tr>
+          <th>Mã giao dịch</th>
+          <th>Ngày</th>
+          <th>Phương thức</th>
+          <th>Số tiền</th>
+          <th>Trạng thái</th>
+        </tr>
+      </thead>
+      <tbody id="topupHistoryBody">
+        {% for tx in dash_topups %}
+        <tr>
+          <td><strong>{{ tx.code }}</strong></td>
+          <td>{{ tx.date }}</td>
+          <td>{{ tx.method }}</td>
+          <td><strong>+{{ tx.amount }}</strong></td>
+          <td><span class="status-pill status-active">{{ tx.status }}</span></td>
+        </tr>
+        {% else %}
+        <tr id="topupEmptyRow"><td colspan="5">Chưa có giao dịch nạp tiền nào.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const QR_TOTAL_SECONDS = 300;
+  let qrSecondsLeft = QR_TOTAL_SECONDS;
+  let qrExpired = false;
+  let qrTimerInterval = null;
+
+  function formatVnd(num) {
+    return Number(num || 0).toLocaleString('vi-VN') + '₫';
+  }
+
+  function formatTimer(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function renderQrTimer() {
+    const pill = document.getElementById('qrTimerPill');
+    const text = document.getElementById('qrCountdownText');
+    const bar = document.getElementById('qrCountdownBar');
+    const formatted = formatTimer(qrSecondsLeft);
+
+    if (pill) {
+      pill.textContent = qrExpired ? 'Đã hủy' : formatted;
+      pill.classList.toggle('is-warning', !qrExpired && qrSecondsLeft <= 60);
+      pill.classList.toggle('is-expired', qrExpired);
+    }
+    if (text) text.textContent = formatted;
+    if (bar) {
+      bar.style.width = `${Math.max(0, (qrSecondsLeft / QR_TOTAL_SECONDS) * 100)}%`;
+      bar.classList.toggle('is-warning', !qrExpired && qrSecondsLeft <= 60);
+    }
+  }
+
+  function expireQrSession(reason = 'Mã QR đã hết hạn') {
+    qrExpired = true;
+    qrSecondsLeft = 0;
+    clearInterval(qrTimerInterval);
+    renderQrTimer();
+
+    const overlay = document.getElementById('qrExpiredOverlay');
+    const overlayText = document.getElementById('qrOverlayText');
+    const submitBtn = document.getElementById('topupSubmitBtn');
+    if (overlayText) overlayText.textContent = reason;
+    if (overlay) overlay.style.display = 'flex';
+    if (submitBtn) submitBtn.disabled = true;
+  }
+
+  function startQrTimer() {
+    clearInterval(qrTimerInterval);
+    qrExpired = false;
+    qrSecondsLeft = QR_TOTAL_SECONDS;
+
+    const overlay = document.getElementById('qrExpiredOverlay');
+    const submitBtn = document.getElementById('topupSubmitBtn');
+    if (overlay) overlay.style.display = 'none';
+    if (submitBtn) submitBtn.disabled = false;
+
+    renderQrTimer();
+    qrTimerInterval = setInterval(() => {
+      qrSecondsLeft -= 1;
+      if (qrSecondsLeft <= 0) {
+        expireQrSession('Mã QR đã hết hạn');
+        return;
+      }
+      renderQrTimer();
+    }, 1000);
+  }
+
+  function resetQrSession() {
+    syncTopupSummary();
+    startQrTimer();
+  }
+
+  function syncTopupSummary() {
+    const amount = Number(document.getElementById('topupAmountInput').value || 0);
+    const methodEl = document.querySelector('input[name="topupMethod"]:checked');
+    const amountEl = document.getElementById('qrAmountLabel');
+    const methodLabelEl = document.getElementById('qrMethodLabel');
+    if (amountEl) amountEl.textContent = formatVnd(amount);
+    if (methodLabelEl) methodLabelEl.textContent = methodEl ? methodEl.value : 'VietQR';
+  }
+
+  function selectTopupPreset(btn) {
+    document.querySelectorAll('.topup-preset-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('topupAmountInput').value = btn.dataset.amount;
+    resetQrSession();
+  }
+
+  function onTopupAmountInput() {
+    const val = document.getElementById('topupAmountInput').value;
+    document.querySelectorAll('.topup-preset-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.amount === val);
+    });
+    syncTopupSummary();
+  }
+
+  function selectTopupMethod(input) {
+    document.querySelectorAll('.topup-method-item').forEach(item => item.classList.remove('active'));
+    input.closest('.topup-method-item').classList.add('active');
+    resetQrSession();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    syncTopupSummary();
+    startQrTimer();
+  });
+
+  async function submitTopup(e) {
+    e.preventDefault();
+    const amount = Number(document.getElementById('topupAmountInput').value || 0);
+    const methodEl = document.querySelector('input[name="topupMethod"]:checked');
+    const method = methodEl ? methodEl.value : 'VietQR';
+    const fb = document.getElementById('topupFeedback');
+    const btn = document.getElementById('topupSubmitBtn');
+
+    fb.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = 'Đang xử lý...';
+
+    try {
+      const res = await fetch('/api/topup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount, method })
+      });
+      const data = await res.json();
+      btn.disabled = false;
+      btn.textContent = 'Xác nhận nạp tiền';
+
+      if (!res.ok || !data.ok) {
+        fb.textContent = data.error || 'Không thể nạp tiền lúc này.';
+        fb.classList.add('is-error');
+        fb.classList.remove('is-success');
+        fb.style.display = 'block';
+        return;
+      }
+
+      const headerPillSpan = document.querySelector('#headerBalancePill span');
+      if (headerPillSpan) headerPillSpan.textContent = data.balance_display;
+
+      const emptyRow = document.getElementById('topupEmptyRow');
+      if (emptyRow) emptyRow.remove();
+
+      const tbody = document.getElementById('topupHistoryBody');
+      if (tbody && data.transaction) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${data.transaction.code}</strong></td>
+          <td>${data.transaction.date}</td>
+          <td>${data.transaction.method}</td>
+          <td><strong>+${data.transaction.amount}</strong></td>
+          <td><span class="status-pill status-active">${data.transaction.status}</span></td>`;
+        tbody.prepend(tr);
+      }
+
+      fb.textContent = `✓ Nạp thành công +${data.transaction.amount} qua ${method}.`;
+      fb.classList.remove('is-error');
+      fb.classList.add('is-success');
+      fb.style.display = 'block';
+    } catch {
+      btn.disabled = false;
+      btn.textContent = 'Xác nhận nạp tiền';
+      fb.textContent = 'Không thể kết nối máy chủ.';
+      fb.classList.add('is-error');
+      fb.classList.remove('is-success');
+      fb.style.display = 'block';
+    }
+  }
+</script>
+{% endblock %}

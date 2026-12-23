@@ -239,10 +239,13 @@
     btn.style.opacity = isPass ? '1' : '0.6';
   }
 
-  function showAuthFeedback(msg) {
+  function showAuthFeedback(msg, type = 'info') {
     const fb = document.getElementById('authFeedback');
     if (!fb) return;
+    const resolvedType = type === true ? 'error' : (type || 'info');
     fb.textContent = msg;
+    fb.classList.toggle('is-error', resolvedType === 'error');
+    fb.classList.toggle('is-success', resolvedType === 'success');
     fb.style.display = 'block';
   }
 
@@ -300,21 +303,36 @@
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
-        showAuthFeedback(data.error || 'Có lỗi xảy ra, vui lòng thử lại.');
+        showAuthFeedback(data.error || 'Có lỗi xảy ra, vui lòng thử lại.', true);
         return;
       }
       localStorage.setItem('codemarket_user', JSON.stringify(data.user));
       syncAuthButton();
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+
+      showAuthFeedback(
+        mode === 'login' ? '✓ Đăng nhập thành công!' : '✓ Tạo tài khoản thành công!',
+        'success'
+      );
+
       if (pendingCheckoutAfterAuth) {
         pendingCheckoutAfterAuth = false;
-        closeAuthModal();
-        openCartModal();
+        setTimeout(() => {
+          if (submitBtn) submitBtn.disabled = false;
+          closeAuthModal();
+          openCartModal();
+        }, 3000);
         return;
       }
-      closeAuthModal();
-      window.location.href = getPostLoginUrl(data.user);
+
+      setTimeout(() => {
+        if (submitBtn) submitBtn.disabled = false;
+        closeAuthModal();
+        window.location.href = getPostLoginUrl(data.user);
+      }, 3000);
     } catch {
-      showAuthFeedback('Không thể kết nối máy chủ.');
+      showAuthFeedback('Không thể kết nối máy chủ.', true);
     }
   }
 

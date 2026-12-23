@@ -19,6 +19,8 @@
   <div class="detail-grid">
     <div>
       <div class="showcase-frame" style="background:{{ product.hero_bg }};">
+        <button type="button" class="showcase-nav-btn prev" aria-label="Màn hình trước" onclick="stepPreview(-1)">&lsaquo;</button>
+        <button type="button" class="showcase-nav-btn next" aria-label="Màn hình tiếp theo" onclick="stepPreview(1)">&rsaquo;</button>
         <div class="desktop-mockup">
           <div class="browser-bar">
             <div class="b-dots">
@@ -90,8 +92,6 @@
         <span class="star">★</span>
         <strong>{{ product.rating }}</strong>
         <span>({{ product.reviews }} đánh giá)</span>
-        <span>•</span>
-        <span>{{ product.downloads }} lượt tải</span>
       </div>
 
       <div class="price-block">
@@ -99,7 +99,6 @@
         <div class="price-sub">
           <span class="price-old" id="detailPriceOld">{{ product.monthly_plans[0].old }}</span>
           <span class="discount-text" id="detailDiscount">({{ product.monthly_plans[0].disc }})</span>
-          <span class="lifetime-pill" id="detailPlanPill">Thuê 1 tháng • Kèm Hosting &amp; SSL</span>
         </div>
       </div>
 
@@ -123,12 +122,6 @@
             {% endfor %}
           </div>
         </div>
-      </div>
-
-      <div class="tech-tags">
-        {% for t in product.tech %}
-        <span class="tech-tag">{{ t }}</span>
-        {% endfor %}
       </div>
 
       <div class="highlights-list">
@@ -350,7 +343,24 @@
     }
   ];
 
+  let currentPreviewIndex = 0;
+  let previewAnimating = false;
+
+  function stepPreview(delta) {
+    const tabs = Array.from(document.querySelectorAll('.thumb-item'));
+    if (!tabs.length) return;
+    const nextIdx = (currentPreviewIndex + delta + previewScreens.length) % previewScreens.length;
+    const targetBtn = tabs[nextIdx];
+    if (targetBtn) targetBtn.click();
+  }
+
   function switchPreview(btn, url, index) {
+    if (index === currentPreviewIndex || previewAnimating) return;
+    previewAnimating = true;
+
+    const direction = index > currentPreviewIndex ? 1 : -1;
+    currentPreviewIndex = index;
+
     document.querySelectorAll('.thumb-item').forEach(t => t.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('previewUrl').textContent = url;
@@ -359,14 +369,30 @@
     const mobileEl = document.getElementById('mobilePreviewContent');
     const screen = previewScreens[index] || previewScreens[0];
 
-    desktopEl.classList.add('is-switching');
-    mobileEl.classList.add('is-switching');
+    const outClass = direction > 0 ? 'slide-out-left' : 'slide-out-right';
+    const inClass = direction > 0 ? 'slide-in-right' : 'slide-in-left';
+
+    desktopEl.classList.add(outClass);
+    mobileEl.classList.add(outClass);
 
     setTimeout(() => {
       desktopEl.innerHTML = screen.desktop;
       mobileEl.innerHTML = screen.mobile;
-      desktopEl.classList.remove('is-switching');
-      mobileEl.classList.remove('is-switching');
+
+      desktopEl.classList.remove(outClass);
+      mobileEl.classList.remove(outClass);
+      desktopEl.classList.add(inClass);
+      mobileEl.classList.add(inClass);
+
+      void desktopEl.offsetWidth;
+
+      requestAnimationFrame(() => {
+        desktopEl.classList.remove(inClass);
+        mobileEl.classList.remove(inClass);
+        setTimeout(() => {
+          previewAnimating = false;
+        }, 260);
+      });
     }, 180);
   }
 
@@ -435,27 +461,23 @@
   const lifetimePricing = {
     total: '{{ product.lifetime_plan.total }}',
     old: '{{ product.lifetime_plan.old }}',
-    disc: '{{ product.lifetime_plan.disc }}',
-    pill: '{{ product.lifetime_plan.pill }}'
+    disc: '{{ product.lifetime_plan.disc }}'
   };
 
   function updateDetailPriceDisplay() {
     const priceMain = document.getElementById('detailPriceMain');
     const priceOld = document.getElementById('detailPriceOld');
     const discount = document.getElementById('detailDiscount');
-    const pill = document.getElementById('detailPlanPill');
 
     if (selectedPlanType === 'lifetime') {
       priceMain.textContent = lifetimePricing.total;
       priceOld.textContent = lifetimePricing.old;
       discount.textContent = lifetimePricing.disc;
-      pill.textContent = lifetimePricing.pill;
     } else {
       const activeMonthBtn = document.querySelector('.month-btn.active');
       priceMain.textContent = activeMonthBtn.dataset.total;
       priceOld.textContent = activeMonthBtn.dataset.old;
       discount.textContent = `(${activeMonthBtn.dataset.disc})`;
-      pill.textContent = `Thuê ${selectedMonths} tháng • Kèm Hosting & SSL`;
     }
   }
 

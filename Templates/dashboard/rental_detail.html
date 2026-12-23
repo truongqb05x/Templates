@@ -1,0 +1,330 @@
+{% extends "dashboard/layout/base_dashboard.html" %}
+
+{% set dash_page = "rentals" %}
+{% set dash_title = "Chi tiết dịch vụ" %}
+
+{% block title %}{{ rental.title }} — CodeMarket VN{% endblock %}
+
+{% block content %}
+<div class="service-detail-top">
+  <a href="{{ url_for('pages.dashboard_rentals') }}" class="service-back-link">&larr; Quay lại Dịch vụ của tôi</a>
+  <h2 class="service-detail-heading">{{ rental.title }}</h2>
+</div>
+
+<div class="service-detail-grid">
+  <!-- Left Card: Thông tin -->
+  <div class="app-card">
+    <div class="app-card-head">
+      <h3>Thông tin</h3>
+    </div>
+
+    <div class="service-info-cols">
+      <div class="service-info-col">
+        <div class="service-kv">
+          <span class="service-k">Loại:</span>
+          <div class="service-v">{{ rental.type_label }}</div>
+        </div>
+
+        <div class="service-kv">
+          <span class="service-k">Domain chính:</span>
+          <div class="service-v">
+            <a href="https://{{ rental.domain }}" target="_blank" rel="noopener noreferrer" id="detailDomainLink" class="rental-domain-link">{{ rental.domain }}</a>
+            <div style="margin-top:8px;">
+              <button type="button" class="service-pill-btn" onclick="openDomainModal()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                Đổi tên miền chính
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="service-kv">
+          <span class="service-k">Gói dịch vụ:</span>
+          <div class="service-v">
+            {{ rental.spec_summary }}
+            <div style="margin-top:8px;">
+              <button type="button" class="service-pill-btn" onclick="openModal('Thay đổi cấu hình', 'Liên hệ đội ngũ kỹ thuật CodeMarket VN để nâng cấp CPU, RAM hoặc dung lượng lưu trữ NVMe cho website của bạn.')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                Thay đổi cấu hình
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="service-kv">
+          <span class="service-k">IP Hosting:</span>
+          <div class="service-v service-copy-row">
+            <span>{{ rental.ip_address }}</span>
+            <button type="button" class="copy-mini-btn" onclick="copyText('{{ rental.ip_address }}', this)" title="Sao chép IP">⧉</button>
+          </div>
+        </div>
+
+        <div class="service-kv">
+          <span class="service-k">Trang quản trị:</span>
+          <div class="service-v service-copy-row">
+            <a href="{{ rental.admin_url }}" target="_blank" rel="noopener noreferrer" id="detailAdminUrl" class="service-url-link">{{ rental.admin_url }}</a>
+            <button type="button" class="copy-mini-btn" onclick="copyText(document.getElementById('detailAdminUrl').textContent, this)" title="Sao chép URL">⧉</button>
+          </div>
+        </div>
+
+        <div class="service-kv">
+          <span class="service-k">Nameservers:</span>
+          <div class="service-v">
+            {% for ns in rental.nameservers %}
+            <div class="service-copy-row" style="margin-bottom:4px;">
+              <span>{{ ns }}</span>
+              <button type="button" class="copy-mini-btn" onclick="copyText('{{ ns }}', this)" title="Sao chép Nameserver">⧉</button>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="service-info-col">
+        <div class="service-kv">
+          <span class="service-k">Trạng thái:</span>
+          <div class="service-v"><span style="color:#2563EB;font-weight:600;">{{ rental.status }}</span></div>
+        </div>
+
+        <div class="service-kv">
+          <span class="service-k">Ngày tạo:</span>
+          <div class="service-v">{{ rental.created_label }}</div>
+        </div>
+
+        <div class="service-kv">
+          <span class="service-k">Ngày hết hạn:</span>
+          <div class="service-v">
+            <span id="detailExpiresText">{{ rental.expires }}</span>
+            <span id="detailDaysLeft" style="color:var(--text-muted);">(Còn {{ rental.days_remaining }} ngày)</span>
+            <div style="margin-top:8px;">
+              <button type="button" class="service-pill-btn" onclick="openDetailRenewModal()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                Gia hạn
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="service-kv">
+          <span class="service-k">Phí gia hạn:</span>
+          <div class="service-v"><strong>{{ rental.renew_price }}</strong> / tháng</div>
+        </div>
+
+        <div class="service-kv">
+          <span class="service-k">Tự gia hạn:</span>
+          <div class="service-v">
+            <button type="button" class="auto-renew-toggle {{ 'is-on' if rental.auto_renew else '' }}" id="autoRenewBtn" onclick="toggleAutoRenew()">
+              <span class="auto-renew-label" id="autoRenewLabel">{{ 'Bật' if rental.auto_renew else 'Tắt' }}</span>
+              <span class="auto-renew-knob"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Card: Hành động -->
+  <div class="app-card">
+    <div class="app-card-head">
+      <h3>Hành động</h3>
+    </div>
+    <div class="service-actions-list">
+      <a href="https://{{ rental.domain }}" target="_blank" rel="noopener noreferrer" id="actionVisitLink" class="service-action-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+        <span>Mở trang Website</span>
+      </a>
+      <a href="{{ rental.admin_url }}" target="_blank" rel="noopener noreferrer" id="actionAdminLink" class="service-action-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M9 3v18"></path></svg>
+        <span>Đăng nhập trang Quản trị</span>
+      </a>
+      <button type="button" class="service-action-row" onclick="openModal('Thông tin tài khoản', 'Tài khoản quản trị: {{ dash_user.email }} • Host: {{ rental.ip_address }} • SSL: Đang kích hoạt tự động.')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+        <span>Thông tin tài khoản</span>
+      </button>
+      <button type="button" class="service-action-row" onclick="openDomainModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+        <span>Đổi tên miền chính</span>
+      </button>
+      <button type="button" class="service-action-row" onclick="openModal('Khởi động lại dịch vụ', 'Đã gửi yêu cầu khởi động lại container website cho tên miền {{ rental.domain }}. Quá trình hoàn tất trong 15 giây.')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+        <span>Khởi động lại dịch vụ</span>
+      </button>
+      <button type="button" class="service-action-row" onclick="openModal('Kiểm tra IP & SSL', 'IP {{ rental.ip_address }} đang hoạt động bình thường. Chứng chỉ SSL Let’s Encrypt còn hiệu lực.')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        <span>Kiểm tra IP &amp; SSL</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Change Domain Modal -->
+<div id="domainModal" class="modal-backdrop" onclick="if(event.target === this) closeDomainModal()">
+  <div class="modal-box" style="max-width:420px;">
+    <button type="button" class="modal-close" onclick="closeDomainModal()" aria-label="Đóng">&times;</button>
+    <h3 style="margin-bottom:6px;">Đổi tên miền chính</h3>
+    <p style="margin-bottom:14px;">Nhập tên miền mới trỏ về IP {{ rental.ip_address }}.</p>
+    <form onsubmit="submitDomainChange(event)">
+      <div class="auth-field">
+        <label for="newDomainInput">Tên miền mới</label>
+        <input type="text" id="newDomainInput" class="auth-input" value="{{ rental.domain }}" placeholder="tenmiencuaban.com" required />
+      </div>
+      <div id="domainFeedback" class="auth-feedback" style="display:none;margin-bottom:12px;"></div>
+      <div style="display:flex;gap:10px;margin-top:14px;">
+        <button type="button" class="btn-outline" onclick="closeDomainModal()" style="flex:1;justify-content:center;">Hủy</button>
+        <button type="submit" class="btn-primary-sm" style="flex:1.2;justify-content:center;">Lưu tên miền</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Renew Modal -->
+<div id="renewModal" class="modal-backdrop" onclick="if(event.target === this) closeDetailRenewModal()">
+  <div class="modal-box" style="max-width:460px;">
+    <button type="button" class="modal-close" onclick="closeDetailRenewModal()" aria-label="Đóng">&times;</button>
+    <h3 style="margin-bottom:4px;">Gia hạn gói thuê</h3>
+    <p style="margin-bottom:16px;">{{ rental.title }}</p>
+    <div class="topup-section-label">Chọn thời gian gia hạn</div>
+    <div class="month-options" id="renewMonthOptions" style="margin-bottom:16px;">
+      <button type="button" class="month-btn active" data-months="1" onclick="selectDetailRenewMonths(this)">1 tháng</button>
+      <button type="button" class="month-btn" data-months="5" onclick="selectDetailRenewMonths(this)">5 tháng (-10%)</button>
+      <button type="button" class="month-btn" data-months="9" onclick="selectDetailRenewMonths(this)">9 tháng (-15%)</button>
+      <button type="button" class="month-btn" data-months="12" onclick="selectDetailRenewMonths(this)">12 tháng (-20%)</button>
+    </div>
+    <div class="topup-summary-box" style="margin-bottom:14px;">
+      <div class="topup-summary-row"><span>Số dư ví hiện tại</span><strong id="detailRenewBalance">{{ dash_user.balance }}</strong></div>
+      <div class="topup-summary-row"><span>Chi phí gia hạn</span><strong id="detailRenewCost" style="color:var(--accent-indigo);">{{ rental.renew_price }}</strong></div>
+    </div>
+    <div id="detailRenewFeedback" class="auth-feedback" style="display:none;margin-bottom:12px;"></div>
+    <div style="display:flex;gap:10px;">
+      <button type="button" class="btn-outline" onclick="closeDetailRenewModal()" style="flex:1;justify-content:center;">Đóng</button>
+      <button type="button" class="btn-primary-sm" id="detailRenewBtn" onclick="confirmDetailRenew()" style="flex:1.4;justify-content:center;">Xác nhận gia hạn</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const RENTAL_ID = {{ rental.id }};
+  const MONTHLY_BASE = {{ rental.monthly_base }};
+  let renewMonths = 1;
+
+  function formatVnd(num) {
+    return Number(num || 0).toLocaleString('vi-VN') + '₫';
+  }
+
+  function calcRenewCost(base, months) {
+    const discMap = { 1: 0, 5: 10, 9: 15, 12: 20 };
+    const disc = discMap[months] || 0;
+    return Math.round(((base * months) * (100 - disc) / 100) / 1000) * 1000;
+  }
+
+  function copyText(txt, btn) {
+    navigator.clipboard?.writeText(txt);
+    const orig = btn.textContent;
+    btn.textContent = '✓';
+    setTimeout(() => { btn.textContent = orig; }, 1200);
+  }
+
+  async function toggleAutoRenew() {
+    const res = await fetch(`/api/rentals/${RENTAL_ID}/auto-renew`, { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok || !data.ok) return;
+    const btn = document.getElementById('autoRenewBtn');
+    const lbl = document.getElementById('autoRenewLabel');
+    btn.classList.toggle('is-on', data.auto_renew);
+    lbl.textContent = data.auto_renew ? 'Bật' : 'Tắt';
+  }
+
+  function openDomainModal() {
+    document.getElementById('domainFeedback').style.display = 'none';
+    document.getElementById('domainModal').classList.add('open');
+  }
+
+  function closeDomainModal() {
+    document.getElementById('domainModal').classList.remove('open');
+  }
+
+  async function submitDomainChange(e) {
+    e.preventDefault();
+    const domain = document.getElementById('newDomainInput').value.trim();
+    const fb = document.getElementById('domainFeedback');
+    const res = await fetch(`/api/rentals/${RENTAL_ID}/domain`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ domain })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      fb.textContent = data.error || 'Không thể cập nhật tên miền.';
+      fb.classList.add('is-error');
+      fb.style.display = 'block';
+      return;
+    }
+    const link = document.getElementById('detailDomainLink');
+    link.textContent = data.domain;
+    link.href = `https://${data.domain}`;
+    const adm = document.getElementById('detailAdminUrl');
+    adm.textContent = data.admin_url;
+    adm.href = data.admin_url;
+    document.getElementById('actionVisitLink').href = `https://${data.domain}`;
+    document.getElementById('actionAdminLink').href = data.admin_url;
+    closeDomainModal();
+  }
+
+  function openDetailRenewModal() {
+    renewMonths = 1;
+    document.querySelectorAll('#renewMonthOptions .month-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.months) === 1));
+    document.getElementById('detailRenewCost').textContent = formatVnd(calcRenewCost(MONTHLY_BASE, 1));
+    document.getElementById('detailRenewFeedback').style.display = 'none';
+    document.getElementById('renewModal').classList.add('open');
+  }
+
+  function closeDetailRenewModal() {
+    document.getElementById('renewModal').classList.remove('open');
+  }
+
+  function selectDetailRenewMonths(btn) {
+    renewMonths = Number(btn.dataset.months || 1);
+    document.querySelectorAll('#renewMonthOptions .month-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('detailRenewCost').textContent = formatVnd(calcRenewCost(MONTHLY_BASE, renewMonths));
+  }
+
+  async function confirmDetailRenew() {
+    const btn = document.getElementById('detailRenewBtn');
+    const fb = document.getElementById('detailRenewFeedback');
+    btn.disabled = true;
+    btn.textContent = 'Đang xử lý...';
+
+    const res = await fetch(`/api/rentals/${RENTAL_ID}/renew`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ months: renewMonths })
+    });
+    const data = await res.json();
+    btn.disabled = false;
+    btn.textContent = 'Xác nhận gia hạn';
+
+    if (!res.ok || !data.ok) {
+      fb.textContent = data.error || 'Không thể gia hạn.';
+      fb.classList.add('is-error');
+      fb.classList.remove('is-success');
+      fb.style.display = 'block';
+      return;
+    }
+
+    document.getElementById('detailRenewBalance').textContent = data.balance_display;
+    const headerPillSpan = document.querySelector('#headerBalancePill span');
+    if (headerPillSpan) headerPillSpan.textContent = data.balance_display;
+    document.getElementById('detailExpiresText').textContent = data.rental.expires;
+    document.getElementById('detailDaysLeft').textContent = `(Còn ${data.rental.days_remaining} ngày)`;
+
+    fb.textContent = `✓ Gia hạn thành công +${renewMonths} tháng.`;
+    fb.classList.remove('is-error');
+    fb.classList.add('is-success');
+    fb.style.display = 'block';
+    setTimeout(closeDetailRenewModal, 1500);
+  }
+</script>
+{% endblock %}
