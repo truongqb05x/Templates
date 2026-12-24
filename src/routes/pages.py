@@ -306,6 +306,7 @@ def _get_dashboard_context() -> dict | None:
                     "days_remaining": r.days_remaining,
                     "expires": r.expires_label,
                     "ssl_active": r.ssl_active,
+                    "auto_renew": bool(r.auto_renew),
                     "status": r.status,
                     "monthly_base": max(99000, round(r.template.price_num * 0.12 / 1000) * 1000) if r.template else 149000,
                 }

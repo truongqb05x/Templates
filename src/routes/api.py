@@ -539,6 +539,107 @@ def api_topup():
         ), 201
 
 
+@api_bp.post("/topup/create")
+def api_topup_create():
+    data = request.get_json(silent=True) or {}
+    try:
+        amount = int(data.get("amount") or 0)
+    except (TypeError, ValueError):
+        amount = 0
+    if amount < 50000 or amount > 50000000:
+        return jsonify({"ok": False, "error": "Số tiền nạp phải từ 50.000₫ đến 50.000.000₫."}), 400
+
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"ok": False, "error": "Vui lòng đăng nhập để nạp tiền."}), 401
+
+    with get_db() as db:
+        user = db.get(User, user_id)
+        if not user:
+            return jsonify({"ok": False, "error": "Không tìm thấy tài khoản."}), 401
+
+        now = datetime.now()
+        due = now + timedelta(days=2)
+        code = f"INV{int(now.timestamp()) % 1000000:06d}"
+        date_label = now.strftime("%d/%m/%Y")
+        tx = TopupTransaction(
+            user_id=user.id,
+            tx_code=code,
+            amount=amount,
+            method="Chuyển khoản ngân hàng",
+            status="Chưa thanh toán",
+            date_label=date_label,
+        )
+        db.add(tx)
+        db.flush()
+        return jsonify(
+            {
+                "ok": True,
+                "invoice": {
+                    "code": code,
+                    "amount": amount,
+                    "amount_display": _format_vnd(amount),
+                    "created_at": now.strftime("%H:%M:%S %d/%m/%Y"),
+                    "due_at": due.strftime("%H:%M:%S %d/%m/%Y"),
+                    "status": "Chưa thanh toán",
+                },
+            }
+        ), 201
+
+
+@api_bp.post("/topup/confirm")
+def api_topup_confirm():
+    data = request.get_json(silent=True) or {}
+    code = (data.get("code") or "").strip()
+    method = (data.get("method") or "Chuyển khoản ngân hàng").strip()
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"ok": False, "error": "Chưa đăng nhập."}), 401
+
+    with get_db() as db:
+        user = db.get(User, user_id)
+        if not user:
+            return jsonify({"ok": False, "error": "Không tìm thấy tài khoản."}), 401
+
+        tx = (
+            db.query(TopupTransaction)
+            .filter(TopupTransaction.tx_code == code, TopupTransaction.user_id == user.id)
+            .first()
+        )
+        if not tx:
+            return jsonify({"ok": False, "error": "Không tìm thấy hóa đơn."}), 404
+
+        if tx.status != "Thành công":
+            tx.status = "Thành công"
+            tx.method = method
+            user.balance = (user.balance or 0) + tx.amount
+            db.add(
+                Notification(
+                    user_id=user.id,
+                    title=f"Nạp tiền thành công +{_format_vnd(tx.amount)}",
+                    description=f"Hóa đơn {tx.tx_code} qua {method}. Số dư hiện tại: {_format_vnd(user.balance)}.",
+                    time_label="Vừa xong",
+                    is_read=False,
+                )
+            )
+            db.flush()
+
+        return jsonify(
+            {
+                "ok": True,
+                "balance": user.balance,
+                "balance_display": _format_vnd(user.balance),
+                "transaction": {
+                    "code": tx.tx_code,
+                    "date": tx.date_label,
+                    "method": tx.method,
+                    "amount": _format_vnd(tx.amount),
+                    "status": tx.status,
+                },
+            }
+        )
+
+
 @api_bp.post("/rentals/<int:rental_id>/renew")
 def api_renew_rental(rental_id: int):
     data = request.get_json(silent=True) or {}

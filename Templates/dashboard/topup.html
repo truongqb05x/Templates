@@ -1,178 +1,377 @@
 {% extends "dashboard/layout/base_dashboard.html" %}
 
 {% set dash_page = "topup" %}
-{% set dash_title = "Nạp tiền vào ví" %}
+{% set dash_title = "Nạp tiền" %}
 
-{% block title %}Nạp tiền — Dashboard CodeMarket VN{% endblock %}
+{% block title %}Thanh toán &amp; Nạp tiền — Dashboard CodeMarket VN{% endblock %}
 
 {% block content %}
-<div class="topup-grid">
-  <div class="app-card">
-    <div class="app-card-head">
-      <h3>Chọn mức nạp &amp; phương thức</h3>
+<!-- ================= STEP 1: CHỌN SỐ TIỀN NẠP ================= -->
+<div id="topupStep1">
+  <div class="inv-top-bar">
+    <div class="inv-top-left">
+      <h2 class="svc-page-title" style="margin:0;">Thanh toán</h2>
+      <a href="{{ url_for('pages.dashboard_billing') }}" class="btn-outline" style="height:34px;padding:0 12px;">Lịch sử &nearr;</a>
     </div>
-
-    <form id="topupForm" onsubmit="submitTopup(event)">
-      <div class="topup-section-label">Chọn nhanh số tiền</div>
-      <div class="topup-presets">
-        <button type="button" class="topup-preset-btn" data-amount="100000" onclick="selectTopupPreset(this)">100.000₫</button>
-        <button type="button" class="topup-preset-btn" data-amount="200000" onclick="selectTopupPreset(this)">200.000₫</button>
-        <button type="button" class="topup-preset-btn active" data-amount="500000" onclick="selectTopupPreset(this)">500.000₫</button>
-        <button type="button" class="topup-preset-btn" data-amount="1000000" onclick="selectTopupPreset(this)">1.000.000₫</button>
-        <button type="button" class="topup-preset-btn" data-amount="2000000" onclick="selectTopupPreset(this)">2.000.000₫</button>
-        <button type="button" class="topup-preset-btn" data-amount="5000000" onclick="selectTopupPreset(this)">5.000.000₫</button>
+    <div class="inv-top-stats">
+      <div class="inv-stat-item">
+        <span>Đã chi tiêu</span>
+        <strong>{{ dash_total_spent }}</strong>
       </div>
-
-      <div class="auth-field" style="margin-top:16px;">
-        <label for="topupAmountInput">Hoặc nhập số tiền khác (VND)</label>
-        <input type="number" id="topupAmountInput" class="auth-input" min="50000" max="50000000" step="10000" value="500000" oninput="onTopupAmountInput()" required />
+      <div class="inv-stat-divider"></div>
+      <div class="inv-stat-item">
+        <span>Số dư hiện tại</span>
+        <strong id="step1BalanceText" style="color:#059669;">{{ dash_user.balance }}</strong>
       </div>
-
-      <div class="topup-section-label" style="margin-top:18px;">Phương thức thanh toán</div>
-      <div class="topup-methods">
-        <label class="topup-method-item active">
-          <input type="radio" name="topupMethod" value="VietQR" checked onchange="selectTopupMethod(this)" />
-          <div>
-            <strong>VietQR — Chuyển khoản ngân hàng 24/7</strong>
-            <span>Tự động cộng tiền sau 5–10 giây, miễn phí giao dịch</span>
-          </div>
-        </label>
-        <label class="topup-method-item">
-          <input type="radio" name="topupMethod" value="MoMo" onchange="selectTopupMethod(this)" />
-          <div>
-            <strong>Ví điện tử MoMo</strong>
-            <span>Quét mã QR hoặc liên kết trực tiếp ứng dụng MoMo</span>
-          </div>
-        </label>
-        <label class="topup-method-item">
-          <input type="radio" name="topupMethod" value="ZaloPay" onchange="selectTopupMethod(this)" />
-          <div>
-            <strong>Ví ZaloPay</strong>
-            <span>Xác nhận nhanh qua ứng dụng Zalo</span>
-          </div>
-        </label>
-      </div>
-
-      <div id="topupFeedback" class="auth-feedback" style="display:none;"></div>
-
-      <div style="margin-top:18px;">
-        <button type="submit" class="btn-primary-sm" id="topupSubmitBtn" style="width:100%;justify-content:center;padding:12px 16px;">
-          Xác nhận nạp tiền
-        </button>
-      </div>
-    </form>
+    </div>
   </div>
 
   <div class="app-card">
+    <div class="app-card-head" style="flex-direction:column;align-items:flex-start;gap:4px;">
+      <h3>Nạp tiền</h3>
+      <p style="font-size:13px;color:var(--text-muted);margin:0;">Thêm tiền vào số dư tài khoản của bạn</p>
+    </div>
+
+    <div class="topup-section-label">Số tiền nạp<span style="color:#EF4444;">*</span></div>
+    <div class="topup-presets inv-presets-6">
+      <button type="button" class="topup-preset-btn active" data-amount="100000" onclick="selectTopupPreset(this)">100.000 ₫</button>
+      <button type="button" class="topup-preset-btn" data-amount="200000" onclick="selectTopupPreset(this)">200.000 ₫</button>
+      <button type="button" class="topup-preset-btn" data-amount="500000" onclick="selectTopupPreset(this)">500.000 ₫</button>
+      <button type="button" class="topup-preset-btn" data-amount="1000000" onclick="selectTopupPreset(this)">1.000.000 ₫</button>
+      <button type="button" class="topup-preset-btn" data-amount="2000000" onclick="selectTopupPreset(this)">2.000.000 ₫</button>
+      <button type="button" class="topup-preset-btn" data-amount="other" onclick="selectTopupPreset(this)">Khác</button>
+    </div>
+
+    <div id="customAmountWrap" style="display:none;margin-top:12px;">
+      <input type="number" id="topupAmountInput" class="auth-input" min="50000" max="50000000" step="10000" value="100000" placeholder="Nhập số tiền muốn nạp (tối thiểu 50.000₫)" oninput="onTopupAmountInput()" />
+    </div>
+    <p style="font-size:12px;color:var(--text-muted);margin-top:8px;">
+      Chọn nhanh mệnh giá gợi ý hoặc chọn <strong>Khác</strong> để nhập số tiền tùy ý (tối thiểu 50.000 ₫).
+    </p>
+
+    <div class="topup-section-label" style="margin-top:18px;">Mã quà tặng</div>
+    <input type="text" id="promoCodeInput" class="auth-input" placeholder="Nhập mã quà tặng / khuyến mãi (nếu có)" />
+
+    <div id="step1Feedback" class="auth-feedback" style="display:none;"></div>
+
+    <div class="inv-step1-footer">
+      <div>
+        <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:2px;">Số tiền cần nạp</div>
+        <strong id="step1PayAmount" style="font-size:22px;font-weight:800;color:#2563EB;">100.000 ₫</strong>
+      </div>
+      <button type="button" class="btn-primary-sm" id="createInvBtn" onclick="createTopupInvoice()" style="background:#2563EB;padding:11px 22px;">
+        Xác nhận nạp tiền
+      </button>
+    </div>
+  </div>
+
+  <div class="app-card" style="margin-top:20px;">
     <div class="app-card-head">
-      <h3>Quét mã QR thanh toán</h3>
-      <span class="topup-timer-pill" id="qrTimerPill">05:00</span>
+      <h3>Giao dịch nạp tiền gần đây</h3>
     </div>
-
-    <div class="topup-qr-box" id="topupQrBox">
-      <div class="topup-qr-meta">
-        <span class="topup-qr-method" id="qrMethodLabel">VietQR</span>
-        <strong class="topup-qr-amount" id="qrAmountLabel">500.000₫</strong>
-      </div>
-
-      <div class="topup-qr-frame">
-        <svg id="qrSvgCode" viewBox="0 0 120 120" width="168" height="168" aria-label="Mã QR thanh toán">
-          <rect width="120" height="120" rx="8" fill="#FFFFFF"/>
-          <!-- Finder patterns -->
-          <rect x="8" y="8" width="28" height="28" rx="4" fill="#0F172A"/>
-          <rect x="13" y="13" width="18" height="18" rx="2" fill="#FFFFFF"/>
-          <rect x="17" y="17" width="10" height="10" rx="1.5" fill="#4F46E5"/>
-
-          <rect x="84" y="8" width="28" height="28" rx="4" fill="#0F172A"/>
-          <rect x="89" y="13" width="18" height="18" rx="2" fill="#FFFFFF"/>
-          <rect x="93" y="17" width="10" height="10" rx="1.5" fill="#4F46E5"/>
-
-          <rect x="8" y="84" width="28" height="28" rx="4" fill="#0F172A"/>
-          <rect x="13" y="89" width="18" height="18" rx="2" fill="#FFFFFF"/>
-          <rect x="17" y="93" width="10" height="10" rx="1.5" fill="#4F46E5"/>
-
-          <!-- Data modules -->
-          <g fill="#0F172A">
-            <rect x="44" y="10" width="6" height="6"/><rect x="56" y="10" width="6" height="6"/><rect x="68" y="10" width="6" height="6"/>
-            <rect x="44" y="20" width="6" height="6"/><rect x="62" y="20" width="12" height="6"/>
-            <rect x="44" y="30" width="12" height="6"/><rect x="68" y="30" width="6" height="6"/>
-            <rect x="10" y="44" width="6" height="6"/><rect x="22" y="44" width="12" height="6"/><rect x="44" y="44" width="6" height="6"/><rect x="74" y="44" width="6" height="6"/><rect x="88" y="44" width="12" height="6"/>
-            <rect x="16" y="54" width="12" height="6"/><rect x="34" y="54" width="6" height="6"/><rect x="80" y="54" width="6" height="6"/><rect x="98" y="54" width="12" height="6"/>
-            <rect x="10" y="66" width="12" height="6"/><rect x="30" y="66" width="6" height="6"/><rect x="74" y="66" width="12" height="6"/><rect x="94" y="66" width="6" height="6"/><rect x="106" y="66" width="6" height="6"/>
-            <rect x="44" y="76" width="6" height="6"/><rect x="58" y="76" width="12" height="6"/><rect x="80" y="76" width="6" height="6"/><rect x="98" y="76" width="12" height="6"/>
-            <rect x="44" y="88" width="12" height="6"/><rect x="64" y="88" width="6" height="6"/><rect x="78" y="88" width="12" height="6"/><rect x="100" y="88" width="12" height="6"/>
-            <rect x="44" y="100" width="6" height="6"/><rect x="56" y="100" width="12" height="6"/><rect x="74" y="100" width="6" height="6"/><rect x="88" y="100" width="12" height="6"/><rect x="106" y="100" width="6" height="6"/>
-          </g>
-          <rect x="48" y="48" width="24" height="24" rx="6" fill="#4F46E5"/>
-          <text x="60" y="64" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="800" font-family="Inter, sans-serif">QR</text>
-        </svg>
-
-        <div class="topup-qr-overlay" id="qrExpiredOverlay" style="display:none;">
-          <span id="qrOverlayText">Mã QR đã hết hạn</span>
-          <button type="button" class="btn-primary-sm" onclick="resetQrSession()">Tạo mã QR mới</button>
-        </div>
-      </div>
-
-      <div class="topup-qr-note-row">
-        <span>Nội dung CK:</span>
-        <strong id="qrTransferCode">NAP {{ dash_user.email.split('@')[0] | upper }}</strong>
-      </div>
-    </div>
-
-    <div class="topup-countdown-wrap">
-      <div class="topup-countdown-text">
-        <span>Thời gian còn lại trước khi tự động hủy</span>
-        <strong id="qrCountdownText">05:00</strong>
-      </div>
-      <div class="topup-countdown-track">
-        <div class="topup-countdown-fill" id="qrCountdownBar" style="width:100%;"></div>
-      </div>
+    <div class="app-table-wrap">
+      <table class="app-table">
+        <thead>
+          <tr>
+            <th>Mã hóa đơn</th>
+            <th>Ngày</th>
+            <th>Phương thức</th>
+            <th>Số tiền</th>
+            <th>Trạng thái</th>
+          </tr>
+        </thead>
+        <tbody id="topupHistoryBody">
+          {% for tx in dash_topups %}
+          <tr>
+            <td><strong>{{ tx.code }}</strong></td>
+            <td>{{ tx.date }}</td>
+            <td>{{ tx.method }}</td>
+            <td><strong>+{{ tx.amount }}</strong></td>
+            <td><span class="svc-status-pill {{ 'is-active' if tx.status == 'Thành công' else '' }}">{{ tx.status }}</span></td>
+          </tr>
+          {% else %}
+          <tr id="topupEmptyRow"><td colspan="5">Chưa có giao dịch nạp tiền nào.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
   </div>
 </div>
 
-<div class="app-card" style="margin-top:20px;">
-  <div class="app-card-head">
-    <h3>Lịch sử nạp tiền gần đây</h3>
+<!-- ================= STEP 2: HÓA ĐƠN & CHỌN PHƯƠNG THỨC ================= -->
+<div id="topupStep2" style="display:none;">
+  <div class="inv-breadcrumb">
+    <a href="javascript:void(0)" onclick="goToTopupStep(1)">Thanh toán</a>
+    <span>&rsaquo;</span>
+    <span>Hóa đơn</span>
+    <span>&rsaquo;</span>
+    <strong id="s2BreadcrumbCode">INV000000</strong>
   </div>
-  <div class="app-table-wrap">
-    <table class="app-table">
-      <thead>
-        <tr>
-          <th>Mã giao dịch</th>
-          <th>Ngày</th>
-          <th>Phương thức</th>
-          <th>Số tiền</th>
-          <th>Trạng thái</th>
-        </tr>
-      </thead>
-      <tbody id="topupHistoryBody">
-        {% for tx in dash_topups %}
-        <tr>
-          <td><strong>{{ tx.code }}</strong></td>
-          <td>{{ tx.date }}</td>
-          <td>{{ tx.method }}</td>
-          <td><strong>+{{ tx.amount }}</strong></td>
-          <td><span class="status-pill status-active">{{ tx.status }}</span></td>
-        </tr>
-        {% else %}
-        <tr id="topupEmptyRow"><td colspan="5">Chưa có giao dịch nạp tiền nào.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
+
+  <div class="inv-header">
+    <button type="button" class="inv-back-circle" onclick="goToTopupStep(1)" aria-label="Quay lại">&larr;</button>
+    <div>
+      <h2 class="inv-header-title">Hóa đơn <span id="s2TitleCode">INV000000</span></h2>
+      <span class="inv-badge-pending">Chưa thanh toán</span>
+    </div>
+  </div>
+
+  <div class="inv-grid">
+    <div class="inv-left-col">
+      <div class="app-card">
+        <div class="app-card-head"><h3>Thông tin hóa đơn</h3></div>
+        <div class="inv-kv-grid">
+          <div class="service-kv"><span class="service-k">Loại hóa đơn:</span><div class="service-v">Nạp tiền</div></div>
+          <div class="service-kv"><span class="service-k">Ngày tạo:</span><div class="service-v" id="s2CreatedAt">—</div></div>
+          <div class="service-kv"><span class="service-k">Tiền tệ:</span><div class="service-v">VND</div></div>
+          <div class="service-kv"><span class="service-k">Ngày đáo hạn:</span><div class="service-v" id="s2DueAt">—</div></div>
+        </div>
+      </div>
+
+      <div class="app-card">
+        <div class="app-card-head"><h3>Thông tin xuất hóa đơn VAT</h3></div>
+        <div class="inv-vat-notice">
+          &#9432; Hóa đơn điện tử sẽ được xuất trong vòng 24h sau khi đơn hàng hoàn thành.
+        </div>
+        <div class="inv-vat-card">
+          <div>
+            <strong>{{ dash_user.name }}</strong>
+            <span style="color:#2563EB;font-size:12.5px;margin-left:8px;">Cá nhân</span>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">
+              {{ dash_user.email }} &bull; {{ dash_user.phone or 'Chưa cập nhật SĐT' }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="app-card">
+        <div class="app-card-head"><h3>Mục</h3></div>
+        <div class="app-table-wrap">
+          <table class="app-table">
+            <thead>
+              <tr>
+                <th style="width:54px;">STT</th>
+                <th>Mô tả</th>
+                <th>Số tiền</th>
+                <th>Thuế</th>
+                <th style="text-align:right;">Tổng cộng</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td id="s2ItemDesc">Thêm 100.000 VND vào số dư tài khoản</td>
+                <td id="s2ItemSub">100.000 ₫</td>
+                <td>0 ₫</td>
+                <td style="text-align:right;"><strong id="s2ItemTotal">100.000 ₫</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="app-card">
+        <div class="app-card-head"><h3>Phương thức thanh toán</h3></div>
+        <div class="topup-methods">
+          <label class="topup-method-item active">
+            <input type="radio" name="invPayMethod" value="Chuyển khoản ngân hàng" checked onchange="selectInvMethod(this)" />
+            <div>
+              <strong>Chuyển khoản ngân hàng</strong>
+              <span>Tự động xác nhận trong 60s</span>
+            </div>
+          </label>
+          <label class="topup-method-item">
+            <input type="radio" name="invPayMethod" value="MoMo" onchange="selectInvMethod(this)" />
+            <div>
+              <strong>Ví MoMo</strong>
+              <span>Linh hoạt Trả ngay hoặc Trả sau</span>
+            </div>
+          </label>
+          <label class="topup-method-item">
+            <input type="radio" name="invPayMethod" value="Thẻ ATM nội địa" onchange="selectInvMethod(this)" />
+            <div>
+              <strong>Thẻ ATM nội địa</strong>
+              <span>Thanh toán online qua thẻ ATM nội địa của tất cả ngân hàng trong nước</span>
+            </div>
+          </label>
+          <label class="topup-method-item">
+            <input type="radio" name="invPayMethod" value="Thẻ quốc tế (Visa/Master/JCB)" onchange="selectInvMethod(this)" />
+            <div>
+              <strong>Thẻ quốc tế (Visa/Master/JCB)</strong>
+              <span>Thanh toán online qua thẻ quốc tế Visa/Master/JCB</span>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-card inv-price-card">
+      <div class="app-card-head"><h3>Chi tiết giá</h3></div>
+      <div class="inv-price-rows">
+        <div class="topup-summary-row"><span>Tạm tính</span><strong id="s2SubPrice">100.000 ₫</strong></div>
+        <div class="topup-summary-row"><span>VAT</span><strong>0 ₫</strong></div>
+        <div class="inv-price-divider"></div>
+        <div class="topup-summary-row">
+          <strong style="font-size:15px;">Tổng thanh toán</strong>
+          <strong id="s2TotalPrice" style="font-size:20px;color:#2563EB;">100.000 ₫</strong>
+        </div>
+      </div>
+      <button type="button" class="btn-primary-sm" onclick="goToTopupStep(3)" style="width:100%;justify-content:center;background:#2563EB;padding:12px;margin-top:16px;">
+        Thanh toán ngay
+      </button>
+      <label class="auth-check" style="margin-top:12px;font-size:12.5px;">
+        <input type="checkbox" id="agreeTermsCheck" checked />
+        <span>Tôi đồng ý với <a href="javascript:void(0)" style="color:#2563EB;">Điều khoản dịch vụ</a></span>
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- ================= STEP 3: QUÉT MÃ QR & XÁC NHẬN ================= -->
+<div id="topupStep3" style="display:none;">
+  <div class="inv-breadcrumb">
+    <a href="javascript:void(0)" onclick="goToTopupStep(1)">Thanh toán</a>
+    <span>&rsaquo;</span>
+    <a href="javascript:void(0)" onclick="goToTopupStep(2)">Hóa đơn</a>
+    <span>&rsaquo;</span>
+    <a href="javascript:void(0)" onclick="goToTopupStep(2)" id="s3BreadcrumbCode">INV000000</a>
+    <span>&rsaquo;</span>
+    <strong id="s3BreadcrumbMethod">Chuyển khoản ngân hàng</strong>
+  </div>
+
+  <div class="inv-header">
+    <button type="button" class="inv-back-circle" onclick="goToTopupStep(2)" aria-label="Quay lại">&larr;</button>
+    <div>
+      <h2 class="inv-header-title" id="s3MethodTitle">Chuyển khoản ngân hàng</h2>
+      <span class="inv-badge-pending" id="s3StatusBadge">Chưa thanh toán</span>
+    </div>
+  </div>
+
+  <div class="inv-grid">
+    <div class="inv-left-col">
+      <div class="app-card">
+        <div class="app-card-head">
+          <h3 id="s3CardTitle">Chuyển khoản ngân hàng</h3>
+          <span class="topup-timer-pill" id="qrTimerPill">05:00</span>
+        </div>
+
+        <div class="topup-qr-box">
+          <div style="font-size:14px;font-weight:700;color:#059669;margin-bottom:12px;" id="s3BankLabel">VietQR • Vietcombank</div>
+
+          <div class="topup-qr-frame">
+            <svg viewBox="0 0 120 120" width="210" height="210" aria-label="Mã QR thanh toán">
+              <rect width="120" height="120" rx="8" fill="#FFFFFF"/>
+              <rect x="8" y="8" width="28" height="28" rx="4" fill="#0F172A"/>
+              <rect x="13" y="13" width="18" height="18" rx="2" fill="#FFFFFF"/>
+              <rect x="17" y="17" width="10" height="10" rx="1.5" fill="#2563EB"/>
+              <rect x="84" y="8" width="28" height="28" rx="4" fill="#0F172A"/>
+              <rect x="89" y="13" width="18" height="18" rx="2" fill="#FFFFFF"/>
+              <rect x="93" y="17" width="10" height="10" rx="1.5" fill="#2563EB"/>
+              <rect x="8" y="84" width="28" height="28" rx="4" fill="#0F172A"/>
+              <rect x="13" y="89" width="18" height="18" rx="2" fill="#FFFFFF"/>
+              <rect x="17" y="93" width="10" height="10" rx="1.5" fill="#2563EB"/>
+              <g fill="#0F172A">
+                <rect x="44" y="10" width="6" height="6"/><rect x="56" y="10" width="6" height="6"/><rect x="68" y="10" width="6" height="6"/>
+                <rect x="44" y="20" width="6" height="6"/><rect x="62" y="20" width="12" height="6"/>
+                <rect x="44" y="30" width="12" height="6"/><rect x="68" y="30" width="6" height="6"/>
+                <rect x="10" y="44" width="6" height="6"/><rect x="22" y="44" width="12" height="6"/><rect x="44" y="44" width="6" height="6"/><rect x="74" y="44" width="6" height="6"/><rect x="88" y="44" width="12" height="6"/>
+                <rect x="16" y="54" width="12" height="6"/><rect x="34" y="54" width="6" height="6"/><rect x="80" y="54" width="6" height="6"/><rect x="98" y="54" width="12" height="6"/>
+                <rect x="10" y="66" width="12" height="6"/><rect x="30" y="66" width="6" height="6"/><rect x="74" y="66" width="12" height="6"/><rect x="94" y="66" width="6" height="6"/><rect x="106" y="66" width="6" height="6"/>
+                <rect x="44" y="76" width="6" height="6"/><rect x="58" y="76" width="12" height="6"/><rect x="80" y="76" width="6" height="6"/><rect x="98" y="76" width="12" height="6"/>
+                <rect x="44" y="88" width="12" height="6"/><rect x="64" y="88" width="6" height="6"/><rect x="78" y="88" width="12" height="6"/><rect x="100" y="88" width="12" height="6"/>
+                <rect x="44" y="100" width="6" height="6"/><rect x="56" y="100" width="12" height="6"/><rect x="74" y="100" width="6" height="6"/><rect x="88" y="100" width="12" height="6"/><rect x="106" y="100" width="6" height="6"/>
+              </g>
+              <rect x="48" y="48" width="24" height="24" rx="6" fill="#2563EB"/>
+              <text x="60" y="64" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="800" font-family="Inter, sans-serif">QR</text>
+            </svg>
+
+            <div class="topup-qr-overlay" id="qrExpiredOverlay" style="display:none;">
+              <span>Mã QR đã hết hạn</span>
+              <button type="button" class="btn-primary-sm" onclick="startQrTimer()">Tạo mã QR mới</button>
+            </div>
+          </div>
+
+          <div class="topup-qr-note-row">
+            <span>Nội dung CK:</span>
+            <strong id="s3TransferNote">NAP INV000000</strong>
+          </div>
+          <p style="font-size:12.5px;font-style:italic;color:#D97706;margin-top:12px;">
+            Thanh toán sẽ được xác nhận tự động ngay khi nhận được chuyển khoản.
+          </p>
+
+          <div id="s3ConfirmFeedback" class="auth-feedback" style="display:none;margin-top:12px;"></div>
+          <button type="button" class="btn-primary-sm" id="s3ConfirmBtn" onclick="confirmTopupInvoice()" style="margin-top:14px;background:#2563EB;padding:10px 22px;">
+            Đã chuyển khoản — Xác nhận hoàn tất
+          </button>
+        </div>
+      </div>
+
+      <div class="app-card">
+        <div class="app-card-head"><h3>Thông tin xuất hóa đơn VAT</h3></div>
+        <div style="font-size:13.5px;line-height:1.75;color:var(--text-secondary);">
+          <strong style="font-size:15px;color:var(--text-primary);display:block;margin-bottom:4px;">{{ dash_user.name }}</strong>
+          <div>Loại chủ thể: Cá nhân</div>
+          <div>Email: {{ dash_user.email }}</div>
+          <div>Điện thoại: {{ dash_user.phone or 'Chưa cập nhật' }}</div>
+          <div>Quốc gia: VN</div>
+        </div>
+      </div>
+
+      <div class="app-card">
+        <div class="app-card-head"><h3>Mục</h3></div>
+        <div class="app-table-wrap">
+          <table class="app-table">
+            <thead>
+              <tr>
+                <th style="width:54px;">STT</th>
+                <th>Mô tả</th>
+                <th>Số tiền</th>
+                <th>Thuế</th>
+                <th style="text-align:right;">Tổng cộng</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td id="s3ItemDesc">Thêm 100.000 VND vào số dư tài khoản</td>
+                <td id="s3ItemSub">100.000 ₫</td>
+                <td>0 ₫</td>
+                <td style="text-align:right;"><strong id="s3ItemTotal">100.000 ₫</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-card inv-price-card">
+      <div class="app-card-head"><h3>Chi tiết giá</h3></div>
+      <div class="inv-price-rows">
+        <div class="topup-summary-row"><span>Tạm tính</span><strong id="s3SubPrice">100.000 ₫</strong></div>
+        <div class="topup-summary-row"><span>VAT</span><strong>0 ₫</strong></div>
+        <div class="inv-price-divider"></div>
+        <div class="topup-summary-row">
+          <strong style="font-size:15px;">Tổng thanh toán</strong>
+          <strong id="s3TotalPrice" style="font-size:20px;color:#2563EB;">100.000 ₫</strong>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script>
+  let selectedTopupAmount = 100000;
+  let currentInvoice = null;
+  let selectedPayMethod = 'Chuyển khoản ngân hàng';
+
   const QR_TOTAL_SECONDS = 300;
   let qrSecondsLeft = QR_TOTAL_SECONDS;
-  let qrExpired = false;
   let qrTimerInterval = null;
 
   function formatVnd(num) {
-    return Number(num || 0).toLocaleString('vi-VN') + '₫';
+    return Number(num || 0).toLocaleString('vi-VN') + ' ₫';
   }
 
   function formatTimer(sec) {
@@ -181,135 +380,184 @@
     return `${m}:${s}`;
   }
 
-  function renderQrTimer() {
-    const pill = document.getElementById('qrTimerPill');
-    const text = document.getElementById('qrCountdownText');
-    const bar = document.getElementById('qrCountdownBar');
-    const formatted = formatTimer(qrSecondsLeft);
-
-    if (pill) {
-      pill.textContent = qrExpired ? 'Đã hủy' : formatted;
-      pill.classList.toggle('is-warning', !qrExpired && qrSecondsLeft <= 60);
-      pill.classList.toggle('is-expired', qrExpired);
-    }
-    if (text) text.textContent = formatted;
-    if (bar) {
-      bar.style.width = `${Math.max(0, (qrSecondsLeft / QR_TOTAL_SECONDS) * 100)}%`;
-      bar.classList.toggle('is-warning', !qrExpired && qrSecondsLeft <= 60);
-    }
-  }
-
-  function expireQrSession(reason = 'Mã QR đã hết hạn') {
-    qrExpired = true;
-    qrSecondsLeft = 0;
-    clearInterval(qrTimerInterval);
-    renderQrTimer();
-
-    const overlay = document.getElementById('qrExpiredOverlay');
-    const overlayText = document.getElementById('qrOverlayText');
-    const submitBtn = document.getElementById('topupSubmitBtn');
-    if (overlayText) overlayText.textContent = reason;
-    if (overlay) overlay.style.display = 'flex';
-    if (submitBtn) submitBtn.disabled = true;
-  }
-
-  function startQrTimer() {
-    clearInterval(qrTimerInterval);
-    qrExpired = false;
-    qrSecondsLeft = QR_TOTAL_SECONDS;
-
-    const overlay = document.getElementById('qrExpiredOverlay');
-    const submitBtn = document.getElementById('topupSubmitBtn');
-    if (overlay) overlay.style.display = 'none';
-    if (submitBtn) submitBtn.disabled = false;
-
-    renderQrTimer();
-    qrTimerInterval = setInterval(() => {
-      qrSecondsLeft -= 1;
-      if (qrSecondsLeft <= 0) {
-        expireQrSession('Mã QR đã hết hạn');
-        return;
-      }
-      renderQrTimer();
-    }, 1000);
-  }
-
-  function resetQrSession() {
-    syncTopupSummary();
-    startQrTimer();
-  }
-
-  function syncTopupSummary() {
-    const amount = Number(document.getElementById('topupAmountInput').value || 0);
-    const methodEl = document.querySelector('input[name="topupMethod"]:checked');
-    const amountEl = document.getElementById('qrAmountLabel');
-    const methodLabelEl = document.getElementById('qrMethodLabel');
-    if (amountEl) amountEl.textContent = formatVnd(amount);
-    if (methodLabelEl) methodLabelEl.textContent = methodEl ? methodEl.value : 'VietQR';
-  }
-
   function selectTopupPreset(btn) {
     document.querySelectorAll('.topup-preset-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    document.getElementById('topupAmountInput').value = btn.dataset.amount;
-    resetQrSession();
+    const val = btn.dataset.amount;
+    const customWrap = document.getElementById('customAmountWrap');
+    if (val === 'other') {
+      customWrap.style.display = 'block';
+      const customVal = Number(document.getElementById('topupAmountInput').value || 100000);
+      selectedTopupAmount = customVal;
+    } else {
+      customWrap.style.display = 'none';
+      selectedTopupAmount = Number(val);
+    }
+    document.getElementById('step1PayAmount').textContent = formatVnd(selectedTopupAmount);
   }
 
   function onTopupAmountInput() {
-    const val = document.getElementById('topupAmountInput').value;
-    document.querySelectorAll('.topup-preset-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.amount === val);
-    });
-    syncTopupSummary();
+    selectedTopupAmount = Number(document.getElementById('topupAmountInput').value || 0);
+    document.getElementById('step1PayAmount').textContent = formatVnd(selectedTopupAmount);
   }
 
-  function selectTopupMethod(input) {
+  function selectInvMethod(input) {
     document.querySelectorAll('.topup-method-item').forEach(item => item.classList.remove('active'));
     input.closest('.topup-method-item').classList.add('active');
-    resetQrSession();
+    selectedPayMethod = input.value;
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    syncTopupSummary();
-    startQrTimer();
-  });
+  function goToTopupStep(step) {
+    if (step === 3 && !document.getElementById('agreeTermsCheck').checked) {
+      alert('Vui lòng đồng ý với Điều khoản dịch vụ để tiếp tục.');
+      return;
+    }
+    document.getElementById('topupStep1').style.display = step === 1 ? 'block' : 'none';
+    document.getElementById('topupStep2').style.display = step === 2 ? 'block' : 'none';
+    document.getElementById('topupStep3').style.display = step === 3 ? 'block' : 'none';
 
-  async function submitTopup(e) {
-    e.preventDefault();
-    const amount = Number(document.getElementById('topupAmountInput').value || 0);
-    const methodEl = document.querySelector('input[name="topupMethod"]:checked');
-    const method = methodEl ? methodEl.value : 'VietQR';
-    const fb = document.getElementById('topupFeedback');
-    const btn = document.getElementById('topupSubmitBtn');
+    if (step === 3) {
+      document.getElementById('s3BreadcrumbMethod').textContent = selectedPayMethod;
+      document.getElementById('s3MethodTitle').textContent = selectedPayMethod;
+      document.getElementById('s3CardTitle').textContent = selectedPayMethod;
+      document.getElementById('s3BankLabel').textContent = selectedPayMethod === 'MoMo' ? 'Ví điện tử MoMo' : `VietQR • ${selectedPayMethod}`;
+      document.getElementById('s3ConfirmFeedback').style.display = 'none';
+      startQrTimer();
+    } else {
+      clearInterval(qrTimerInterval);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
+  async function createTopupInvoice() {
+    const fb = document.getElementById('step1Feedback');
+    const btn = document.getElementById('createInvBtn');
     fb.style.display = 'none';
-    btn.disabled = true;
-    btn.textContent = 'Đang xử lý...';
 
+    if (selectedTopupAmount < 50000 || selectedTopupAmount > 50000000) {
+      fb.textContent = 'Số tiền nạp phải từ 50.000₫ đến 50.000.000₫.';
+      fb.classList.add('is-error');
+      fb.style.display = 'block';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Đang tạo hóa đơn...';
     try {
-      const res = await fetch('/api/topup', {
+      const res = await fetch('/api/topup/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount, method })
+        body: JSON.stringify({ amount: selectedTopupAmount })
       });
       const data = await res.json();
       btn.disabled = false;
       btn.textContent = 'Xác nhận nạp tiền';
 
       if (!res.ok || !data.ok) {
-        fb.textContent = data.error || 'Không thể nạp tiền lúc này.';
+        fb.textContent = data.error || 'Không thể tạo hóa đơn.';
         fb.classList.add('is-error');
-        fb.classList.remove('is-success');
         fb.style.display = 'block';
         return;
       }
 
+      currentInvoice = data.invoice;
+      const amtText = formatVnd(currentInvoice.amount);
+      const descText = `Thêm ${amtText} vào số dư tài khoản`;
+
+      document.getElementById('s2BreadcrumbCode').textContent = currentInvoice.code;
+      document.getElementById('s2TitleCode').textContent = currentInvoice.code;
+      document.getElementById('s2CreatedAt').textContent = currentInvoice.created_at;
+      document.getElementById('s2DueAt').textContent = currentInvoice.due_at;
+      document.getElementById('s2ItemDesc').textContent = descText;
+      document.getElementById('s2ItemSub').textContent = amtText;
+      document.getElementById('s2ItemTotal').textContent = amtText;
+      document.getElementById('s2SubPrice').textContent = amtText;
+      document.getElementById('s2TotalPrice').textContent = amtText;
+
+      document.getElementById('s3BreadcrumbCode').textContent = currentInvoice.code;
+      document.getElementById('s3TransferNote').textContent = `NAP ${currentInvoice.code}`;
+      document.getElementById('s3ItemDesc').textContent = descText;
+      document.getElementById('s3ItemSub').textContent = amtText;
+      document.getElementById('s3ItemTotal').textContent = amtText;
+      document.getElementById('s3SubPrice').textContent = amtText;
+      document.getElementById('s3TotalPrice').textContent = amtText;
+
+      const s3Badge = document.getElementById('s3StatusBadge');
+      s3Badge.textContent = 'Chưa thanh toán';
+      s3Badge.className = 'inv-badge-pending';
+      document.getElementById('s3ConfirmBtn').disabled = false;
+      document.getElementById('s3ConfirmBtn').textContent = 'Đã chuyển khoản — Xác nhận hoàn tất';
+
+      goToTopupStep(2);
+    } catch {
+      btn.disabled = false;
+      btn.textContent = 'Xác nhận nạp tiền';
+      fb.textContent = 'Không thể kết nối máy chủ.';
+      fb.classList.add('is-error');
+      fb.style.display = 'block';
+    }
+  }
+
+  function startQrTimer() {
+    clearInterval(qrTimerInterval);
+    qrSecondsLeft = QR_TOTAL_SECONDS;
+    document.getElementById('qrExpiredOverlay').style.display = 'none';
+    document.getElementById('s3ConfirmBtn').disabled = false;
+
+    const pill = document.getElementById('qrTimerPill');
+    pill.textContent = formatTimer(qrSecondsLeft);
+    pill.classList.remove('is-expired', 'is-warning');
+
+    qrTimerInterval = setInterval(() => {
+      qrSecondsLeft -= 1;
+      if (qrSecondsLeft <= 0) {
+        clearInterval(qrTimerInterval);
+        pill.textContent = 'Hết hạn';
+        pill.classList.add('is-expired');
+        document.getElementById('qrExpiredOverlay').style.display = 'flex';
+        document.getElementById('s3ConfirmBtn').disabled = true;
+        return;
+      }
+      pill.textContent = formatTimer(qrSecondsLeft);
+      pill.classList.toggle('is-warning', qrSecondsLeft <= 60);
+    }, 1000);
+  }
+
+  async function confirmTopupInvoice() {
+    if (!currentInvoice) return;
+    const btn = document.getElementById('s3ConfirmBtn');
+    const fb = document.getElementById('s3ConfirmFeedback');
+    btn.disabled = true;
+    btn.textContent = 'Đang xác nhận...';
+
+    try {
+      const res = await fetch('/api/topup/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: currentInvoice.code, method: selectedPayMethod })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        btn.disabled = false;
+        btn.textContent = 'Đã chuyển khoản — Xác nhận hoàn tất';
+        fb.textContent = data.error || 'Không thể xác nhận thanh toán.';
+        fb.classList.add('is-error');
+        fb.style.display = 'block';
+        return;
+      }
+
+      clearInterval(qrTimerInterval);
+      const s3Badge = document.getElementById('s3StatusBadge');
+      s3Badge.textContent = 'Đã thanh toán';
+      s3Badge.className = 'inv-badge-paid';
+      btn.textContent = 'Đã thanh toán ✓';
+
+      document.getElementById('step1BalanceText').textContent = data.balance_display;
       const headerPillSpan = document.querySelector('#headerBalancePill span');
       if (headerPillSpan) headerPillSpan.textContent = data.balance_display;
 
       const emptyRow = document.getElementById('topupEmptyRow');
       if (emptyRow) emptyRow.remove();
-
       const tbody = document.getElementById('topupHistoryBody');
       if (tbody && data.transaction) {
         const tr = document.createElement('tr');
@@ -318,20 +566,19 @@
           <td>${data.transaction.date}</td>
           <td>${data.transaction.method}</td>
           <td><strong>+${data.transaction.amount}</strong></td>
-          <td><span class="status-pill status-active">${data.transaction.status}</span></td>`;
+          <td><span class="svc-status-pill is-active">${data.transaction.status}</span></td>`;
         tbody.prepend(tr);
       }
 
-      fb.textContent = `✓ Nạp thành công +${data.transaction.amount} qua ${method}.`;
+      fb.textContent = `✓ Nạp tiền thành công +${data.transaction.amount}. Số dư mới: ${data.balance_display}.`;
       fb.classList.remove('is-error');
       fb.classList.add('is-success');
       fb.style.display = 'block';
     } catch {
       btn.disabled = false;
-      btn.textContent = 'Xác nhận nạp tiền';
+      btn.textContent = 'Đã chuyển khoản — Xác nhận hoàn tất';
       fb.textContent = 'Không thể kết nối máy chủ.';
       fb.classList.add('is-error');
-      fb.classList.remove('is-success');
       fb.style.display = 'block';
     }
   }

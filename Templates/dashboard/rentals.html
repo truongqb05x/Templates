@@ -6,54 +6,212 @@
 {% block title %}Dịch vụ của tôi — Dashboard CodeMarket VN{% endblock %}
 
 {% block content %}
-<div class="app-card">
-  <div class="app-card-head">
-    <h3>Dịch vụ của bạn ({{ (dash_rentals | length) + (dash_owned | length) }})</h3>
+<div class="svc-page-head">
+  <div>
+    <h2 class="svc-page-title">Dịch vụ của tôi</h2>
+    <p class="svc-page-sub">Website &amp; gói thuê đang sử dụng: quản lý tên miền, gia hạn hoặc mở trang chi tiết.</p>
   </div>
-  <div class="app-list">
-    {% for r in dash_rentals %}
-    <div class="app-list-row" id="rental-row-{{ r.id }}">
-      <div>
-        <div class="app-row-title">
-          <a href="{{ url_for('pages.dashboard_rental_detail', rental_id=r.id) }}" class="app-row-title-link">{{ r.title }}</a>
-        </div>
-        <div class="app-row-sub" id="rental-sub-{{ r.id }}">
-          Tên miền: <a href="https://{{ r.domain }}" target="_blank" rel="noopener noreferrer" class="rental-domain-link">{{ r.domain }}</a> • Còn <strong>{{ r.days_remaining }} ngày</strong> • Hết hạn: <strong>{{ r.expires }}</strong> • Hosting SSD + SSL
-        </div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <span class="status-pill status-active" id="rental-status-{{ r.id }}">{{ r.status }}</span>
-        <button
-          type="button"
-          class="btn-primary-sm"
-          data-id="{{ r.id }}"
-          data-title="{{ r.title }}"
-          data-domain="{{ r.domain }}"
-          data-expires="{{ r.expires }}"
-          data-base="{{ r.monthly_base }}"
-          onclick="openRenewModal(this)"
-        >Gia hạn</button>
-      </div>
-    </div>
-    {% endfor %}
+  <div class="svc-head-actions">
+    <a href="{{ url_for('pages.catalog') }}" class="btn-outline">Kho giao diện &nearr;</a>
+    <a href="{{ url_for('pages.catalog') }}" class="btn-primary-sm" style="background:#2563EB;">+ Thuê / Mua thêm</a>
+  </div>
+</div>
 
-    {% for item in dash_owned %}
-    <div class="app-list-row">
-      <div>
-        <div class="app-row-title">{{ item.title }}</div>
-        <div class="app-row-sub">
-          Tên miền: <a href="https://{{ item.domain }}" target="_blank" rel="noopener noreferrer" class="rental-domain-link">{{ item.domain }}</a> • Thời hạn: <strong>Vĩnh viễn</strong> • Hosting SSD + SSL
-        </div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <span class="status-pill status-active">Đang hoạt động</span>
-      </div>
+<div class="svc-toolbar">
+  <div class="svc-toolbar-left">
+    <div class="svc-search-box">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input type="text" id="svcSearchInput" placeholder="Tìm tên dịch vụ, tên miền..." oninput="filterServicesTable()" />
     </div>
-    {% endfor %}
+    <select id="svcStatusFilter" class="svc-select" onchange="filterServicesTable()">
+      <option value="all">Trạng thái: Tất cả</option>
+      <option value="active">Hoạt động</option>
+      <option value="expiring">Sắp hết hạn</option>
+    </select>
+    <select id="svcTypeFilter" class="svc-select" onchange="filterServicesTable()">
+      <option value="all">Hình thức: Tất cả</option>
+      <option value="monthly">Thuê theo tháng</option>
+      <option value="lifetime">Vĩnh viễn</option>
+    </select>
+  </div>
+  <div class="svc-toolbar-right">
+    <button type="button" class="svc-icon-btn" title="Đặt lại bộ lọc" onclick="resetServiceFilters()">&#8635;</button>
+    <div class="svc-view-switch">
+      <button type="button" class="svc-view-btn active" id="viewListBtn" title="Dạng bảng" onclick="setServiceView('table')">&#9776;</button>
+      <button type="button" class="svc-view-btn" id="viewGridBtn" title="Dạng thẻ" onclick="setServiceView('grid')">&#9638;</button>
+    </div>
+  </div>
+</div>
 
-    {% if (dash_rentals | length) == 0 and (dash_owned | length) == 0 %}
-    <div class="app-list-row"><div class="app-row-sub">Chưa có dịch vụ nào.</div></div>
-    {% endif %}
+<div class="app-card svc-table-card" id="svcTableWrap">
+  <div class="app-table-wrap">
+    <table class="app-table svc-table">
+      <thead>
+        <tr>
+          <th style="width:54px;">STT</th>
+          <th>Thông tin chung</th>
+          <th>Loại</th>
+          <th>Ngày hết hạn</th>
+          <th>Trạng thái</th>
+          <th>Tự gia hạn</th>
+          <th style="text-align:right;">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody id="svcTableBody">
+        {% for r in dash_rentals %}
+        <tr
+          class="svc-row"
+          data-type="monthly"
+          data-status="{{ 'expiring' if r.days_remaining <= 14 else 'active' }}"
+          data-search="{{ (r.title ~ ' ' ~ r.domain) | lower }}"
+        >
+          <td>{{ loop.index }}</td>
+          <td>
+            <a href="{{ url_for('pages.dashboard_rental_detail', rental_id=r.id) }}" class="svc-main-link">{{ r.title }}</a>
+            <div class="svc-sub-meta">
+              <a href="https://{{ r.domain }}" target="_blank" rel="noopener noreferrer" class="rental-domain-link" id="rental-domain-{{ r.id }}">{{ r.domain }}</a>
+              <button type="button" class="copy-mini-btn" onclick="copyDomain('{{ r.domain }}', this)" title="Sao chép tên miền">&#10697;</button>
+            </div>
+          </td>
+          <td>
+            <div class="svc-cell-strong">Thuê {{ r.months }} tháng</div>
+            <div class="svc-sub-meta">Hosting SSD + SSL • 1 CPU / RAM 2GB</div>
+          </td>
+          <td id="rental-exp-{{ r.id }}">
+            <div class="svc-cell-strong">{{ r.expires }}</div>
+            <div class="svc-sub-meta">Còn {{ r.days_remaining }} ngày</div>
+          </td>
+          <td>
+            <span class="svc-status-pill is-active">{{ r.status }}</span>
+          </td>
+          <td>
+            <button
+              type="button"
+              class="auto-renew-toggle {{ 'is-on' if r.auto_renew else '' }}"
+              onclick="toggleRowAutoRenew({{ r.id }}, this)"
+              aria-label="Bật/tắt tự gia hạn"
+            >
+              <span class="auto-renew-label">{{ 'Bật' if r.auto_renew else 'Tắt' }}</span>
+              <span class="auto-renew-knob"></span>
+            </button>
+          </td>
+          <td style="text-align:right;">
+            <div class="svc-row-actions">
+              <button
+                type="button"
+                class="svc-act-icon"
+                title="Gia hạn gói thuê"
+                data-id="{{ r.id }}"
+                data-title="{{ r.title }}"
+                data-domain="{{ r.domain }}"
+                data-expires="{{ r.expires }}"
+                data-base="{{ r.monthly_base }}"
+                onclick="openRenewModal(this)"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              </button>
+              <a href="{{ url_for('pages.dashboard_rental_detail', rental_id=r.id) }}" class="svc-act-icon" title="Chi tiết dịch vụ">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+
+        {% set base_idx = dash_rentals | length %}
+        {% for item in dash_owned %}
+        <tr
+          class="svc-row"
+          data-type="lifetime"
+          data-status="active"
+          data-search="{{ (item.title ~ ' ' ~ item.domain) | lower }}"
+        >
+          <td>{{ base_idx + loop.index }}</td>
+          <td>
+            <div class="svc-cell-strong">{{ item.title }}</div>
+            <div class="svc-sub-meta">
+              <a href="https://{{ item.domain }}" target="_blank" rel="noopener noreferrer" class="rental-domain-link">{{ item.domain }}</a>
+              <button type="button" class="copy-mini-btn" onclick="copyDomain('{{ item.domain }}', this)" title="Sao chép tên miền">&#10697;</button>
+            </div>
+          </td>
+          <td>
+            <div class="svc-cell-strong">Bản quyền vĩnh viễn</div>
+            <div class="svc-sub-meta">Hosting SSD + SSL • {{ item.tech }}</div>
+          </td>
+          <td>
+            <div class="svc-cell-strong">Vĩnh viễn</div>
+            <div class="svc-sub-meta">Không giới hạn</div>
+          </td>
+          <td>
+            <span class="svc-status-pill is-active">Đang hoạt động</span>
+          </td>
+          <td>
+            <span class="svc-sub-meta">Trọn đời</span>
+          </td>
+          <td style="text-align:right;">
+            <div class="svc-row-actions">
+              <a href="https://{{ item.domain }}" target="_blank" rel="noopener noreferrer" class="svc-act-icon" title="Mở website">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+
+        {% if (dash_rentals | length) == 0 and (dash_owned | length) == 0 %}
+        <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">Chưa có dịch vụ nào.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Grid View (optional toggle) -->
+<div class="svc-grid-view" id="svcGridWrap" style="display:none;">
+  {% for r in dash_rentals %}
+  <div class="app-card svc-grid-card svc-row" data-type="monthly" data-status="{{ 'expiring' if r.days_remaining <= 14 else 'active' }}" data-search="{{ (r.title ~ ' ' ~ r.domain) | lower }}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;">
+      <a href="{{ url_for('pages.dashboard_rental_detail', rental_id=r.id) }}" class="svc-main-link">{{ r.title }}</a>
+      <span class="svc-status-pill is-active">{{ r.status }}</span>
+    </div>
+    <div class="svc-sub-meta" style="margin-bottom:10px;">
+      <a href="https://{{ r.domain }}" target="_blank" rel="noopener noreferrer" class="rental-domain-link">{{ r.domain }}</a>
+    </div>
+    <div class="svc-sub-meta" style="margin-bottom:12px;">Thuê {{ r.months }} tháng • Hết hạn: <strong>{{ r.expires }}</strong> (Còn {{ r.days_remaining }} ngày)</div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn-primary-sm" data-id="{{ r.id }}" data-title="{{ r.title }}" data-domain="{{ r.domain }}" data-expires="{{ r.expires }}" data-base="{{ r.monthly_base }}" onclick="openRenewModal(this)">Gia hạn</button>
+      <a href="{{ url_for('pages.dashboard_rental_detail', rental_id=r.id) }}" class="btn-outline">Chi tiết</a>
+    </div>
+  </div>
+  {% endfor %}
+  {% for item in dash_owned %}
+  <div class="app-card svc-grid-card svc-row" data-type="lifetime" data-status="active" data-search="{{ (item.title ~ ' ' ~ item.domain) | lower }}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;">
+      <div class="svc-cell-strong">{{ item.title }}</div>
+      <span class="svc-status-pill is-active">Đang hoạt động</span>
+    </div>
+    <div class="svc-sub-meta" style="margin-bottom:10px;">
+      <a href="https://{{ item.domain }}" target="_blank" rel="noopener noreferrer" class="rental-domain-link">{{ item.domain }}</a>
+    </div>
+    <div class="svc-sub-meta">Bản quyền <strong>Vĩnh viễn</strong> • Hosting SSD + SSL</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="svc-footer-bar">
+  <div class="svc-pager" id="svcPager">
+    <button type="button" class="svc-page-btn" disabled>&laquo;</button>
+    <button type="button" class="svc-page-btn" disabled>&lsaquo;</button>
+    <button type="button" class="svc-page-btn active">1</button>
+    <button type="button" class="svc-page-btn" disabled>&rsaquo;</button>
+    <button type="button" class="svc-page-btn" disabled>&raquo;</button>
+  </div>
+  <div class="svc-pager-meta">
+    <span id="svcPageInfo">Trang 1 trong 1</span>
+    <select class="svc-select" style="min-width:68px;" id="svcPerPage" onchange="filterServicesTable()">
+      <option value="12" selected>12</option>
+      <option value="24">24</option>
+    </select>
   </div>
 </div>
 
@@ -107,6 +265,12 @@
   let activeRenewMonths = 1;
   let activeRenewDomain = '';
 
+  function decodeEntities(str) {
+    const t = document.createElement('textarea');
+    t.innerHTML = str || '';
+    return t.value;
+  }
+
   function formatVnd(num) {
     return Number(num || 0).toLocaleString('vi-VN') + '₫';
   }
@@ -117,10 +281,48 @@
     return Math.round(((base * months) * (100 - disc) / 100) / 1000) * 1000;
   }
 
-  function decodeEntities(str) {
-    const t = document.createElement('textarea');
-    t.innerHTML = str || '';
-    return t.value;
+  function copyDomain(txt, btn) {
+    navigator.clipboard?.writeText(txt);
+    const orig = btn.textContent;
+    btn.textContent = '✓';
+    setTimeout(() => { btn.textContent = orig; }, 1100);
+  }
+
+  async function toggleRowAutoRenew(rentalId, btn) {
+    const res = await fetch(`/api/rentals/${rentalId}/auto-renew`, { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok || !data.ok) return;
+    btn.classList.toggle('is-on', data.auto_renew);
+    const lbl = btn.querySelector('.auto-renew-label');
+    if (lbl) lbl.textContent = data.auto_renew ? 'Bật' : 'Tắt';
+  }
+
+  function filterServicesTable() {
+    const q = (document.getElementById('svcSearchInput').value || '').trim().toLowerCase();
+    const statusFilter = document.getElementById('svcStatusFilter').value;
+    const typeFilter = document.getElementById('svcTypeFilter').value;
+
+    document.querySelectorAll('.svc-row').forEach(row => {
+      const matchQ = !q || (row.dataset.search || '').includes(q);
+      const matchStatus = statusFilter === 'all' || row.dataset.status === statusFilter;
+      const matchType = typeFilter === 'all' || row.dataset.type === typeFilter;
+      row.style.display = (matchQ && matchStatus && matchType) ? '' : 'none';
+    });
+  }
+
+  function resetServiceFilters() {
+    document.getElementById('svcSearchInput').value = '';
+    document.getElementById('svcStatusFilter').value = 'all';
+    document.getElementById('svcTypeFilter').value = 'all';
+    filterServicesTable();
+  }
+
+  function setServiceView(mode) {
+    const isTable = mode === 'table';
+    document.getElementById('svcTableWrap').style.display = isTable ? '' : 'none';
+    document.getElementById('svcGridWrap').style.display = isTable ? 'none' : 'grid';
+    document.getElementById('viewListBtn').classList.toggle('active', isTable);
+    document.getElementById('viewGridBtn').classList.toggle('active', !isTable);
   }
 
   function openRenewModal(btn) {
@@ -190,9 +392,9 @@
       const headerPillSpan = document.querySelector('#headerBalancePill span');
       if (headerPillSpan) headerPillSpan.textContent = data.balance_display;
 
-      const subEl = document.getElementById(`rental-sub-${activeRenewId}`);
-      if (subEl && data.rental) {
-        subEl.innerHTML = `Tên miền: <a href="https://${activeRenewDomain}" target="_blank" rel="noopener noreferrer" class="rental-domain-link">${activeRenewDomain}</a> • Còn <strong>${data.rental.days_remaining} ngày</strong> • Hết hạn: <strong>${data.rental.expires}</strong> • Hosting SSD + SSL`;
+      const expCell = document.getElementById(`rental-exp-${activeRenewId}`);
+      if (expCell && data.rental) {
+        expCell.innerHTML = `<div class="svc-cell-strong">${data.rental.expires}</div><div class="svc-sub-meta">Còn ${data.rental.days_remaining} ngày</div>`;
       }
 
       fb.textContent = `✓ Gia hạn thành công +${activeRenewMonths} tháng (Hết hạn mới: ${data.rental.expires}).`;
