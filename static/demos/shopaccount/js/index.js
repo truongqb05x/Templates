@@ -197,7 +197,8 @@ async function renderNavMenu() {
             const isActive = currentPath === path;
             li.innerHTML = `
                 <a href="${path}" class="cat-pill-btn cat-pill-dark ${isActive ? 'active' : ''}" onclick="navigate('${path}', event)">
-                    <i class="${cat.icon || 'fab fa-facebook-square'}"></i> ${cat.name.toUpperCase()}
+                    <span class="cat-pill-ico-box"><i class="${cat.icon || 'fab fa-facebook-f'}"></i></span>
+                    <span>${cat.name.toUpperCase()}</span>
                 </a>`;
             navMenu.appendChild(li);
         });

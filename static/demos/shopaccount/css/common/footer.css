@@ -245,7 +245,8 @@
     display: grid;
     grid-template-columns: 1.2fr 1fr 1fr;
     gap: 36px;
-    padding: 42px 15px;
+    padding-top: 42px;
+    padding-bottom: 42px;
 }
 
 .shop-footer-desc {
