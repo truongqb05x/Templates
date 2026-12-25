@@ -1225,6 +1225,175 @@ main section {
             appearance: textfield;
         }
 
+/* Category Filter Pills & Horizontal Product Rows */
+.shop-full-body {
+    padding: 6px 0 36px;
+}
+
+.cat-filter-wrap {
+    margin-bottom: 22px;
+}
+
+#navMenu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.cat-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.cat-pill-all {
+    background: #e5e7eb;
+    color: #0e6b92;
+}
+
+.cat-pill-all.active {
+    background: #d1d5db;
+}
+
+.cat-pill-dark {
+    background: #2b3035;
+    color: #ffffff;
+}
+
+.cat-pill-dark.active {
+    background: #0e6b92;
+}
+
+.cat-pill-btn:hover {
+    opacity: 0.92;
+}
+
+.cat-banner-v2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #0e6b92;
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    margin-bottom: 14px;
+}
+
+.cat-banner-ico {
+    width: 32px;
+    height: 28px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.18);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+}
+
+.products-list-v2 {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.product-row-v2 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px 20px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.prod-row-left {
+    flex: 1;
+    min-width: 0;
+}
+
+.prod-row-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #1e293b;
+    margin: 0 0 6px;
+}
+
+.prod-row-desc {
+    font-size: 13px;
+    color: #475569;
+    margin: 0 0 10px;
+}
+
+.prod-stock-badge {
+    display: inline-block;
+    background: #9c27b0;
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+
+.prod-row-right {
+    width: 190px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.prod-price-box {
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 7px 12px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 800;
+    color: #dc2626;
+    background: #ffffff;
+}
+
+.prod-buy-btn {
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    background: #0e6b92;
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.prod-buy-btn:hover {
+    background: #0a5474;
+}
+
+@media (max-width: 640px) {
+    .product-row-v2 {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .prod-row-right {
+        width: 100%;
+    }
+}
+
 /* Login-style Modal */
         .modal-overlay {
             position: fixed;
@@ -1357,3 +1526,172 @@ main section {
             -moz-appearance: textfield;
             appearance: textfield;
         }
+
+/* Category Filter Pills & Horizontal Product Rows */
+.shop-full-body {
+    padding: 6px 0 36px;
+}
+
+.cat-filter-wrap {
+    margin-bottom: 22px;
+}
+
+#navMenu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.cat-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.cat-pill-all {
+    background: #e5e7eb;
+    color: #0e6b92;
+}
+
+.cat-pill-all.active {
+    background: #d1d5db;
+}
+
+.cat-pill-dark {
+    background: #2b3035;
+    color: #ffffff;
+}
+
+.cat-pill-dark.active {
+    background: #0e6b92;
+}
+
+.cat-pill-btn:hover {
+    opacity: 0.92;
+}
+
+.cat-banner-v2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #0e6b92;
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    margin-bottom: 14px;
+}
+
+.cat-banner-ico {
+    width: 32px;
+    height: 28px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.18);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+}
+
+.products-list-v2 {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.product-row-v2 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px 20px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.prod-row-left {
+    flex: 1;
+    min-width: 0;
+}
+
+.prod-row-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #1e293b;
+    margin: 0 0 6px;
+}
+
+.prod-row-desc {
+    font-size: 13px;
+    color: #475569;
+    margin: 0 0 10px;
+}
+
+.prod-stock-badge {
+    display: inline-block;
+    background: #9c27b0;
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+
+.prod-row-right {
+    width: 190px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.prod-price-box {
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 7px 12px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 800;
+    color: #dc2626;
+    background: #ffffff;
+}
+
+.prod-buy-btn {
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    background: #0e6b92;
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.prod-buy-btn:hover {
+    background: #0a5474;
+}
+
+@media (max-width: 640px) {
+    .product-row-v2 {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .prod-row-right {
+        width: 100%;
+    }
+}

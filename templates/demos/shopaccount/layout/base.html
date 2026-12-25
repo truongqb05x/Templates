@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Clonegiare.shop - Shop Bán Acc Facebook, Via, Clone, BM{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Hệ thống cung cấp tài khoản Facebook, Via cổ, Clone, Fanpage, BM quảng cáo uy tín, chất lượng.{% endblock %}" />
+  <link rel="shortcut icon" href="/static/demos/shopaccount/img/logo.png" type="image/x-icon" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/demos/shopaccount/css/layout.css" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <header class="shop-header-v2">
+    <div class="site-topbar">
+      <div class="container topbar-container">
+        <div class="topbar-left">
+          Chào mừng bạn đến với website Clonegiare.shop
+        </div>
+        <div class="topbar-center">
+          <div class="topbar-item dropdown">
+            <i class="fas fa-globe"></i> Vietnamese <i class="fas fa-chevron-down dropdown-icon"></i>
+          </div>
+          <div class="topbar-item dropdown">
+            <i class="fas fa-wallet"></i> VND <i class="fas fa-chevron-down dropdown-icon"></i>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="topbar-links">
+            <a href="/demo/shopaccount/support">Chính sách</a>
+            <a href="/demo/shopaccount/support">FAQ</a>
+            <a href="/demo/shopaccount/support">Liên hệ</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-main-row">
+      <div class="container header-main-inner">
+        <a href="/demo/shopaccount" class="logo-brand-v2">
+          <span class="logo-brand-title">Clonegiare.shop</span>
+          <span class="logo-brand-sub">clone facebook</span>
+        </a>
+
+        <form class="header-search-v2" onsubmit="handleHeaderSearch(event)">
+          <input type="text" id="headerSearchInput" placeholder="Tìm kiếm sản phẩm..." />
+          <button type="submit" aria-label="Tìm kiếm"><i class="fas fa-search"></i></button>
+        </form>
+
+        <div class="header-right-v2">
+          <a href="/demo/shopaccount/history" class="hdr-circle-btn" title="Đơn hàng của tôi">
+            <i class="fas fa-shopping-cart"></i>
+          </a>
+          <a href="/demo/shopaccount#products" class="hdr-circle-btn" title="Sản phẩm nổi bật">
+            <i class="fas fa-heart"></i>
+            <span class="hdr-circle-badge">0</span>
+          </a>
+          <a href="/demo/shopaccount/deposit" class="hdr-circle-btn" title="Nạp tiền ngân hàng">
+            <i class="fas fa-university"></i>
+          </a>
+
+          <div class="user-profile-container">
+            <div class="user-profile-trigger" id="userProfileTrigger" onclick="toggleUserMenu(event)">
+              <div class="user-avatar" id="userAvatar">?</div>
+              <div class="user-meta-col">
+                <span class="user-meta-name" id="headerUserName">ĐĂNG NHẬP</span>
+                <span class="user-meta-balance" id="headerUserBalance">Tài khoản</span>
+              </div>
+            </div>
+            <div class="user-dropdown" id="userDropdown">
+              <a href="/demo/shopaccount/profile"><i class="fas fa-user-circle"></i> Hồ sơ cá nhân</a>
+              <a href="/demo/shopaccount/history"><i class="fas fa-history"></i> Lịch sử đơn hàng</a>
+              <a href="/demo/shopaccount/deposit"><i class="fas fa-wallet"></i> Nạp tiền</a>
+              <div class="divider"></div>
+              <a href="/demo/shopaccount/logout"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+            </div>
+          </div>
+
+          <div class="mobile-menu-toggle" onclick="toggleMobileHeaderMenu(event)">
+            <i class="fas fa-bars"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-nav-bar" id="headerActionsInner">
+      <div class="container header-nav-inner">
+        <nav class="header-nav-links">
+          <a href="/demo/shopaccount">Trang chủ</a>
+          <a href="/demo/shopaccount#products">Sản phẩm <i class="fas fa-chevron-down"></i></a>
+          <a href="/demo/shopaccount/deposit">Nạp tiền <i class="fas fa-chevron-down"></i></a>
+          <a href="/demo/shopaccount/history">Lịch sử <i class="fas fa-chevron-down"></i></a>
+          <a href="/demo/shopaccount/blog">Blogs</a>
+          <a href="/demo/shopaccount/api">Tài liệu API</a>
+        </nav>
+
+        <div class="header-contact-v2">
+          <div class="hdr-contact-item">
+            <span class="hdr-contact-ico"><i class="fas fa-phone-alt"></i></span>
+            <div>
+              <small>Hotline</small>
+              <strong>0944679111</strong>
+            </div>
+          </div>
+          <div class="hdr-contact-item">
+            <span class="hdr-contact-ico"><i class="fas fa-envelope"></i></span>
+            <div>
+              <small>Email</small>
+              <strong>support@clonegiare.shop</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="shop-footer-v2">
+    <div class="container shop-footer-grid">
+      <div class="shop-footer-col">
+        <a href="/demo/shopaccount" class="logo-brand-v2" style="display:inline-flex;margin-bottom:14px;">
+          <span class="logo-brand-title">Clonegiare.shop</span>
+          <span class="logo-brand-sub">clone facebook</span>
+        </a>
+        <p class="shop-footer-desc">Hệ thống bán nguyên liệu ADS tự động, uy tín, giá rẻ...</p>
+      </div>
+
+      <div class="shop-footer-col">
+        <h4 class="shop-footer-heading">Liên hệ</h4>
+        <ul class="shop-footer-contact">
+          <li><i class="fas fa-envelope"></i> <span>support@clonegiare.shop</span></li>
+          <li><i class="fas fa-phone-alt"></i> <span>0944679111</span></li>
+          <li><i class="fas fa-map-marker-alt"></i> <span>Hà Nội, Việt Nam</span></li>
+        </ul>
+      </div>
+
+      <div class="shop-footer-col">
+        <h4 class="shop-footer-heading">Liên kết</h4>
+        <ul class="shop-footer-links">
+          <li><a href="/demo/shopaccount/support">Chính sách</a></li>
+          <li><a href="/demo/shopaccount/support">Câu hỏi thường gặp</a></li>
+          <li><a href="/demo/shopaccount/support">Liên hệ chúng tôi</a></li>
+          <li><a href="/demo/shopaccount/api">Tài liệu API</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="shop-footer-bottom">
+      <div class="container shop-footer-bottom-inner">
+        <span>&copy; All Copyrights Reserved by Clonegiare.shop</span>
+        <button type="button" class="shop-scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Lên đầu trang">
+          <i class="fas fa-chevron-up"></i>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  {% block modals %}{% endblock %}
+
+  <script>
+    function toggleMobileHeaderMenu(event) {
+      if (event) event.stopPropagation();
+      const inner = document.getElementById('headerActionsInner');
+      if (inner) inner.classList.toggle('active');
+    }
+
+    function toggleUserMenu(event) {
+      event.stopPropagation();
+      const ud = document.getElementById('userDropdown');
+      if (ud) ud.classList.toggle('active');
+      document.getElementById('toolsDropdown')?.classList.remove('active');
+      document.getElementById('miscDropdown')?.classList.remove('active');
+    }
+
+    function toggleToolsMenu(event) {
+      event.stopPropagation();
+      document.getElementById('toolsDropdown')?.classList.toggle('active');
+      document.getElementById('userDropdown')?.classList.remove('active');
+      document.getElementById('miscDropdown')?.classList.remove('active');
+    }
+
+    function toggleMiscMenu(event) {
+      event.stopPropagation();
+      document.getElementById('miscDropdown')?.classList.toggle('active');
+      document.getElementById('userDropdown')?.classList.remove('active');
+      document.getElementById('toolsDropdown')?.classList.remove('active');
+    }
+
+    document.addEventListener('click', function (event) {
+      const inner = document.getElementById('headerActionsInner');
+      const toggle = document.querySelector('.mobile-menu-toggle');
+      if (inner && inner.classList.contains('active')) {
+        if (!inner.contains(event.target) && (!toggle || !toggle.contains(event.target))) {
+          inner.classList.remove('active');
+        }
+      }
+      const ud = document.getElementById('userDropdown');
+      const ut = document.getElementById('userProfileTrigger');
+      if (ud && ud.classList.contains('active') && ut && !ut.contains(event.target)) {
+        ud.classList.remove('active');
+      }
+      const td = document.getElementById('toolsDropdown');
+      const tc = document.getElementById('toolsContainer');
+      if (td && td.classList.contains('active') && tc && !tc.contains(event.target)) {
+        td.classList.remove('active');
+      }
+      const md = document.getElementById('miscDropdown');
+      const mc = document.getElementById('miscContainer');
+      if (md && md.classList.contains('active') && mc && !mc.contains(event.target)) {
+        md.classList.remove('active');
+      }
+    });
+
+    function handleHeaderSearch(e) {
+      e.preventDefault();
+      const q = (document.getElementById('headerSearchInput')?.value || '').trim();
+      const pageSearch = document.getElementById('searchInput');
+      if (pageSearch) {
+        pageSearch.value = q;
+        pageSearch.dispatchEvent(new Event('input'));
+        pageSearch.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        window.location.href = q ? `/demo/shopaccount?q=${encodeURIComponent(q)}` : '/demo/shopaccount';
+      }
+    }
+
+    async function syncShopHeaderUser() {
+      try {
+        const res = await fetch('/demo/shopaccount/api/user/status?t=' + Date.now());
+        const u = await res.json();
+        const nameEl = document.getElementById('headerUserName');
+        const balEl = document.getElementById('headerUserBalance');
+        const avatarEl = document.getElementById('userAvatar');
+        if (u && u.logged_in) {
+          if (nameEl) nameEl.textContent = (u.username || 'USER').toUpperCase();
+          if (balEl) balEl.textContent = Number(u.balance || 0).toLocaleString('vi-VN') + 'đ';
+          if (avatarEl) {
+            avatarEl.textContent = (u.username || 'US').substring(0, 2).toUpperCase();
+            avatarEl.style.background = 'var(--primary-color)';
+          }
+        } else {
+          if (nameEl) nameEl.textContent = 'ĐĂNG NHẬP';
+          if (balEl) balEl.textContent = 'Tài khoản';
+          if (avatarEl) {
+            avatarEl.innerHTML = '<i class="fas fa-user"></i>';
+            avatarEl.style.background = '#65676B';
+          }
+        }
+      } catch {}
+    }
+    document.addEventListener('DOMContentLoaded', syncShopHeaderUser);
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

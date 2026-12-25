@@ -181,15 +181,24 @@ async function renderNavMenu() {
         const categories = await fetchCategories();
         const navMenu = document.getElementById('navMenu');
         const currentPath = window.location.pathname;
+        const isAll = currentPath === '/demo/shopaccount' || currentPath === '/demo/shopaccount/' || currentPath === '/';
 
-        // Keep the "Tất cả sản phẩm" link
-        navMenu.innerHTML = `<li><a href="/" class="${currentPath === '/' ? 'active' : ''}" onclick="navigate('/', event)">Tất cả sản phẩm</a></li>`;
+        navMenu.innerHTML = `
+            <li>
+                <a href="/demo/shopaccount" class="cat-pill-btn cat-pill-all ${isAll ? 'active' : ''}" onclick="navigate('/demo/shopaccount', event)">
+                    <i class="fas fa-shopping-cart"></i> Tất cả sản phẩm
+                </a>
+            </li>`;
 
         categories.forEach(cat => {
-            if (!cat.slug) return; // skip categories without slug
+            if (!cat.slug) return;
             const li = document.createElement('li');
-            const path = `/category/${cat.slug}`;
-            li.innerHTML = `<a href="${path}" class="${currentPath === path ? 'active' : ''}" onclick="navigate('${path}', event)">${cat.name}</a>`;
+            const path = `/demo/shopaccount/category/${cat.slug}`;
+            const isActive = currentPath === path;
+            li.innerHTML = `
+                <a href="${path}" class="cat-pill-btn cat-pill-dark ${isActive ? 'active' : ''}" onclick="navigate('${path}', event)">
+                    <i class="${cat.icon || 'fab fa-facebook-square'}"></i> ${cat.name.toUpperCase()}
+                </a>`;
             navMenu.appendChild(li);
         });
     } catch (error) {
@@ -197,18 +206,15 @@ async function renderNavMenu() {
     }
 }
 
-async function renderProducts(path = '/') {
+async function renderProducts(path = window.location.pathname) {
     const container = document.getElementById('productList');
-
     container.innerHTML = getSkeletonSection() + getSkeletonSection();
 
     try {
         const categories = await fetchCategories();
         const products = await fetchProducts();
-
         container.innerHTML = '';
 
-        // Group products by category
         const grouped = {};
         categories.forEach(cat => {
             grouped[cat.id] = {
@@ -217,10 +223,9 @@ async function renderProducts(path = '/') {
             };
         });
 
-        // Filter by path if not home
         let categoriesToRender = categories;
-        if (path !== '/' && path.startsWith('/category/')) {
-            const targetSlug = path.replace('/category/', '');
+        if (path.includes('/category/')) {
+            const targetSlug = path.split('/category/')[1].replace(/\/$/, '');
             categoriesToRender = categories.filter(c => c.slug === targetSlug);
         }
 
@@ -231,42 +236,38 @@ async function renderProducts(path = '/') {
 
         categoriesToRender.forEach(cat => {
             const catProducts = grouped[cat.id]?.products || [];
-            if (catProducts.length === 0 && path === '#/') return;
+            if (catProducts.length === 0) return;
 
             const sectionHtml = `
-                        <section class="category-section" style="margin-bottom: 40px; width: 100%;">
-                            <h2 class="section-title" style="margin-bottom: 20px;">
-                                <i class="fas fa-chevron-right"></i> ${cat.name}
-                            </h2>
-                            <div class="products">
-                                ${catProducts.map(p => `
-                                    <article class="product-card">
-                                        <div class="product-info">
-                                            <div>
-                                                <h3>${p.name}</h3>
-                                                <p class="product-description">${p.description}</p>
-                                                <div class="product-meta">Kho hàng: ${p.stock} &nbsp;|&nbsp; Đã bán: ${p.sold_count || 0}</div>
-                                            </div>
-                                            <div class="product-actions">
-                                                <div class="product-price">${parseFloat(p.price).toLocaleString('vi-VN')}đ</div>
-                                                <div class="product-btn-group">
-                                                    ${p.stock <= 0 
-                                                        ? `<button class="btn btn-buy" disabled style="background: #9ca3af; cursor: not-allowed; box-shadow: none; pointer-events: none;"><i class="fas fa-ban"></i> HẾT HÀNG</button>` 
-                                                        : `<button class="btn btn-buy" onclick="openCheckoutFromData(${p.id}, '${p.name}', '${parseFloat(p.price).toLocaleString('vi-VN')}đ', '${p.description}')"><i class="fas fa-shopping-cart"></i> MUA</button>`
-                                                    }
-                                                    <button class="btn btn-detail" onclick="openImageModal('${p.image_url}', '${p.name}')">Chi tiết</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </article>
-                                `).join('')}
-                            </div>
-                        </section>
-                    `;
+                <section class="category-section" style="margin-bottom: 28px; width: 100%;">
+                    <div class="cat-banner-v2">
+                        <span class="cat-banner-ico"><i class="${cat.icon || 'fab fa-facebook-square'}"></i></span>
+                        <span>${cat.name.toUpperCase()}</span>
+                    </div>
+                    <div class="products-list-v2">
+                        ${catProducts.map(p => `
+                            <article class="product-row-v2" data-name="${(p.name + ' ' + p.description).toLowerCase()}">
+                                <div class="prod-row-left">
+                                    <h3 class="prod-row-title">${p.name.toUpperCase()}</h3>
+                                    <p class="prod-row-desc">&raquo; ${p.description}</p>
+                                    <div class="prod-row-badges">
+                                        <span class="prod-stock-badge">Kho hàng: ${p.stock}</span>
+                                    </div>
+                                </div>
+                                <div class="prod-row-right">
+                                    <div class="prod-price-box">${parseFloat(p.price).toLocaleString('vi-VN')}đ</div>
+                                    ${p.stock <= 0
+                                        ? `<button class="prod-buy-btn" disabled style="background:#9ca3af;cursor:not-allowed;">HẾT HÀNG</button>`
+                                        : `<button class="prod-buy-btn" onclick="openCheckoutFromData(${p.id}, '${p.name.replace(/'/g, "\\'")}', '${parseFloat(p.price).toLocaleString('vi-VN')}đ', '${(p.description || '').replace(/'/g, "\\'")}')">MUA NGAY</button>`
+                                    }
+                                </div>
+                            </article>
+                        `).join('')}
+                    </div>
+                </section>
+            `;
             container.innerHTML += sectionHtml;
         });
-
-
     } catch (error) {
         console.error('Render Error:', error);
         container.innerHTML = '<p>Lỗi khi tải dữ liệu. Vui lòng thử lại sau.</p>';

@@ -9,82 +9,17 @@
 {% block content %}
 <h1 class="visually-hidden">Clonegiare.shop - Hệ thống cung cấp tài khoản Facebook, Via, Clone uy tín số 1 Việt Nam</h1>
 
-        <div class="system-announcement">
-            <div class="announcement-content">
-                <p class="text-danger"><strong>Lưu ý:</strong> Hãy đảm bảo tài khoản đăng nhập và mật khẩu của bạn không
-                    khớp với thông tin đăng nhập trên các website khác để tránh trường hợp chủ website khác sử dụng
-                    thông tin của bạn để đăng nhập vào website này!</p>
-                <p class="text-danger"><strong>Lưu ý:</strong> WEBSITE không hoàn tiền lại với bất kỳ lý do gì nên mọi
-                    người nạp tiền đủ xài thôi nhé (hết lại nạp do auto nạp tiền chỉ mất có 30s)</p>
-                <p class="text-danger"><strong>Lưu ý:</strong> Nếu bạn nạp tiền sau 10p chưa cộng hãy báo ngay với admin
-                    để được hỗ trợ !</p>
+<div class="shop-full-body">
+  <div class="cat-filter-wrap">
+    <ul class="nav-menu" id="navMenu">
+      <li><a href="/demo/shopaccount" class="cat-pill-btn cat-pill-all active" onclick="navigate('/demo/shopaccount', event)"><i class="fas fa-shopping-cart"></i> Tất cả sản phẩm</a></li>
+    </ul>
+  </div>
 
-                <p class="text-primary mt-3"><strong><a href="#">Hướng Dẫn Đăng Nhập Clone An Toàn</a> — <a
-                            href="#">Chính Sách Bảo Hành</a></strong> (Vui lòng đọc kỹ trước khi mua, chúng tôi từ chối
-                    bảo hành nếu sai quy định !)</p>
-
-                <h3 class="text-zalo mt-3">Mọi thắc mắc xin vui lòng liên hệ qua <a href="https://zalo.me/0866005531"
-                        target="_blank">zalo (0866005531)</a></h3>
-
-                <p class="text-warning mt-2"><em>Đại lý cần mua Clone Facebook số lượng lớn hoặc có nhu cầu riêng biệt
-                        vui lòng inbox trực tiếp qua ZALO để trao đổi và nhận giá sỉ tốt nhất.</em></p>
-            </div>
-        </div>
-
-        <div class="main-layout">
-            <div class="layout-left">
-                <nav style="margin-bottom: 20px;">
-                    <ul class="nav-menu" id="navMenu">
-                        <li><a href="#/" class="active" onclick="navigate('#/', event)">Tất cả sản phẩm</a></li>
-                    </ul>
-                </nav>
-                <div id="productList">
-                    <!-- Dữ liệu sản phẩm theo danh mục sẽ được tải vào đây -->
-                </div>
-            </div>
-
-            <div class="layout-right">
-                <div class="user-sidebar" id="userSidebar" style="display: flex; flex-direction: column;">
-                    <div class="sidebar-header">
-                        <div class="sidebar-avatar" id="sidebarAvatar">?</div>
-                        <div class="sidebar-user-info">
-                            <div class="sidebar-greeting">Xin chào,</div>
-                            <div class="sidebar-username" id="sidebarUsername">Khách</div>
-                        </div>
-                    </div>
-
-                    <div class="sidebar-balance-box">
-                        <div class="sidebar-label">Số dư hiện tại</div>
-                        <div class="sidebar-value highlight-blue" id="sidebarBalance">0đ</div>
-                        <a href="/demo/shopaccount/deposit" class="btn btn-deposit-sidebar">Nạp tiền ngay</a>
-                    </div>
-
-                    <div class="sidebar-stats">
-                        <div class="stat-item">
-                            <div class="stat-icon"><i class="fas fa-wallet"></i></div>
-                            <div class="stat-content">
-                                <div class="stat-label">Tổng tiền nạp</div>
-                                <div class="stat-value" id="sidebarTotalDeposit">0đ</div>
-                            </div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-icon"><i class="fas fa-shopping-bag"></i></div>
-                            <div class="stat-content">
-                                <div class="stat-label">Đã sử dụng</div>
-                                <div class="stat-value" id="sidebarUsedBalance">0đ</div>
-                            </div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-icon"><i class="fas fa-tags"></i></div>
-                            <div class="stat-content">
-                                <div class="stat-label">Giảm giá</div>
-                                <div class="stat-value" id="sidebarDiscount">0%</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <div id="productList">
+    <!-- Dữ liệu sản phẩm theo danh mục sẽ được tải vào đây -->
+  </div>
+</div>
 {% endblock %}
 
 {% block modals %}
