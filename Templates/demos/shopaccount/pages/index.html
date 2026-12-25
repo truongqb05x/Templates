@@ -1,0 +1,208 @@
+{% extends "demos/shopaccount/layout/base.html" %}
+
+{% block title %}{{ seo.title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/demos/shopaccount/css/pages/index.css" />
+{% endblock %}
+
+{% block content %}
+<h1 class="visually-hidden">Clonegiare.shop - Hệ thống cung cấp tài khoản Facebook, Via, Clone uy tín số 1 Việt Nam</h1>
+
+        <div class="system-announcement">
+            <div class="announcement-content">
+                <p class="text-danger"><strong>Lưu ý:</strong> Hãy đảm bảo tài khoản đăng nhập và mật khẩu của bạn không
+                    khớp với thông tin đăng nhập trên các website khác để tránh trường hợp chủ website khác sử dụng
+                    thông tin của bạn để đăng nhập vào website này!</p>
+                <p class="text-danger"><strong>Lưu ý:</strong> WEBSITE không hoàn tiền lại với bất kỳ lý do gì nên mọi
+                    người nạp tiền đủ xài thôi nhé (hết lại nạp do auto nạp tiền chỉ mất có 30s)</p>
+                <p class="text-danger"><strong>Lưu ý:</strong> Nếu bạn nạp tiền sau 10p chưa cộng hãy báo ngay với admin
+                    để được hỗ trợ !</p>
+
+                <p class="text-primary mt-3"><strong><a href="#">Hướng Dẫn Đăng Nhập Clone An Toàn</a> — <a
+                            href="#">Chính Sách Bảo Hành</a></strong> (Vui lòng đọc kỹ trước khi mua, chúng tôi từ chối
+                    bảo hành nếu sai quy định !)</p>
+
+                <h3 class="text-zalo mt-3">Mọi thắc mắc xin vui lòng liên hệ qua <a href="https://zalo.me/0866005531"
+                        target="_blank">zalo (0866005531)</a></h3>
+
+                <p class="text-warning mt-2"><em>Đại lý cần mua Clone Facebook số lượng lớn hoặc có nhu cầu riêng biệt
+                        vui lòng inbox trực tiếp qua ZALO để trao đổi và nhận giá sỉ tốt nhất.</em></p>
+            </div>
+        </div>
+
+        <div class="main-layout">
+            <div class="layout-left">
+                <nav style="margin-bottom: 20px;">
+                    <ul class="nav-menu" id="navMenu">
+                        <li><a href="#/" class="active" onclick="navigate('#/', event)">Tất cả sản phẩm</a></li>
+                    </ul>
+                </nav>
+                <div id="productList">
+                    <!-- Dữ liệu sản phẩm theo danh mục sẽ được tải vào đây -->
+                </div>
+            </div>
+
+            <div class="layout-right">
+                <div class="user-sidebar" id="userSidebar" style="display: flex; flex-direction: column;">
+                    <div class="sidebar-header">
+                        <div class="sidebar-avatar" id="sidebarAvatar">?</div>
+                        <div class="sidebar-user-info">
+                            <div class="sidebar-greeting">Xin chào,</div>
+                            <div class="sidebar-username" id="sidebarUsername">Khách</div>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-balance-box">
+                        <div class="sidebar-label">Số dư hiện tại</div>
+                        <div class="sidebar-value highlight-blue" id="sidebarBalance">0đ</div>
+                        <a href="/demo/shopaccount/deposit" class="btn btn-deposit-sidebar">Nạp tiền ngay</a>
+                    </div>
+
+                    <div class="sidebar-stats">
+                        <div class="stat-item">
+                            <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+                            <div class="stat-content">
+                                <div class="stat-label">Tổng tiền nạp</div>
+                                <div class="stat-value" id="sidebarTotalDeposit">0đ</div>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon"><i class="fas fa-shopping-bag"></i></div>
+                            <div class="stat-content">
+                                <div class="stat-label">Đã sử dụng</div>
+                                <div class="stat-value" id="sidebarUsedBalance">0đ</div>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon"><i class="fas fa-tags"></i></div>
+                            <div class="stat-content">
+                                <div class="stat-label">Giảm giá</div>
+                                <div class="stat-value" id="sidebarDiscount">0%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+{% endblock %}
+
+{% block modals %}
+<!-- Checkout Modal -->
+    <div id="checkoutModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeCheckout()">×</button>
+
+            <div class="modal-left">
+                <h2 class="modal-product-title" id="modalProductTitle">Tài Khoản Tương Tác Chéo 1M XU</h2>
+                <span class="modal-badge" id="modalBadge">Bán chạy</span>
+                <div class="modal-price" id="modalPrice">11.000đ</div>
+                <p class="modal-description" id="modalDescription">xu tương tác cheo đúng để buff dịch vụ facebook,
+                    instagram, tiktok</p>
+
+                <div class="modal-share">
+                    <span>Chia sẻ:</span>
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+
+            <div class="modal-right">
+                <h3 class="modal-checkout-title">Thông tin mua hàng</h3>
+
+                <div class="checkout-item">
+                    <span class="checkout-label">Số dư của tôi:</span>
+                    <span class="checkout-value" id="userBalance">0đ</span>
+                </div>
+
+                <div class="checkout-item">
+                    <span class="checkout-label">Số lượng cần mua: (*)</span>
+                    <div class="quantity-control">
+                        <button class="quantity-btn" onclick="decreaseQuantity()">−</button>
+                        <input type="number" class="quantity-input" id="quantityInput" value="1" min="1"
+                            oninput="manualQuantityInput(this)">
+                        <button class="quantity-btn" onclick="increaseQuantity()">+</button>
+                    </div>
+                </div>
+
+                <div class="checkout-item">
+                    <span class="checkout-label">Mã giảm giá:</span>
+                    <input type="text" class="promo-input" placeholder="Nhập mã giảm giá nếu có"
+                        style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                </div>
+
+                <div class="checkout-item">
+                    <span class="checkout-label">Thành tiền:</span>
+                    <span class="checkout-value highlight" id="subtotal"
+                        style="color: #1877F2; font-size: 18px;">11.000đ</span>
+                </div>
+
+                <div class="total-section" style="border-top: 1px solid #f0f2f5; padding-top: 15px;">
+                    <div class="checkout-item">
+                        <span class="checkout-label">Tổng tiền thanh toán:</span>
+                        <span class="checkout-value highlight" id="total"
+                            style="color: #42B72A; font-size: 22px;">11.000đ</span>
+                    </div>
+                </div>
+
+                <button class="btn-checkout" onclick="checkout()"><i class="fas fa-check-circle"></i> THANH
+                    TOÁN</button>
+                <p style="text-align: center; margin-top: 15px; font-size: 13px; color: #65676b;">Thông tin tài khoản sẽ
+                    được gửi vào lịch sử mua hàng sau khi thanh toán.</p>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Image Modal -->
+    <div id="imageModal" onclick="closeImageModal()">
+        <div class="image-modal-content" onclick="event.stopPropagation()">
+            <button class="image-modal-close" onclick="closeImageModal()">&times;</button>
+            <img id="modalImage" src="" alt="Product Detail">
+        </div>
+    </div>
+
+    <!-- Footer -->
+    
+
+    <!-- Notification Modal (Login Style) -->
+    <div class="modal-overlay" id="notifyModal">
+        <div class="modal-card">
+            <div class="modal-icon" id="modalIcon">
+                <i class="fas fa-check"></i>
+            </div>
+            <h3 class="modal-title" id="modalTitle">Thành công!</h3>
+            <p class="modal-message" id="modalMessage">Hành động của bạn đã được thực hiện.</p>
+            <div class="modal-loader">
+                <div class="loader-bar" id="loaderBar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Purchase Modal -->
+    <div class="modal-overlay" id="successPurchaseModal">
+        <div class="modal-card" style="max-width: 600px; text-align: left;">
+            <div
+                style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px; border-bottom: 1px solid #f0f2f5; padding-bottom: 15px;">
+                <div style="color: #42B72A; font-size: 24px;"><i class="fas fa-check-circle"></i></div>
+                <h3 class="modal-title" style="margin: 0; font-size: 20px;">Mua hàng thành công</h3>
+            </div>
+            <div id="purchaseDetails"></div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 25px;">
+                <button class="btn-checkout" onclick="copyAllAccounts()"
+                    style="width: auto; padding: 8px 16px; font-size: 13px; background: #333; border-radius: 4px;">
+                    <i class="fas fa-copy"></i> Sao chép tất cả
+                </button>
+                <button class="btn-checkout" onclick="closePurchaseModal()"
+                    style="width: auto; padding: 8px 16px; font-size: 13px; background: #eee; color: #333; border-radius: 4px; border: 1px solid #ddd;">Xác
+                    nhận</button>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/demos/shopaccount/js/index.js"></script>
+{% endblock %}

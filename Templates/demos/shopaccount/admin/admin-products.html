@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Sản phẩm - FBStore Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/demos/shopaccount/css/admin/admin-products.css" />
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="admin-logo">FB<span>Store</span></div>
+        </div>
+        <div class="sidebar-menu">
+            <p class="menu-label">Chính</p>
+            <div class="menu-item-wrapper" id="dashboardMenu">
+                <a href="{{ url_for('admin.dashboard') }}"
+                    class="menu-item {% if active_page == 'dashboard' %}active{% endif %}">
+                    <i class="fas fa-th-large"></i> Dashboard
+                </a>
+            </div>
+
+            <p class="menu-label">Dịch vụ</p>
+            <div class="menu-item-wrapper {% if active_page in ['categories', 'products', 'orders', 'inventory'] %}active{% endif %}"
+                id="productMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('productMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-shopping-cart"></i> Sản phẩm
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page in ['categories', 'products' , 'orders' , 'inventory' ]
+                    %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.categories') }}"
+                            class="submenu-item {% if active_page == 'categories' %}active{% endif %}">Chuyên mục</a>
+                    </li>
+                    <li><a href="{{ url_for('admin.products') }}"
+                            class="submenu-item {% if active_page == 'products' %}active{% endif %}">Tất cả sản phẩm</a>
+                    </li>
+                    <li><a href="#" class="submenu-item">Kết nối API</a></li>
+                    <li><a href="{{ url_for('admin.orders') }}"
+                            class="submenu-item {% if active_page == 'orders' %}active{% endif %}">Đơn hàng</a></li>
+                    <li><a href="#" class="submenu-item">Tài khoản đã bán</a></li>
+                    <li><a href="{{ url_for('admin.inventory') }}"
+                            class="submenu-item {% if active_page == 'inventory' %}active{% endif %}">Tài khoản trong
+                            kho</a></li>
+                </ul>
+            </div>
+
+            <p class="menu-label">Tài chính</p>
+            <div class="menu-item-wrapper {% if active_page in ['banks', 'deposits'] %}active{% endif %}"
+                id="depositMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('depositMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-wallet"></i> Nạp tiền
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page in ['banks', 'deposits' ] %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.banks') }}"
+                            class="submenu-item {% if active_page == 'banks' %}active{% endif %}">Ngân hàng</a></li>
+                    <li><a href="{{ url_for('admin.deposits') }}"
+                            class="submenu-item {% if active_page == 'deposits' %}active{% endif %}">Lịch sử nạp</a>
+                    </li>
+                </ul>
+            </div>
+
+            <p class="menu-label">Quản lý</p>
+            <div class="menu-item-wrapper {% if active_page == 'novery' %}active{% endif %}" id="accountMgmtMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('accountMgmtMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-user-shield"></i> Quản lý tài khoản
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page=='novery' %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.novery') }}"
+                            class="submenu-item {% if active_page == 'novery' %}active{% endif %}">Tài Khoản Novery</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="menu-item-wrapper {% if active_page == 'users' %}active{% endif %}" id="memberMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('memberMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-users"></i> Thành viên
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page=='users' %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.users') }}"
+                            class="submenu-item {% if active_page == 'users' %}active{% endif %}">Quản lý thành viên</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="menu-item-wrapper" id="settingMenu">
+                <div class="menu-item">
+                    <i class="fas fa-cog"></i> Cài đặt hệ thống
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-left"><i class="fas fa-bars toggle-btn"></i>
+                <h4 style="font-weight: 600; font-size: 15px;">Tất cả sản phẩm</h4>
+            </div>
+            <div class="topbar-right">
+                <div class="admin-profile">
+                    <div class="admin-avatar">AD</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-container">
+            <div class="page-header">
+                <h1 class="page-title">Danh sách sản phẩm</h1>
+                <button class="btn btn-primary" onclick="openModal()"><i class="fas fa-plus"></i> Thêm sản phẩm</button>
+            </div>
+
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>#ID</th>
+                                <th>Tên sản phẩm</th>
+                                <th>Chuyên mục</th>
+                                <th>Giá</th>
+                                <th>Tồn kho</th>
+                                <th>Trạng thái</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody">
+                            <tr>
+                                <td colspan="7" style="text-align: center;">Đang tải...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="productModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="modalTitle">Thêm sản phẩm mới</h2><i class="fas fa-times" style="cursor: pointer;"
+                    onclick="closeModal()"></i>
+            </div>
+            <form id="productForm">
+                <input type="hidden" id="productId">
+                <div class="form-group">
+                    <label>Tên sản phẩm</label>
+                    <input type="text" id="prodName" class="form-control" placeholder="VD: VIA Việt Cổ XMDT" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Chuyên mục</label>
+                        <select id="prodCategory" class="form-control" required>
+                            <option value="">Chọn chuyên mục</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Giá bán (VNĐ)</label>
+                        <input type="number" id="prodPrice" class="form-control" placeholder="45000" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Mô tả sản phẩm</label>
+                    <textarea id="prodDescription" class="form-control" rows="4"
+                        placeholder="Nhập chi tiết về sản phẩm..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Trạng thái</label>
+                        <select id="prodStatus" class="form-control">
+                            <option value="active">Đang bán</option>
+                            <option value="hidden">Ẩn</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                    <button type="button" class="btn btn-icon" style="width: auto; padding: 0 20px;"
+                        onclick="closeModal()">Hủy</button>
+                    <button type="submit" id="submitBtn" class="btn btn-primary">Thêm sản phẩm</button>
+                    <button type="button" id="deleteBtn" class="btn"
+                        style="background: #FA3E3E; color: white; display: none;">Xóa sản phẩm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function toggleSubmenu(id) {
+            const wrapper = document.getElementById(id);
+            wrapper.classList.toggle('active');
+        }
+
+        document.querySelector('.toggle-btn').addEventListener('click', () => {
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.style.width = (sidebar.style.width === '0px' || sidebar.style.width === '') ? '260px' : '0px';
+        });
+
+        let products = [];
+        let categories = [];
+
+        async function init() {
+            await fetchCategories();
+            await fetchProducts();
+        }
+
+        async function fetchCategories() {
+            try {
+                const response = await fetch('/demo/shopaccount/admin/api/categories');
+                const data = await response.json();
+                if (data.success) {
+                    categories = data.categories;
+                    const select = document.getElementById('prodCategory');
+                    select.innerHTML = '<option value="">Chọn chuyên mục</option>';
+                    categories.forEach(cat => {
+                        select.innerHTML += `<option value="${cat.id}">${cat.name}</option>`;
+                    });
+                }
+            } catch (error) {
+                console.error('Error fetching categories:', error);
+            }
+        }
+
+        async function fetchProducts() {
+            try {
+                const response = await fetch('/demo/shopaccount/admin/api/products');
+                const data = await response.json();
+                if (data.success) {
+                    products = data.products;
+                    renderProducts();
+                }
+            } catch (error) {
+                console.error('Error fetching products:', error);
+            }
+        }
+
+        function renderProducts() {
+            const tbody = document.getElementById('productsTableBody');
+            tbody.innerHTML = '';
+            products.forEach(p => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td style="font-weight: 600;">${p.name}</td>
+                        <td><span class="badge badge-info">${p.category_name}</span></td>
+                        <td style="color: var(--secondary-color); font-weight: 700;">${parseInt(p.price).toLocaleString()}đ</td>
+                        <td><span style="font-weight: 700;">${p.stock}</span></td>
+                        <td>
+                            <span class="badge ${p.status === 'active' ? 'badge-success' : 'badge-danger'}">
+                                ${p.status === 'active' ? 'Đang bán' : 'Đang ẩn'}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 5px;">
+                                <button class="btn btn-icon" onclick="openModal(${p.id})"><i class="fas fa-edit"></i></button>
+                                <button class="btn btn-icon" style="background: rgba(66, 183, 42, 0.1); color: var(--secondary-color);" title="Thêm tài khoản vào kho">
+                                    <i class="fas fa-plus-circle"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function openModal(id = null) {
+            const modal = document.getElementById('productModal');
+            const form = document.getElementById('productForm');
+            const title = document.getElementById('modalTitle');
+            const submitBtn = document.getElementById('submitBtn');
+            const deleteBtn = document.getElementById('deleteBtn');
+
+            form.reset();
+            document.getElementById('productId').value = '';
+            deleteBtn.style.display = 'none';
+
+            if (id) {
+                const p = products.find(prod => prod.id === id);
+                title.innerText = 'Chỉnh sửa sản phẩm';
+                submitBtn.innerText = 'Cập nhật sản phẩm';
+                deleteBtn.style.display = 'block';
+                deleteBtn.onclick = () => deleteProduct(id);
+
+                document.getElementById('productId').value = p.id;
+                document.getElementById('prodName').value = p.name;
+                document.getElementById('prodCategory').value = p.category_id;
+                document.getElementById('prodPrice').value = p.price;
+                document.getElementById('prodDescription').value = p.description;
+                document.getElementById('prodStatus').value = p.status;
+            } else {
+                title.innerText = 'Thêm sản phẩm mới';
+                submitBtn.innerText = 'Thêm sản phẩm';
+            }
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('productModal').style.display = 'none';
+        }
+
+        document.getElementById('productForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('productId').value;
+            const data = {
+                id: id,
+                name: document.getElementById('prodName').value,
+                category_id: document.getElementById('prodCategory').value,
+                price: document.getElementById('prodPrice').value,
+                description: document.getElementById('prodDescription').value,
+                status: document.getElementById('prodStatus').value
+            };
+
+            const url = id ? '/admin/api/products/update' : '/admin/api/products/add';
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (result.success) {
+                    closeModal();
+                    fetchProducts();
+                } else {
+                    alert('Lỗi: ' + result.error);
+                }
+            } catch (error) {
+                alert('Có lỗi xảy ra!');
+            }
+        };
+
+        async function deleteProduct(id) {
+            if (confirm('Bạn có chắc chắn muốn xóa sản phẩm này? Tất cả tài khoản trong kho của sản phẩm này cũng sẽ bị xóa.')) {
+                try {
+                    const response = await fetch(`/demo/shopaccount/admin/api/products/delete/${id}`, { method: 'POST' });
+                    const result = await response.json();
+                    if (result.success) {
+                        closeModal();
+                        fetchProducts();
+                    } else {
+                        alert('Lỗi: ' + result.error);
+                    }
+                } catch (error) {
+                    alert('Lỗi kết nối server!');
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>

@@ -51,6 +51,7 @@ def _template_to_dict(tpl: Template) -> dict:
         "reviews": tpl.reviews_count,
         "downloads": tpl.downloads_count,
         "version": tpl.version,
+        "demo_url": tpl.demo_url,
         "detail_url": f"/detail/{tpl.slug}",
     }
 
@@ -183,6 +184,7 @@ def _build_product_context(item: dict, reviews: list[dict]) -> dict:
         "discount": item.get("discount", "-25%"),
         "monthly_plans": monthly_plans,
         "lifetime_plan": lifetime_plan,
+        "demo_url": item.get("demo_url"),
         "tech": item["tech"],
         "brand": item["brand"],
         "badge": item["badge"],

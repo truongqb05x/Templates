@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Tài khoản Novery - FBStore Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/demos/shopaccount/css/admin/admin-novery.css" />
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="admin-logo">FB<span>Store</span></div>
+        </div>
+        <div class="sidebar-menu">
+            <p class="menu-label">Chính</p>
+            <div class="menu-item-wrapper" id="dashboardMenu">
+                <a href="{{ url_for('admin.dashboard') }}"
+                    class="menu-item {% if active_page == 'dashboard' %}active{% endif %}">
+                    <i class="fas fa-th-large"></i> Dashboard
+                </a>
+            </div>
+
+            <p class="menu-label">Dịch vụ</p>
+            <div class="menu-item-wrapper {% if active_page in ['categories', 'products', 'orders', 'inventory'] %}active{% endif %}"
+                id="productMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('productMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-shopping-cart"></i> Sản phẩm
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page in ['categories', 'products' , 'orders' , 'inventory' ]
+                    %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.categories') }}"
+                            class="submenu-item {% if active_page == 'categories' %}active{% endif %}">Chuyên mục</a>
+                    </li>
+                    <li><a href="{{ url_for('admin.products') }}"
+                            class="submenu-item {% if active_page == 'products' %}active{% endif %}">Tất cả sản phẩm</a>
+                    </li>
+                    <li><a href="#" class="submenu-item">Kết nối API</a></li>
+                    <li><a href="{{ url_for('admin.orders') }}"
+                            class="submenu-item {% if active_page == 'orders' %}active{% endif %}">Đơn hàng</a></li>
+                    <li><a href="#" class="submenu-item">Tài khoản đã bán</a></li>
+                    <li><a href="{{ url_for('admin.inventory') }}"
+                            class="submenu-item {% if active_page == 'inventory' %}active{% endif %}">Tài khoản trong
+                            kho</a></li>
+                </ul>
+            </div>
+
+            <p class="menu-label">Tài chính</p>
+            <div class="menu-item-wrapper {% if active_page in ['banks', 'deposits'] %}active{% endif %}"
+                id="depositMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('depositMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-wallet"></i> Nạp tiền
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page in ['banks', 'deposits' ] %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.banks') }}"
+                            class="submenu-item {% if active_page == 'banks' %}active{% endif %}">Ngân hàng</a></li>
+                    <li><a href="{{ url_for('admin.deposits') }}"
+                            class="submenu-item {% if active_page == 'deposits' %}active{% endif %}">Lịch sử nạp</a>
+                    </li>
+                </ul>
+            </div>
+
+            <p class="menu-label">Quản lý</p>
+            <div class="menu-item-wrapper {% if active_page == 'novery' %}active{% endif %}" id="accountMgmtMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('accountMgmtMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-user-shield"></i> Quản lý tài khoản
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page=='novery' %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.novery') }}"
+                            class="submenu-item {% if active_page == 'novery' %}active{% endif %}">Tài Khoản Novery</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="menu-item-wrapper {% if active_page == 'users' %}active{% endif %}" id="memberMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('memberMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-users"></i> Thành viên
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page=='users' %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.users') }}"
+                            class="submenu-item {% if active_page == 'users' %}active{% endif %}">Quản lý thành viên</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="menu-item-wrapper" id="settingMenu">
+                <div class="menu-item">
+                    <i class="fas fa-cog"></i> Cài đặt hệ thống
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <i class="fas fa-bars toggle-btn"></i>
+                <h4 style="font-weight: 600; font-size: 15px;">Quản lý tài khoản</h4>
+            </div>
+            <div class="topbar-right">
+                <div class="admin-profile">
+                    <div class="admin-avatar">AD</div>
+                    <span style="font-size: 13px; font-weight: 600; color: var(--gray-color);">Administrator</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-container">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Danh sách Tài Khoản Novery</h1>
+                    <p style="color: var(--gray-color); font-size: 13px; margin-top: 5px;">Hệ thống quản lý tài khoản
+                        chưa xác minh danh tính</p>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn"
+                        style="background: white; border: 1px solid var(--border-color); color: var(--dark-sidebar);"
+                        onclick="openFolderModal()">
+                        <i class="fas fa-folder-plus"></i> Thêm thư mục
+                    </button>
+                    <button class="btn btn-primary" onclick="openModal()">
+                        <i class="fas fa-plus"></i> Thêm tài khoản
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter and Search Row -->
+            <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                <div style="flex: 1; position: relative;">
+                    <i class="fas fa-search"
+                        style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--gray-color);"></i>
+                    <input type="text" class="form-control" placeholder="Tìm kiếm UID..." style="padding-left: 35px;">
+                </div>
+                <div style="width: 200px;">
+                    <select class="form-control">
+                        <option value="">Tất cả thư mục</option>
+                        <option value="default">Mặc định</option>
+                        <option value="clone">Clone No 2FA</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Overall Statistics Grid -->
+            <div class="stats-header-grid">
+                <div class="stat-mini-card">
+                    <span class="stat-mini-label">Tổng tài khoản</span>
+                    <span class="stat-mini-value text-primary">1,248</span>
+                </div>
+                <div class="stat-mini-card">
+                    <span class="stat-mini-label">Đang hoạt động (Live)</span>
+                    <span class="stat-mini-value text-success">1,102</span>
+                </div>
+                <div class="stat-mini-card">
+                    <span class="stat-mini-label">Ngừng hoạt động (Die)</span>
+                    <span class="stat-mini-value text-danger">45</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">STT</th>
+                                <th>UID</th>
+                                <th>Password</th>
+                                <th>Cookie</th>
+                                <th>Token</th>
+                                <th>Thư mục</th>
+                                <th>Trạng thái</th>
+                                <th style="width: 100px;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td style="font-weight: 600; color: var(--primary-color);">100088219921</td>
+                                <td>
+                                    <div class="data-cell" onclick="copyText('pass123456')">pass123456...</div>
+                                </td>
+                                <td>
+                                    <div class="data-cell" onclick="copyText('sb=xyz; datr=abc...')">sb=xyz; datr=abc...
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="data-cell" onclick="copyText('EAAG...')">EAAG...</div>
+                                </td>
+                                <td><span class="badge badge-info">Novery</span></td>
+                                <td><span class="badge badge-success">Live</span></td>
+                                <td>
+                                    <div style="display: flex; gap: 5px;">
+                                        <button class="btn btn-icon"><i class="fas fa-edit"></i></button>
+                                        <button class="btn btn-icon"
+                                            style="color: #FA3E3E; background: rgba(250, 62, 62, 0.1);"><i
+                                                class="fas fa-trash-alt"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td style="font-weight: 600; color: var(--primary-color);">100099884422</td>
+                                <td>
+                                    <div class="data-cell" onclick="copyText('secret789')">secret789...</div>
+                                </td>
+                                <td>
+                                    <div class="data-cell" onclick="copyText('sb=aaa; datr=bbb...')">sb=aaa; datr=bbb...
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="data-cell" onclick="copyText('EAAH...')">EAAH...</div>
+                                </td>
+                                <td><span class="badge badge-info">Novery</span></td>
+                                <td><span class="badge badge-danger">Die</span></td>
+                                <td>
+                                    <div style="display: flex; gap: 5px;">
+                                        <button class="btn btn-icon"><i class="fas fa-edit"></i></button>
+                                        <button class="btn btn-icon"
+                                            style="color: #FA3E3E; background: rgba(250, 62, 62, 0.1);"><i
+                                                class="fas fa-trash-alt"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Account Modal -->
+    <div class="modal-overlay" id="addModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 style="font-size: 18px; font-weight: 700;">Thêm tài khoản mới</h2>
+                <i class="fas fa-times" style="cursor: pointer; color: var(--gray-color);" onclick="closeModal()"></i>
+            </div>
+            <form>
+                <div class="form-group">
+                    <label>Danh sách tài khoản (Mỗi dòng 1 tài khoản)</label>
+                    <textarea class="form-control" rows="10" placeholder="UID|Pass|Cookie|Token"
+                        style="font-family: monospace;"></textarea>
+                    <span style="font-size: 12px; color: var(--gray-color); margin-top: 5px; display: block;">
+                        Mẹo: Bạn có thể nhập nhiều định dạng, hệ thống sẽ tự động nhận diện.
+                    </span>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label>Chọn thư mục nhập vào</label>
+                        <select class="form-control">
+                            <option value="default">Thư mục mặc định</option>
+                            <option value="clone">Clone No 2FA</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Sản phẩm liên kết</label>
+                        <select class="form-control">
+                            <option>VIA Philippine XMDT</option>
+                            <option>Clone No 2FA</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Trạng thái mặc định</label>
+                    <select class="form-control">
+                        <option value="live">Đang hoạt động (Live)</option>
+                        <option value="die">Ngừng hoạt động (Die)</option>
+                    </select>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                    <button type="button" class="btn btn-icon" style="width: auto; padding: 0 20px;"
+                        onclick="closeModal()">Hủy</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-cloud-upload-alt"></i> Lưu tài
+                        khoản</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- New Folder Modal -->
+    <div class="modal-overlay" id="folderModal">
+        <div class="modal-card" style="width: 450px;">
+            <div class="modal-header">
+                <h2 style="font-size: 18px; font-weight: 700;">Thêm thư mục mới</h2>
+                <i class="fas fa-times" style="cursor: pointer; color: var(--gray-color);"
+                    onclick="closeFolderModal()"></i>
+            </div>
+            <form onsubmit="event.preventDefault(); alert('Đã thêm thư mục!'); closeFolderModal();">
+                <div class="form-group">
+                    <label>Tên thư mục</label>
+                    <input type="text" class="form-control" placeholder="VD: Clone New Xịn">
+                </div>
+                <div class="form-group">
+                    <label>Mô tả (không bắt buộc)</label>
+                    <textarea class="form-control" rows="3" placeholder="Ghi chú về thư mục này..."></textarea>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                    <button type="button" class="btn" style="background: #F0F2F5;"
+                        onclick="closeFolderModal()">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Tạo thư mục</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function toggleSubmenu(id) {
+            const wrapper = document.getElementById(id);
+            wrapper.classList.toggle('active');
+        }
+
+        function openModal() {
+            document.getElementById('addModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('addModal').style.display = 'none';
+        }
+
+        function openFolderModal() {
+            document.getElementById('folderModal').style.display = 'flex';
+        }
+
+        function closeFolderModal() {
+            document.getElementById('folderModal').style.display = 'none';
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Đã sao chép vào bộ nhớ tạm!');
+            });
+        }
+
+        // Toggle Sidebar
+        document.querySelector('.toggle-btn').addEventListener('click', () => {
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.style.width = (sidebar.style.width === '0px' || sidebar.style.width === '') ? '260px' : '0px';
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function (event) {
+            const modal = document.getElementById('addModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+
+</html>

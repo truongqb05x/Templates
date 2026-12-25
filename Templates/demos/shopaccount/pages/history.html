@@ -1,0 +1,205 @@
+{% extends "demos/shopaccount/layout/base.html" %}
+
+{% block title %}Lịch Sử Giao Dịch - FBStore{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/demos/shopaccount/css/pages/history.css" />
+{% endblock %}
+
+{% block content %}
+<div class="history-wrapper">
+            <!-- Sidebar Navigation -->
+            <aside class="history-sidebar">
+                <div class="sidebar-user">
+                    <div class="sidebar-avatar">TK</div>
+                    <div class="sidebar-username">Nguyễn Văn A</div>
+                    <div class="sidebar-role">Thành viên Bạc</div>
+                </div>
+
+                <ul class="sidebar-menu">
+                    <li><a href="javascript:void(0)" class="active" onclick="switchTab('order-history', this)">
+                            <i class="fas fa-shopping-cart"></i> Lịch sử đơn hàng</a>
+                    </li>
+                    <li><a href="javascript:void(0)" onclick="switchTab('activity-log', this)">
+                            <i class="fas fa-user-clock"></i> Nhật ký hoạt động</a>
+                    </li>
+                    <li><a href="javascript:void(0)" onclick="switchTab('balance-history', this)">
+                            <i class="fas fa-exchange-alt"></i> Biến động số dư</a>
+                    </li>
+                </ul>
+
+                <div class="sidebar-footer">
+                    <strong>Hỗ trợ khách hàng</strong>
+                    <span>Hotline: 0123 456 789</span>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <div class="history-content">
+
+                <!-- Section 1: Order History -->
+                <div id="order-history" class="card active fade-in">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-shopping-cart"></i> Lịch Sử Đơn Hàng</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="note-alert history-note">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>Lưu ý: Tất cả đơn hàng sẽ bị xóa sau 1 Ngày. Quý khách vui lòng tải về đơn hàng để
+                                backup dữ liệu sau khi mua để tránh mất đơn hàng.</span>
+                        </div>
+
+                        <div class="filter-row">
+                            <input type="text" id="order-code-filter" class="filter-input" placeholder="Mã đơn hàng">
+                            <input type="date" id="order-date-filter" class="filter-input" placeholder="Chọn thời gian">
+                            <button class="btn-filter btn-search" onclick="handleSearch('orders')"><i
+                                    class="fas fa-search"></i> Tìm kiếm</button>
+                            <button class="btn-filter" onclick="clearFilter('orders')"><i class="fas fa-trash-alt"></i>
+                                Bỏ lọc</button>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="history-table">
+                                <thead>
+                                    <tr>
+                                        <th>Mã đơn hàng</th>
+                                        <th>Sản phẩm</th>
+                                        <th>Số lượng</th>
+                                        <th>Thanh toán</th>
+                                        <th>Ghi chú</th>
+                                        <th>Thời gian</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="txt-bold">ORD-992123</td>
+                                        <td>Via Cổ XMDT New 2024</td>
+                                        <td>1</td>
+                                        <td>50,000xu</td>
+                                        <td>No note</td>
+                                        <td>10/01/2026 05:24</td>
+                                        <td>
+                                            <a href="order-details.html" class="badge badge-primary action-badge"><i
+                                                    class="fas fa-eye"></i></a>
+                                            <a href="#" class="badge badge-success action-badge"><i
+                                                    class="fas fa-download"></i></a>
+                                            <button class="badge badge-danger btn-icon-only"><i
+                                                    class="fas fa-trash-alt"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="7" class="empty-state">
+                                            <i class="fas fa-box-open empty-icon"></i>
+                                            Không tìm thấy dữ liệu bổ sung
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="order-pagination" class="pagination" style="margin-top: 15px;"></div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Activity Log -->
+                <div id="activity-log" class="card fade-in">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-user-clock"></i> Nhật Ký Hoạt Động</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="filter-row">
+                            <input type="text" id="log-action-filter" class="filter-input" placeholder="Thao tác">
+                            <input type="text" id="log-ip-filter" class="filter-input" placeholder="Địa chỉ IP">
+                            <input type="date" id="log-date-filter" class="filter-input">
+                            <button class="btn-filter btn-search" onclick="handleSearch('logs')"><i
+                                    class="fas fa-search"></i> Tìm kiếm</button>
+                            <button class="btn-filter" onclick="clearFilter('logs')"><i class="fas fa-trash-alt"></i> Bỏ
+                                lọc</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="history-table">
+                                <thead>
+                                    <tr>
+                                        <th>Thời gian</th>
+                                        <th>Thao tác</th>
+                                        <th>Địa chỉ IP</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>2026-01-02 00:34:55</td>
+                                        <td>Create an account</td>
+                                        <td>***.***.47.173</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2026-01-10 05:10:12</td>
+                                        <td>Login Success</td>
+                                        <td>14.161.xx.xxx</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Balance Fluctuations -->
+                <div id="balance-history" class="card fade-in">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-exchange-alt"></i> Biến Động Số Dư</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="filter-row">
+                            <input type="text" id="balance-desc-filter" class="filter-input" placeholder="Lý do">
+                            <input type="date" id="balance-date-filter" class="filter-input">
+                            <button class="btn-filter btn-search" onclick="handleSearch('balance')"><i
+                                    class="fas fa-search"></i> Tìm kiếm</button>
+                            <button class="btn-filter" onclick="clearFilter('balance')"><i class="fas fa-trash-alt"></i>
+                                Bỏ lọc</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="history-table">
+                                <thead>
+                                    <tr>
+                                        <th>Thời gian</th>
+                                        <th>Loại</th>
+                                        <th>Số dư đầu</th>
+                                        <th>Thay đổi</th>
+                                        <th>Số dư sau</th>
+                                        <th>Lý do</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>2026-01-06 01:05:27</td>
+                                        <td>30.980xu</td>
+                                        <td class="txt-amount-neg">-29.700xu</td>
+                                        <td class="txt-bold">1.280xu</td>
+                                        <td>Thanh toán đơn hàng mua tài khoản Fb Ip Việt Name Việt...</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2026-01-06 01:05:07</td>
+                                        <td>980xu</td>
+                                        <td class="txt-amount-pos">+30.000xu</td>
+                                        <td class="txt-bold">30.980xu</td>
+                                        <td>Nạp tiền tự động qua ACB (#2768 - mij581...)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="balance-pagination" class="pagination" style="margin-top: 15px;"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+{% endblock %}
+
+{% block modals %}
+<!-- Footer -->
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/demos/shopaccount/js/history.js"></script>
+<script>
+    </script>
+{% endblock %}

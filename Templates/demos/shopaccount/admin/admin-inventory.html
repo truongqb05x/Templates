@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Kho hàng - FBStore Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/demos/shopaccount/css/admin/admin-inventory.css" />
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="admin-logo">FB<span>Store</span></div>
+        </div>
+        <div class="sidebar-menu">
+            <p class="menu-label">Chính</p>
+            <div class="menu-item-wrapper" id="dashboardMenu">
+                <a href="{{ url_for('admin.dashboard') }}"
+                    class="menu-item {% if active_page == 'dashboard' %}active{% endif %}">
+                    <i class="fas fa-th-large"></i> Dashboard
+                </a>
+            </div>
+
+            <p class="menu-label">Dịch vụ</p>
+            <div class="menu-item-wrapper {% if active_page in ['categories', 'products', 'orders', 'inventory'] %}active{% endif %}"
+                id="productMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('productMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-shopping-cart"></i> Sản phẩm
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page in ['categories', 'products' , 'orders' , 'inventory' ]
+                    %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.categories') }}"
+                            class="submenu-item {% if active_page == 'categories' %}active{% endif %}">Chuyên mục</a>
+                    </li>
+                    <li><a href="{{ url_for('admin.products') }}"
+                            class="submenu-item {% if active_page == 'products' %}active{% endif %}">Tất cả sản phẩm</a>
+                    </li>
+                    <li><a href="#" class="submenu-item">Kết nối API</a></li>
+                    <li><a href="{{ url_for('admin.orders') }}"
+                            class="submenu-item {% if active_page == 'orders' %}active{% endif %}">Đơn hàng</a></li>
+                    <li><a href="#" class="submenu-item">Tài khoản đã bán</a></li>
+                    <li><a href="{{ url_for('admin.inventory') }}"
+                            class="submenu-item {% if active_page == 'inventory' %}active{% endif %}">Tài khoản trong
+                            kho</a></li>
+                </ul>
+            </div>
+
+            <p class="menu-label">Tài chính</p>
+            <div class="menu-item-wrapper {% if active_page in ['banks', 'deposits'] %}active{% endif %}"
+                id="depositMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('depositMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-wallet"></i> Nạp tiền
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page in ['banks', 'deposits' ] %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.banks') }}"
+                            class="submenu-item {% if active_page == 'banks' %}active{% endif %}">Ngân hàng</a></li>
+                    <li><a href="{{ url_for('admin.deposits') }}"
+                            class="submenu-item {% if active_page == 'deposits' %}active{% endif %}">Lịch sử nạp</a>
+                    </li>
+                </ul>
+            </div>
+
+            <p class="menu-label">Quản lý</p>
+            <div class="menu-item-wrapper {% if active_page == 'novery' %}active{% endif %}" id="accountMgmtMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('accountMgmtMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-user-shield"></i> Quản lý tài khoản
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page=='novery' %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.novery') }}"
+                            class="submenu-item {% if active_page == 'novery' %}active{% endif %}">Tài Khoản Novery</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="menu-item-wrapper {% if active_page == 'users' %}active{% endif %}" id="memberMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('memberMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-users"></i> Thành viên
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page=='users' %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.users') }}"
+                            class="submenu-item {% if active_page == 'users' %}active{% endif %}">Quản lý thành viên</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="menu-item-wrapper" id="settingMenu">
+                <div class="menu-item">
+                    <i class="fas fa-cog"></i> Cài đặt hệ thống
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-left"><i class="fas fa-bars toggle-btn"></i>
+                <h4 style="font-weight: 600; font-size: 15px;">Tài khoản trong kho</h4>
+            </div>
+            <div class="topbar-right">
+                <div class="admin-profile">
+                    <div class="admin-avatar">AD</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-container">
+            <div class="page-header">
+                <h1 style="font-size: 20px; font-weight: 700;">Quản lý Kho hàng</h1>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 25px;">
+                <!-- Bulk Upload Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 style="font-size: 16px;">Thêm tài khoản mới</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label style="font-weight: 600; font-size: 14px; display: block; margin-bottom: 8px;">Chọn
+                                sản phẩm</label>
+                            <select id="importProductId" class="form-control">
+                                <option value="">-- Chọn sản phẩm để thêm --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-weight: 600; font-size: 14px; display: block; margin-bottom: 8px;">Dữ
+                                liệu tài khoản</label>
+                            <textarea id="importData" class="form-control" rows="10"
+                                placeholder="UID|Pass|2FA|Cookie... (Mỗi dòng một tài khoản)"></textarea>
+                        </div>
+                        <div class="alert-info">
+                            <i class="fas fa-info-circle"></i> Vui lòng nhập mỗi tài khoản một dòng. Hệ thống sẽ tự động
+                            tách định dạng và lưu vào kho.
+                        </div>
+                        <button id="importBtn" class="btn btn-primary" style="width: 100%; justify-content: center;"
+                            onclick="importAccounts()">
+                            <i class="fas fa-upload"></i> Tải lên kho
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Inventory List -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 style="font-size: 16px;">Tài khoản đang đợi bán (LIVE)</h3>
+                        <div style="display: flex; gap: 10px;">
+                            <select id="filterProductId" class="form-control"
+                                style="margin-bottom: 0; padding: 5px 10px; width: 180px;" onchange="fetchInventory()">
+                                <option value="all">Tất cả sản phẩm</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body" style="padding: 0;">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>#ID</th>
+                                    <th>Sản phẩm</th>
+                                    <th>Dữ liệu (UID|Pass)</th>
+                                    <th>Ngày thêm</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventoryTableBody">
+                                <tr>
+                                    <td colspan="5" style="text-align: center;">Đang tải...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function toggleSubmenu(id) {
+            const wrapper = document.getElementById(id);
+            wrapper.classList.toggle('active');
+        }
+
+        document.querySelector('.toggle-btn').addEventListener('click', () => {
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.style.width = (sidebar.style.width === '0px' || sidebar.style.width === '') ? '260px' : '0px';
+        });
+
+        let products = [];
+
+        async function init() {
+            await fetchProducts();
+            await fetchInventory();
+        }
+
+        async function fetchProducts() {
+            try {
+                const response = await fetch('/demo/shopaccount/admin/api/products');
+                const data = await response.json();
+                if (data.success) {
+                    products = data.products;
+                    const importSelect = document.getElementById('importProductId');
+                    const filterSelect = document.getElementById('filterProductId');
+
+                    products.forEach(p => {
+                        const option = `<option value="${p.id}">${p.name}</option>`;
+                        importSelect.innerHTML += option;
+                        filterSelect.innerHTML += option;
+                    });
+                }
+            } catch (error) {
+                console.error('Error fetching products:', error);
+            }
+        }
+
+        async function fetchInventory() {
+            const productId = document.getElementById('filterProductId').value;
+            try {
+                const response = await fetch(`/demo/shopaccount/admin/api/inventory?product_id=${productId}`);
+                const data = await response.json();
+                if (data.success) {
+                    renderInventory(data.accounts);
+                }
+            } catch (error) {
+                console.error('Error fetching inventory:', error);
+            }
+        }
+
+        function renderInventory(accounts) {
+            const tbody = document.getElementById('inventoryTableBody');
+            tbody.innerHTML = '';
+            if (accounts.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">Trống</td></tr>';
+                return;
+            }
+            accounts.forEach(a => {
+                const date = new Date(a.created_at).toLocaleDateString('vi-VN');
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${a.id}</td>
+                        <td title="${a.product_name}">${a.product_name.substring(0, 15)}...</td>
+                        <td style="font-family: monospace;">${a.content.substring(0, 30)}...</td>
+                        <td>${date}</td>
+                        <td>
+                            <div style="display: flex; align-items: center; justify-content: space-between;">
+                                <span class="badge badge-success">LIVE</span>
+                                <i class="fas fa-trash-alt" style="color: #FA3E3E; cursor: pointer; margin-left:10px" onclick="deleteAccount(${a.id})"></i>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        async function importAccounts() {
+            const productId = document.getElementById('importProductId').value;
+            const rawData = document.getElementById('importData').value;
+            const btn = document.getElementById('importBtn');
+
+            if (!productId) return alert('Vui lòng chọn sản phẩm');
+            if (!rawData.trim()) return alert('Vui lòng nhập dữ liệu');
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang tải lên...';
+
+            try {
+                const response = await fetch('/demo/shopaccount/admin/api/inventory/import', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ product_id: productId, data: rawData })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    alert(`Đã thêm thành công ${result.count} tài khoản!`);
+                    document.getElementById('importData').value = '';
+                    fetchInventory();
+                } else {
+                    alert('Lỗi: ' + result.error);
+                }
+            } catch (error) {
+                alert('Có lỗi xảy ra!');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-upload"></i> Tải lên kho';
+            }
+        }
+
+        async function deleteAccount(id) {
+            if (confirm('Bạn có chắc muốn xóa tài khoản này khỏi kho?')) {
+                try {
+                    const response = await fetch(`/demo/shopaccount/admin/api/inventory/delete/${id}`, { method: 'POST' });
+                    const result = await response.json();
+                    if (result.success) fetchInventory();
+                } catch (error) {
+                    alert('Lỗi khi xóa!');
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>

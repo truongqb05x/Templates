@@ -1,0 +1,96 @@
+{% extends "demos/shopaccount/layout/base.html" %}
+
+{% block title %}Chi Tiết Đơn Hàng - FBStore{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/demos/shopaccount/css/pages/order-details.css" />
+{% endblock %}
+
+{% block content %}
+<div class="order-details-wrapper">
+            <div class="action-bar">
+                <a href="/demo/shopaccount/history" class="btn-action btn-back">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn-action btn-copy"><i class="fas fa-copy"></i> Copy</button>
+                    <button class="btn-action btn-download"><i class="fas fa-cloud-download-alt"></i> Tải về đơn
+                        hàng</button>
+                    <button class="btn-action btn-delete"><i class="fas fa-trash-alt"></i> Xóa đơn hàng</button>
+                </div>
+            </div>
+
+            <span class="order-id-label" id="orderCodeDisplay">Mã đơn hàng: ...</span>
+
+            <div class="order-info-card">
+                <h1 class="product-name" id="productName">Sản phẩm: Loading...</h1>
+                <div class="order-stats">
+                    <div class="stat-badge stat-qty" id="orderQty">Số lượng mua: ...</div>
+                    <div class="stat-badge stat-payment" id="orderTotal">Thanh toán: ...</div>
+                </div>
+            </div>
+
+            <div class="details-card">
+                <div class="details-header">
+                    <i class="fas fa-info-circle"></i> Chi Tiết Đơn Hàng
+                </div>
+                <div class="details-body">
+                    <div class="filter-section">
+                        <input type="text" class="input-control" id="searchInput" placeholder="Tài khoản (UID)">
+                        <button type="button" class="btn-filter"
+                            style="background-color: var(--primary-color); color: white;"
+                            onclick="searchOrderItems()"><i class="fas fa-search"></i> Tìm kiếm</button>
+                        <button type="button" class="btn-filter" onclick="clearFilter()"><i
+                                class="fas fa-trash-alt"></i> Bỏ
+                            lọc</button>
+                    </div>
+
+                    <div
+                        style="margin-bottom: 20px; font-size: 13px; color: var(--gray-color); display: flex; align-items: center; gap: 10px;">
+                        SHOW:
+                        <select class="input-control" id="itemsPerPage" onchange="changeItemsPerPage(this.value)"
+                            style="width: auto; padding: 5px 10px; height: auto;">
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                        </select>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px; text-align: center;"><input type="checkbox" id="selectAll"
+                                            onchange="toggleSelectAll(this)" style="width: 18px; height: 18px;"></th>
+                                    <th style="width: 80px; text-align: center;">STT</th>
+                                    <th>Tài khoản</th>
+                                    <th style="width: 120px;">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orderItemsBody">
+                                <!-- Dynamic Content -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="paginationContainer" class="pagination"></div>
+
+                    <div style="margin-top: 20px; color: var(--gray-color); font-size: 13px; font-weight: 600;"
+                        id="resultCount">
+                        Showing 0 of 0 Results
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+        </div>
+{% endblock %}
+
+{% block modals %}
+<!-- Footer (Synced with layout.html) -->
+    <!-- Footer -->
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/demos/shopaccount/js/order-details.js"></script>
+{% endblock %}

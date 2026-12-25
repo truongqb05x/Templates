@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cấu hình Ngân hàng - Admin FBStore</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/demos/shopaccount/css/admin/admin-banks.css" />
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="admin-logo">FB<span>Store</span></div>
+        </div>
+        <div class="sidebar-menu">
+            <p class="menu-label">Chính</p>
+            <div class="menu-item-wrapper" id="dashboardMenu">
+                <a href="{{ url_for('admin.dashboard') }}"
+                    class="menu-item {% if active_page == 'dashboard' %}active{% endif %}">
+                    <i class="fas fa-th-large"></i> Dashboard
+                </a>
+            </div>
+
+            <p class="menu-label">Dịch vụ</p>
+            <div class="menu-item-wrapper {% if active_page in ['categories', 'products', 'orders', 'inventory'] %}active{% endif %}"
+                id="productMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('productMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-shopping-cart"></i> Sản phẩm
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page in ['categories', 'products' , 'orders' , 'inventory' ]
+                    %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.categories') }}"
+                            class="submenu-item {% if active_page == 'categories' %}active{% endif %}">Chuyên mục</a>
+                    </li>
+                    <li><a href="{{ url_for('admin.products') }}"
+                            class="submenu-item {% if active_page == 'products' %}active{% endif %}">Tất cả sản phẩm</a>
+                    </li>
+                    <li><a href="#" class="submenu-item">Kết nối API</a></li>
+                    <li><a href="{{ url_for('admin.orders') }}"
+                            class="submenu-item {% if active_page == 'orders' %}active{% endif %}">Đơn hàng</a></li>
+                    <li><a href="#" class="submenu-item">Tài khoản đã bán</a></li>
+                    <li><a href="{{ url_for('admin.inventory') }}"
+                            class="submenu-item {% if active_page == 'inventory' %}active{% endif %}">Tài khoản trong
+                            kho</a></li>
+                </ul>
+            </div>
+
+            <p class="menu-label">Tài chính</p>
+            <div class="menu-item-wrapper {% if active_page in ['banks', 'deposits'] %}active{% endif %}"
+                id="depositMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('depositMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-wallet"></i> Nạp tiền
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page in ['banks', 'deposits' ] %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.banks') }}"
+                            class="submenu-item {% if active_page == 'banks' %}active{% endif %}">Ngân hàng</a></li>
+                    <li><a href="{{ url_for('admin.deposits') }}"
+                            class="submenu-item {% if active_page == 'deposits' %}active{% endif %}">Lịch sử nạp</a>
+                    </li>
+                </ul>
+            </div>
+
+            <p class="menu-label">Quản lý</p>
+            <div class="menu-item-wrapper {% if active_page == 'novery' %}active{% endif %}" id="accountMgmtMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('accountMgmtMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-user-shield"></i> Quản lý tài khoản
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page=='novery' %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.novery') }}"
+                            class="submenu-item {% if active_page == 'novery' %}active{% endif %}">Tài Khoản Novery</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="menu-item-wrapper {% if active_page == 'users' %}active{% endif %}" id="memberMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('memberMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-users"></i> Thành viên
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page=='users' %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.users') }}"
+                            class="submenu-item {% if active_page == 'users' %}active{% endif %}">Quản lý thành viên</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="menu-item-wrapper" id="settingMenu">
+                <div class="menu-item">
+                    <i class="fas fa-cog"></i> Cài đặt hệ thống
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-left"><i class="fas fa-bars toggle-btn"></i>
+                <h4 style="font-weight: 600;">Cấu hình Ngân hàng</h4>
+            </div>
+        </header>
+
+        <div class="dashboard-container">
+            <div class="page-header">
+                <h1 style="font-size: 20px; font-weight: 700;">Danh sách Ngân hàng</h1>
+                <button class="btn btn-primary" onclick="openModal()"><i class="fas fa-plus"></i> Thêm tài
+                    khoản</button>
+            </div>
+
+            <div class="card">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Logo</th>
+                            <th>Ngân hàng</th>
+                            <th>Tài khoản</th>
+                            <th>Chủ tài khoản</th>
+                            <th>Trạng thái</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="banksBody">
+                        <tr>
+                            <td colspan="6" style="text-align:center;padding:30px;color:#999;"><i
+                                    class="fas fa-spinner fa-spin"></i> Đang tải...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add/Edit Modal -->
+    <div class="modal-overlay" id="bankModal">
+        <div class="modal-card">
+            <div class="modal-header"
+                style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+                <h2 style="font-size: 18px;" id="modalTitle">Thêm Ngân hàng</h2>
+                <i class="fas fa-times" style="cursor: pointer; font-size:18px; color:#999;" onclick="closeModal()"></i>
+            </div>
+            <input type="hidden" id="editBankId">
+            <div class="form-group">
+                <label>Tên Ngân hàng / Ví</label>
+                <input type="text" class="form-control" id="fBankName" placeholder="Vietcombank, Momo, ACB...">
+            </div>
+            <div class="form-group">
+                <label>Mã ngân hàng (VietQR)</label>
+                <input type="text" class="form-control" id="fBankCode" placeholder="VCB, ACB, MB, MOMO...">
+            </div>
+            <div class="form-group">
+                <label>Số tài khoản / SĐT</label>
+                <input type="text" class="form-control" id="fAccountNumber">
+            </div>
+            <div class="form-group">
+                <label>Chủ tài khoản</label>
+                <input type="text" class="form-control" id="fAccountName">
+            </div>
+            <div class="form-group">
+                <label>QR Code URL (Tùy chọn)</label>
+                <input type="text" class="form-control" id="fQrUrl" placeholder="https://...">
+            </div>
+            <div class="form-group">
+                <label>Trạng thái</label>
+                <select class="form-control" id="fStatus">
+                    <option value="active">Hoạt động</option>
+                    <option value="inactive">Tắt</option>
+                </select>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px;">
+                <button type="button" class="btn" onclick="closeModal()">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="saveBank()"><i class="fas fa-save"></i> Lưu
+                    lại</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleSubmenu(id) {
+            const wrapper = document.getElementById(id);
+            wrapper.classList.toggle('active');
+        }
+
+        function openModal(bank) {
+            document.getElementById('editBankId').value = bank ? bank.id : '';
+            document.getElementById('modalTitle').textContent = bank ? 'Chỉnh sửa Ngân hàng' : 'Thêm Ngân hàng';
+            document.getElementById('fBankName').value = bank ? bank.bank_name : '';
+            document.getElementById('fBankCode').value = bank ? (bank.bank_code || '') : '';
+            document.getElementById('fAccountNumber').value = bank ? bank.account_number : '';
+            document.getElementById('fAccountName').value = bank ? bank.account_name : '';
+            document.getElementById('fQrUrl').value = bank ? (bank.qr_url || '') : '';
+            document.getElementById('fStatus').value = bank ? bank.status : 'active';
+            document.getElementById('bankModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('bankModal').style.display = 'none';
+        }
+
+        function saveBank() {
+            const id = document.getElementById('editBankId').value;
+            const payload = {
+                id: id || undefined,
+                bank_name: document.getElementById('fBankName').value.trim(),
+                bank_code: document.getElementById('fBankCode').value.trim(),
+                account_number: document.getElementById('fAccountNumber').value.trim(),
+                account_name: document.getElementById('fAccountName').value.trim(),
+                qr_url: document.getElementById('fQrUrl').value.trim(),
+                status: document.getElementById('fStatus').value
+            };
+            if (!payload.bank_name || !payload.account_number || !payload.account_name) {
+                alert('Vui lòng điền đầy đủ thông tin bắt buộc!');
+                return;
+            }
+            const url = id ? '/admin/api/banks/update' : '/admin/api/banks/add';
+            fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) { closeModal(); loadBanks(); }
+                    else alert('Lỗi: ' + data.error);
+                });
+        }
+
+        function deleteBank(id, name) {
+            if (!confirm(`Xóa ngân hàng "${name}"?`)) return;
+            fetch('/demo/shopaccount/admin/api/banks/delete/' + id, { method: 'POST' })
+                .then(r => r.json())
+                .then(data => { if (data.success) loadBanks(); else alert(data.error); });
+        }
+
+        function loadBanks() {
+            fetch('/demo/shopaccount/admin/api/banks')
+                .then(r => r.json())
+                .then(data => {
+                    const tbody = document.getElementById('banksBody');
+                    if (!data.success || !data.banks.length) {
+                        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:30px;color:#999;">Chưa có ngân hàng nào. Nhấn "Thêm tài khoản" để bắt đầu.</td></tr>';
+                        return;
+                    }
+                    tbody.innerHTML = data.banks.map(b => `
+                        <tr>
+                            <td><i class="fas fa-university" style="font-size:22px;color:#1877F2;"></i></td>
+                            <td style="font-weight:600;">${b.bank_name}${b.bank_code ? ' <span style="font-size:11px;color:#999;">(' + b.bank_code + ')</span>' : ''}</td>
+                            <td style="font-family:monospace;">${b.account_number}</td>
+                            <td>${b.account_name}</td>
+                            <td><span class="badge ${b.status === 'active' ? 'badge-success' : 'badge-warning'}">${b.status === 'active' ? 'Hoạt động' : 'Tắt'}</span></td>
+                            <td>
+                                <div style="display:flex;gap:6px;">
+                                    <button class="btn btn-icon" title="Chỉnh sửa" onclick='openModal(${JSON.stringify(b)})'><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-icon" title="Xóa" style="color:#FA3E3E;" onclick="deleteBank(${b.id}, '${b.bank_name.replace(/'/g, "\\'")}')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>`).join('');
+                })
+                .catch(() => {
+                    document.getElementById('banksBody').innerHTML =
+                        '<tr><td colspan="6" style="text-align:center;padding:30px;color:#FA3E3E;">Lỗi tải dữ liệu</td></tr>';
+                });
+        }
+
+        document.addEventListener('DOMContentLoaded', loadBanks);
+    </script>
+</body>
+
+</html>

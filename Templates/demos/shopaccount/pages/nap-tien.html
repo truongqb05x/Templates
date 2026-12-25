@@ -1,0 +1,150 @@
+{% extends "demos/shopaccount/layout/base.html" %}
+
+{% block title %}Nạp Tiền - FBStore{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/demos/shopaccount/css/pages/nap-tien.css" />
+{% endblock %}
+
+{% block content %}
+<!-- Promotion & Layout Grid -->
+        <div class="deposit-grid">
+            <!-- Promotion Table -->
+            <div class="card">
+                <div class="card-body" style="padding: 0;">
+                    <table class="promo-table">
+                        <thead>
+                            <tr>
+                                <th>Số tiền nạp lớn hơn hoặc bằng</th>
+                                <th>Khuyến mãi thêm</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="promo-amount">10.000.000xu</td>
+                                <td class="promo-bonus">30%</td>
+                            </tr>
+                            <tr>
+                                <td class="promo-amount">5.000.000xu</td>
+                                <td class="promo-bonus">20%</td>
+                            </tr>
+                            <tr>
+                                <td class="promo-amount">3.000.000xu</td>
+                                <td class="promo-bonus">15%</td>
+                            </tr>
+                            <tr>
+                                <td class="promo-amount">1.000.000xu</td>
+                                <td class="promo-bonus">10%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Notes & Bank Info -->
+            <div class="grid-bottom" style="grid-column: 1 / -1;">
+                <!-- Notes -->
+                <div class="card">
+                    <div class="card-header warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>LƯU Ý NẠP TIỀN</h3>
+                    </div>
+                    <div class="card-body">
+                        <ul class="notes-list">
+                            <li>Quét Mã QR để tự động nhập nội dung. Nhập thủ công vui lòng nhập đúng nội dung ck để
+                                được cộng tự động.</li>
+                            <li class="notes-highlight">Nạp tối thiểu 10.000vnd. Nạp dưới sẽ không được cộng với bất cứ
+                                hình thức nào.</li>
+                            <li class="notes-highlight">Nạp sai nội dung bị trừ 30%</li>
+                            <li>Tự động cộng số dư sau khi nạp từ 1-5p, nếu sau khoảng thời gian này không thấy cộng vui
+                                lòng liên hệ admin.</li>
+                            <li class="notes-highlight">Chúng tôi không có chính sách hoàn tiền số dư (tránh việc r.ử.a
+                                t.i.ề.n) nên cân nhắc nạp đủ dùng. Xin cảm ơn.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Bank Transfer -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="bank-info-container">
+                            <div class="bank-details">
+                                <div class="bank-badge" id="bankBadge">...</div>
+                                <p style="font-size: 14px; color: var(--gray-color); margin-bottom: 5px;">Chủ tài khoản:
+                                    <b id="bankOwner">...</b>
+                                </p>
+                                <p
+                                    style="font-size: 18px; color: var(--primary-color); font-weight: 700; margin-bottom: 10px;">
+                                    <span id="bankNumber">...</span>
+                                    <button class="btn-copy" onclick="copyBankNumber()"><i
+                                            class="fas fa-copy"></i></button>
+                                </p>
+                                <p
+                                    style="font-size: 14px; background: #fff3f3; color: #e41e3f; padding: 5px; border-radius: 4px; display: inline-block;">
+                                    Nội dung: <b id="transferContent">FBSTORE ...</b>
+                                    <button class="btn-copy" onclick="copyTransferContent()"><i
+                                            class="fas fa-copy"></i></button>
+                                </p>
+                            </div>
+                            <div class="qr-section">
+                                <img id="qrImage" src="" alt="QR Pay" style="display:none;">
+                                <p id="qrLoading" style="color:#999;font-size:13px;"><i
+                                        class="fas fa-spinner fa-spin"></i> Đang tải QR...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Deposit History -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-history"></i>
+                <h3>LỊCH SỬ NẠP TIỀN</h3>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <div class="table-responsive">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Mã GD</th>
+                                <th>Thời gian</th>
+                                <th>Số tiền</th>
+                                <th>Phương thức</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 20px;">Đang tải dữ liệu...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+{% endblock %}
+
+{% block modals %}
+<!-- Notification Modal -->
+    <div class="modal-overlay" id="notifyModal">
+        <div class="modal-card">
+            <div class="modal-icon" id="modalIcon">
+                <i class="fas fa-check"></i>
+            </div>
+            <h3 class="modal-title" id="modalTitle">Thành công!</h3>
+            <p class="modal-message" id="modalMessage">...</p>
+            <button onclick="closeModal()"
+                style="margin-top: 20px; padding: 10px 30px; border-radius: 8px; border: none; background: var(--primary-color); color: white; cursor: pointer; font-weight: 600;">Đóng</button>
+        </div>
+    </div>
+
+
+
+    <!-- Footer -->
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/demos/shopaccount/js/nap-tien.js"></script>
+{% endblock %}

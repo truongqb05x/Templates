@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Clonegiare.shop - Shop Bán Acc Facebook, Via, Clone, BM{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Hệ thống cung cấp tài khoản Facebook, Via cổ, Clone, Fanpage, BM quảng cáo uy tín, chất lượng.{% endblock %}" />
+  <link rel="shortcut icon" href="/static/demos/shopaccount/img/logo.png" type="image/x-icon" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/demos/shopaccount/css/layout.css" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <header>
+    <div class="site-topbar">
+      <div class="container topbar-container">
+        <div class="topbar-left">
+          Chào mừng bạn đến với website bán clone Facebook giá rẻ
+        </div>
+        <div class="topbar-right">
+          <div class="topbar-item dropdown">
+            <i class="fas fa-globe"></i> Vietnamese <i class="fas fa-chevron-down dropdown-icon"></i>
+          </div>
+          <div class="topbar-item dropdown">
+            <i class="fas fa-wallet"></i> VND <i class="fas fa-chevron-down dropdown-icon"></i>
+          </div>
+          <div class="topbar-links">
+            <a href="/detail/shopaccount-ban-tai-khoan-mmo" style="font-weight:700;">&larr; Quay lại CodeMarket VN</a>
+            <a href="/demo/shopaccount/support">Hỗ trợ</a>
+            <a href="/demo/shopaccount/blog">Blog</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="header-top">
+        <a href="/demo/shopaccount" class="logo">
+          <i class="fab fa-facebook-square"></i>
+          <span>Clonegiare.shop</span>
+        </a>
+
+        <div class="header-actions">
+          <div class="header-actions-inner" id="headerActionsInner">
+            <div class="mobile-menu-close" onclick="toggleMobileHeaderMenu(event)">
+              <i class="fas fa-times"></i>
+            </div>
+            <div class="misc-container" id="miscContainer" onclick="toggleMiscMenu(event)">
+              <a href="javascript:void(0)" class="btn-header"><i class="fas fa-ellipsis-v"></i> <span>Khác</span></a>
+              <div class="misc-dropdown" id="miscDropdown">
+                <a href="/demo/shopaccount/api">API</a>
+                <a href="/demo/shopaccount/support">Hỗ trợ</a>
+                <a href="/demo/shopaccount/blog">Blog</a>
+              </div>
+            </div>
+            <div class="tools-container auth-required" id="toolsContainer" style="display: none;" onclick="toggleToolsMenu(event)">
+              <a href="javascript:void(0)" class="btn-header"><i class="fas fa-tools"></i> <span>Công cụ</span></a>
+              <div class="tools-dropdown" id="toolsDropdown">
+                <a href="#/check-live">Check Live UID</a>
+                <a href="#/random-face">Random Face</a>
+              </div>
+            </div>
+            <a href="/demo/shopaccount/deposit" class="btn-header auth-required desktop-only" style="display: none;">
+              <i class="fas fa-wallet"></i> <span>Nạp tiền</span>
+            </a>
+            <a href="/demo/shopaccount/history" class="btn-header auth-required desktop-only" style="display: none;">
+              <i class="fas fa-history"></i> <span>Lịch sử</span>
+            </a>
+            <div class="user-profile-container">
+              <div class="user-avatar" id="userAvatar" onclick="toggleUserMenu(event)">?</div>
+              <div class="user-dropdown" id="userDropdown">
+                <a href="/demo/shopaccount/profile"><i class="fas fa-user-circle"></i> Hồ sơ cá nhân</a>
+                <a href="/demo/shopaccount/history"><i class="fas fa-history"></i> Lịch sử đơn hàng</a>
+                <a href="/demo/shopaccount/deposit"><i class="fas fa-wallet"></i> Nạp tiền</a>
+                <div class="divider"></div>
+                <a href="/demo/shopaccount/logout"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+              </div>
+            </div>
+          </div>
+          <div class="mobile-menu-toggle" onclick="toggleMobileHeaderMenu(event)">
+            <i class="fas fa-bars"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block modals %}{% endblock %}
+
+  <script>
+    function toggleMobileHeaderMenu(event) {
+      if (event) event.stopPropagation();
+      const inner = document.getElementById('headerActionsInner');
+      if (inner) inner.classList.toggle('active');
+    }
+
+    function toggleUserMenu(event) {
+      event.stopPropagation();
+      const ud = document.getElementById('userDropdown');
+      if (ud) ud.classList.toggle('active');
+      document.getElementById('toolsDropdown')?.classList.remove('active');
+      document.getElementById('miscDropdown')?.classList.remove('active');
+    }
+
+    function toggleToolsMenu(event) {
+      event.stopPropagation();
+      document.getElementById('toolsDropdown')?.classList.toggle('active');
+      document.getElementById('userDropdown')?.classList.remove('active');
+      document.getElementById('miscDropdown')?.classList.remove('active');
+    }
+
+    function toggleMiscMenu(event) {
+      event.stopPropagation();
+      document.getElementById('miscDropdown')?.classList.toggle('active');
+      document.getElementById('userDropdown')?.classList.remove('active');
+      document.getElementById('toolsDropdown')?.classList.remove('active');
+    }
+
+    document.addEventListener('click', function (event) {
+      const inner = document.getElementById('headerActionsInner');
+      const toggle = document.querySelector('.mobile-menu-toggle');
+      if (inner && inner.classList.contains('active')) {
+        if (!inner.contains(event.target) && (!toggle || !toggle.contains(event.target))) {
+          inner.classList.remove('active');
+        }
+      }
+      const ud = document.getElementById('userDropdown');
+      const ua = document.getElementById('userAvatar');
+      if (ud && ud.classList.contains('active') && ua && !ua.contains(event.target)) {
+        ud.classList.remove('active');
+      }
+      const td = document.getElementById('toolsDropdown');
+      const tc = document.getElementById('toolsContainer');
+      if (td && td.classList.contains('active') && tc && !tc.contains(event.target)) {
+        td.classList.remove('active');
+      }
+      const md = document.getElementById('miscDropdown');
+      const mc = document.getElementById('miscContainer');
+      if (md && md.classList.contains('active') && mc && !mc.contains(event.target)) {
+        md.classList.remove('active');
+      }
+    });
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,147 @@
+{% extends "demos/shopaccount/layout/base.html" %}
+
+{% block title %}Hồ sơ cá nhân - FBStore{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/demos/shopaccount/css/pages/profile.css" />
+{% endblock %}
+
+{% block content %}
+<div class="profile-wrapper">
+            <!-- Wallet Card -->
+            <section class="profile-card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-wallet"></i> Ví của tôi</h2>
+                </div>
+                <div class="wallet-display">
+                    <div class="balance-main">
+                        <p class="balance-label">Số dư hiện tại</p>
+                        <p class="balance-value" id="balanceDisplay">...</p>
+                    </div>
+                    <div class="wallet-stats">
+                        <div class="stat-box">
+                            <p class="stat-label">Tổng tiền nạp</p>
+                            <p class="stat-value" id="totalDeposited">...</p>
+                        </div>
+                        <div class="stat-box">
+                            <p class="stat-label">Số dư đã sử dụng</p>
+                            <p class="stat-value" id="totalUsed">...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profile Info Card -->
+            <section class="profile-card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-user-circle"></i> Hồ sơ của bạn</h2>
+                    <button class="btn-edit">Chỉnh sửa thông tin</button>
+                </div>
+                <div class="profile-grid">
+                    <div class="info-group">
+                        <p class="info-label">Tên đăng nhập</p>
+                        <div class="info-box" id="displayUsername">...</div>
+                    </div>
+                    <div class="info-group">
+                        <p class="info-label">Địa chỉ Email</p>
+                        <div class="info-box" id="displayEmail">...</div>
+                    </div>
+                    <div class="info-group">
+                        <p class="info-label">Số điện thoại</p>
+                        <div class="info-box" id="displayPhone">Chưa cập nhật</div>
+                    </div>
+                    <div class="info-group">
+                        <p class="info-label">Họ và Tên</p>
+                        <div class="info-box" id="displayFullname">Chưa cập nhật</div>
+                    </div>
+                    <div class="info-group">
+                        <p class="info-label">Telegram Chat ID</p>
+                        <div class="info-box" id="displayTelegram">Chưa cập nhật</div>
+                    </div>
+                    <div class="info-group">
+                        <p class="info-label">Ngày đăng ký</p>
+                        <div class="info-box" id="displayDate">...</div>
+                    </div>
+                    <div class="info-group full-width">
+                        <p class="info-label">Thiết bị</p>
+                        <div class="info-box">Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like
+                            Gecko) Chrome/120.0.0.0 Safari/537.36</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Change Password Card -->
+            <section class="profile-card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-shield-alt"></i> Thay đổi mật khẩu</h2>
+                </div>
+                <form class="form-grid">
+                    <div class="input-group">
+                        <label class="info-label">Mật khẩu hiện tại</label>
+                        <input type="password" id="currentPass" class="input-box" placeholder="Nhập mật khẩu cũ"
+                            required>
+                    </div>
+                    <div class="input-group">
+                        <label class="info-label">Mật khẩu mới</label>
+                        <input type="password" id="newPass" class="input-box" placeholder="Nhập mật khẩu mới" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="info-label">Nhập lại mật khẩu mới</label>
+                        <input type="password" id="confirmPass" class="input-box" placeholder="Xác nhận mật khẩu mới"
+                            required>
+                    </div>
+                    <div class="input-group">
+                        <button type="submit" class="btn-update">Cập nhật mật khẩu</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+{% endblock %}
+
+{% block modals %}
+<!-- Footer (Synced) -->
+    <!-- Footer -->
+    
+
+    <!-- Edit Profile Modal -->
+    <div id="editProfileModal" class="modal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+        <div
+            style="background: white; width: 90%; max-width: 500px; padding: 30px; border-radius: 15px; position: relative; animation: slideUpShort 0.3s ease;">
+            <h3 style="margin-bottom: 20px; color: var(--dark-color);">Chỉnh sửa thông tin</h3>
+            <div class="input-group" style="margin-bottom: 15px;">
+                <label class="info-label">Họ và Tên</label>
+                <input type="text" id="editFullname" class="input-box" placeholder="Nhập họ và tên">
+            </div>
+            <div class="input-group" style="margin-bottom: 15px;">
+                <label class="info-label">Số điện thoại</label>
+                <input type="text" id="editPhone" class="input-box" placeholder="Nhập số điện thoại">
+            </div>
+            <div class="input-group" style="margin-bottom: 20px;">
+                <label class="info-label">Telegram Chat ID</label>
+                <input type="text" id="editTelegram" class="input-box" placeholder="Nhập Telegram ID">
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button onclick="closeEditModal()"
+                    style="padding: 10px 20px; border-radius: 8px; border: 1px solid var(--border-color); background: #f0f2f5; cursor: pointer;">Hủy</button>
+                <button onclick="saveProfile()"
+                    style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--teal-accent); color: white; cursor: pointer;">Lưu
+                    thay đổi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Modal (Login Style) -->
+    <div class="modal-overlay" id="notifyModal">
+        <div class="modal-card">
+            <div class="modal-icon" id="modalIcon">
+                <i class="fas fa-check"></i>
+            </div>
+            <h3 class="modal-title" id="modalTitle">Thành công!</h3>
+            <p class="modal-message" id="modalMessage">Hành động của bạn đã được thực hiện.</p>
+            <div class="modal-loader">
+                <div class="loader-bar" id="loaderBar"></div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

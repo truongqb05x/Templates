@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch sử Nạp tiền - Admin FBStore</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/demos/shopaccount/css/admin/admin-deposits.css" />
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="admin-logo">FB<span>Store</span></div>
+        </div>
+        <div class="sidebar-menu">
+            <p class="menu-label">Chính</p>
+            <div class="menu-item-wrapper" id="dashboardMenu">
+                <a href="{{ url_for('admin.dashboard') }}"
+                    class="menu-item {% if active_page == 'dashboard' %}active{% endif %}">
+                    <i class="fas fa-th-large"></i> Dashboard
+                </a>
+            </div>
+
+            <p class="menu-label">Dịch vụ</p>
+            <div class="menu-item-wrapper {% if active_page in ['categories', 'products', 'orders', 'inventory'] %}active{% endif %}"
+                id="productMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('productMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-shopping-cart"></i> Sản phẩm
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page in ['categories', 'products' , 'orders' , 'inventory' ]
+                    %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.categories') }}"
+                            class="submenu-item {% if active_page == 'categories' %}active{% endif %}">Chuyên mục</a>
+                    </li>
+                    <li><a href="{{ url_for('admin.products') }}"
+                            class="submenu-item {% if active_page == 'products' %}active{% endif %}">Tất cả sản phẩm</a>
+                    </li>
+                    <li><a href="#" class="submenu-item">Kết nối API</a></li>
+                    <li><a href="{{ url_for('admin.orders') }}"
+                            class="submenu-item {% if active_page == 'orders' %}active{% endif %}">Đơn hàng</a></li>
+                    <li><a href="#" class="submenu-item">Tài khoản đã bán</a></li>
+                    <li><a href="{{ url_for('admin.inventory') }}"
+                            class="submenu-item {% if active_page == 'inventory' %}active{% endif %}">Tài khoản trong
+                            kho</a></li>
+                </ul>
+            </div>
+
+            <p class="menu-label">Tài chính</p>
+            <div class="menu-item-wrapper {% if active_page in ['banks', 'deposits'] %}active{% endif %}"
+                id="depositMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('depositMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-wallet"></i> Nạp tiền
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page in ['banks', 'deposits' ] %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.banks') }}"
+                            class="submenu-item {% if active_page == 'banks' %}active{% endif %}">Ngân hàng</a></li>
+                    <li><a href="{{ url_for('admin.deposits') }}"
+                            class="submenu-item {% if active_page == 'deposits' %}active{% endif %}">Lịch sử nạp</a>
+                    </li>
+                </ul>
+            </div>
+
+            <p class="menu-label">Quản lý</p>
+            <div class="menu-item-wrapper {% if active_page == 'novery' %}active{% endif %}" id="accountMgmtMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('accountMgmtMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-user-shield"></i> Quản lý tài khoản
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page=='novery' %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.novery') }}"
+                            class="submenu-item {% if active_page == 'novery' %}active{% endif %}">Tài Khoản Novery</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="menu-item-wrapper {% if active_page == 'users' %}active{% endif %}" id="memberMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('memberMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-users"></i> Thành viên
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page=='users' %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.users') }}"
+                            class="submenu-item {% if active_page == 'users' %}active{% endif %}">Quản lý thành viên</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="menu-item-wrapper" id="settingMenu">
+                <div class="menu-item">
+                    <i class="fas fa-cog"></i> Cài đặt hệ thống
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-left"><i class="fas fa-bars toggle-btn"></i>
+                <h4 style="font-weight: 600;">Lịch sử Nạp tiền</h4>
+            </div>
+        </header>
+
+        <div class="dashboard-container">
+            <div class="page-header">
+                <h1 style="font-size: 20px; font-weight: 700;">Quản lý Nạp tiền</h1>
+            </div>
+
+            <div class="search-row">
+                <input type="text" class="form-control" placeholder="Mã giao dịch..." style="width: 220px;">
+                <input type="text" class="form-control" placeholder="Tên khách hàng..." style="width: 220px;">
+                <select class="form-control" style="width: 140px;">
+                    <option>Trạng thái</option>
+                    <option>Chờ duyệt</option>
+                    <option>Thành công</option>
+                    <option>Thất bại</option>
+                </select>
+                <button class="btn-icon" style="width: 90px; height: 40px; border-radius: 8px;"><i
+                        class="fas fa-search"></i> Tìm</button>
+                <button class="btn-primary" onclick="openInvoiceModal()">
+                    <i class="fas fa-plus-circle"></i> Tạo hóa đơn
+                </button>
+            </div>
+
+            <div class="card">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Mã GD</th>
+                            <th>Khách hàng</th>
+                            <th>Số tiền</th>
+                            <th>Hình thức</th>
+                            <th>Ngày nạp</th>
+                            <th>Trạng thái</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="depositsBody">
+                        <tr>
+                            <td colspan="7" style="text-align:center;padding:30px;color:#999;"><i
+                                    class="fas fa-spinner fa-spin"></i> Đang tải...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===== MODAL TẠO HÓA ĐƠN ===== -->
+    <div class="modal-overlay" id="invoiceModal" onclick="handleOverlayClick(event)">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fas fa-file-invoice-dollar"></i> Tạo hóa đơn nạp tiền</h3>
+                <button class="modal-close" onclick="closeInvoiceModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert-msg" id="modalAlert"></div>
+
+                <!-- Bước 1: Tìm user -->
+                <div class="form-group">
+                    <label><i class="fas fa-search" style="margin-right:5px;"></i>Tìm khách hàng</label>
+                    <div class="user-search-wrap">
+                        <input type="text" class="form-control" id="userSearchInput"
+                            placeholder="Nhập username hoặc email..." autocomplete="off"
+                            oninput="onUserSearch(this.value)">
+                        <div class="user-dropdown" id="userDropdown"></div>
+                    </div>
+                    <!-- Card hiển thị user đã chọn -->
+                    <div class="selected-user-card" id="selectedUserCard">
+                        <div class="avatar" id="selectedUserAvatar"></div>
+                        <div class="info">
+                            <strong id="selectedUserName"></strong>
+                            <small id="selectedUserEmail"></small>
+                        </div>
+                        <span class="balance-badge" id="selectedUserBalance"></span>
+                    </div>
+                </div>
+
+                <!-- Bước 2: Nhập số tiền -->
+                <div class="form-group">
+                    <label><i class="fas fa-coins" style="margin-right:5px;"></i>Số tiền nạp (VNĐ)</label>
+                    <input type="number" class="form-control" id="depositAmount" placeholder="Ví dụ: 100000" min="1000"
+                        step="1000">
+                </div>
+
+                <!-- Ghi chú -->
+                <div class="form-group">
+                    <label><i class="fas fa-sticky-note" style="margin-right:5px;"></i>Ghi chú</label>
+                    <input type="text" class="form-control" id="depositNote" placeholder="Admin nạp tiền thủ công"
+                        value="Admin nạp tiền thủ công">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeInvoiceModal()">Hủy</button>
+                <button class="btn-primary" id="submitDepositBtn" onclick="submitDeposit()">
+                    <i class="fas fa-check-circle"></i> Xác nhận nạp tiền
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleSubmenu(id) {
+            const wrapper = document.getElementById(id);
+            wrapper.classList.toggle('active');
+        }
+
+        /* ===== INVOICE MODAL ===== */
+        let selectedUserId = null;
+        let searchTimer = null;
+
+        function openInvoiceModal() {
+            resetModal();
+            document.getElementById('invoiceModal').classList.add('open');
+            setTimeout(() => document.getElementById('userSearchInput').focus(), 200);
+        }
+
+        function closeInvoiceModal() {
+            document.getElementById('invoiceModal').classList.remove('open');
+        }
+
+        function handleOverlayClick(e) {
+            if (e.target === document.getElementById('invoiceModal')) closeInvoiceModal();
+        }
+
+        function resetModal() {
+            selectedUserId = null;
+            document.getElementById('userSearchInput').value = '';
+            document.getElementById('depositAmount').value = '';
+            document.getElementById('depositNote').value = 'Admin nạp tiền thủ công';
+            document.getElementById('userDropdown').innerHTML = '';
+            document.getElementById('userDropdown').classList.remove('open');
+            document.getElementById('selectedUserCard').classList.remove('show');
+            hideAlert();
+        }
+
+        function onUserSearch(val) {
+            clearTimeout(searchTimer);
+            const dropdown = document.getElementById('userDropdown');
+            if (!val.trim()) {
+                dropdown.classList.remove('open');
+                dropdown.innerHTML = '';
+                return;
+            }
+            searchTimer = setTimeout(() => fetchUsers(val.trim()), 300);
+        }
+
+        function fetchUsers(q) {
+            fetch(`/demo/shopaccount/admin/api/users/search?q=${encodeURIComponent(q)}`)
+                .then(r => r.json())
+                .then(data => {
+                    const dropdown = document.getElementById('userDropdown');
+                    if (!data.success || !data.users.length) {
+                        dropdown.innerHTML = '<div style="padding:12px 14px;color:#999;font-size:13px;">Không tìm thấy người dùng</div>';
+                        dropdown.classList.add('open');
+                        return;
+                    }
+                    dropdown.innerHTML = data.users.map(u => `
+                        <div class="user-option" onclick="selectUser(${u.id}, '${escHtml(u.username)}', '${escHtml(u.email || '')}', ${u.balance})">
+                            <div class="user-option-avatar">${u.username.charAt(0).toUpperCase()}</div>
+                            <div class="user-option-info">
+                                <strong>${escHtml(u.username)}</strong>
+                                <small>${escHtml(u.email || '')} &nbsp;|&nbsp; Số dư: ${formatMoney(u.balance)}đ</small>
+                            </div>
+                        </div>`).join('');
+                    dropdown.classList.add('open');
+                })
+                .catch(() => { });
+        }
+
+        function selectUser(id, username, email, balance) {
+            selectedUserId = id;
+            document.getElementById('userSearchInput').value = username;
+            document.getElementById('userDropdown').classList.remove('open');
+
+            const card = document.getElementById('selectedUserCard');
+            document.getElementById('selectedUserAvatar').textContent = username.charAt(0).toUpperCase();
+            document.getElementById('selectedUserName').textContent = username;
+            document.getElementById('selectedUserEmail').textContent = email;
+            document.getElementById('selectedUserBalance').textContent = formatMoney(balance) + 'đ';
+            card.classList.add('show');
+            document.getElementById('depositAmount').focus();
+        }
+
+        function submitDeposit() {
+            hideAlert();
+            if (!selectedUserId) {
+                showAlert('Vui lòng chọn khách hàng', 'error');
+                return;
+            }
+            const amount = parseFloat(document.getElementById('depositAmount').value);
+            if (!amount || amount < 1000) {
+                showAlert('Số tiền tối thiểu là 1.000đ', 'error');
+                return;
+            }
+            const note = document.getElementById('depositNote').value.trim() || 'Admin nạp tiền thủ công';
+
+            const btn = document.getElementById('submitDepositBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang xử lý...';
+
+            fetch('/demo/shopaccount/admin/api/deposits/create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: selectedUserId, amount, note })
+            })
+                .then(r => r.json())
+                .then(data => {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-check-circle"></i> Xác nhận nạp tiền';
+                    if (data.success) {
+                        showAlert(`✅ Nạp ${formatMoney(amount)}đ cho <strong>${escHtml(data.username)}</strong> thành công! Mã GD: <strong>${data.tx_code}</strong>`, 'success');
+                        // Update balance badge
+                        const curBal = parseFloat(document.getElementById('selectedUserBalance').textContent.replace(/[^0-9]/g, ''));
+                        document.getElementById('selectedUserBalance').textContent = formatMoney(curBal + amount) + 'đ';
+                        document.getElementById('depositAmount').value = '';
+                        loadDeposits(); // reload table;
+                    } else {
+                        showAlert(data.error || 'Có lỗi xảy ra', 'error');
+                    }
+                })
+                .catch(() => {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-check-circle"></i> Xác nhận nạp tiền';
+                    showAlert('Lỗi kết nối máy chủ', 'error');
+                });
+        }
+
+        function showAlert(msg, type) {
+            const el = document.getElementById('modalAlert');
+            el.innerHTML = msg;
+            el.className = 'alert-msg ' + type;
+        }
+
+        function hideAlert() {
+            const el = document.getElementById('modalAlert');
+            el.className = 'alert-msg';
+            el.innerHTML = '';
+        }
+
+        function formatMoney(n) {
+            return Number(n || 0).toLocaleString('vi-VN');
+        }
+
+        function escHtml(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.user-search-wrap')) {
+                document.getElementById('userDropdown').classList.remove('open');
+            }
+        });
+
+        /* ===== LOAD DEPOSITS TABLE ===== */
+        function loadDeposits() {
+            fetch('/demo/shopaccount/admin/api/deposits')
+                .then(r => r.json())
+                .then(data => {
+                    const tbody = document.getElementById('depositsBody');
+                    if (!data.success || !data.deposits.length) {
+                        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:#999;">Chưa có giao dịch nào</td></tr>';
+                        return;
+                    }
+                    tbody.innerHTML = data.deposits.map(d => {
+                        let badgeClass = 'badge-warning', badgeText = 'Chờ duyệt';
+                        if (d.status === 'completed') { badgeClass = 'badge-success'; badgeText = 'Thành công'; }
+                        else if (d.status === 'failed') { badgeClass = 'badge-danger'; badgeText = 'Thất bại'; }
+
+                        const actions = d.status === 'pending' ? `
+                            <div style="display:flex;gap:5px;">
+                                <button class="btn-icon btn-check" title="Duyệt" onclick="approveDeposit(${d.id})"><i class="fas fa-check"></i></button>
+                                <button class="btn-icon btn-times" title="Hủy" onclick="rejectDeposit(${d.id})"><i class="fas fa-times"></i></button>
+                            </div>` : '<span style="color:#ccc;">-</span>';
+
+                        return `<tr>
+                            <td style="font-weight:600;color:var(--primary-color);">${escHtml(d.transaction_id)}</td>
+                            <td>${escHtml(d.username)}</td>
+                            <td style="font-weight:700;">${formatMoney(d.amount)}đ</td>
+                            <td>${escHtml(d.method)}</td>
+                            <td>${escHtml(d.created_at)}</td>
+                            <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+                            <td>${actions}</td>
+                        </tr>`;
+                    }).join('');
+                })
+                .catch(() => {
+                    document.getElementById('depositsBody').innerHTML =
+                        '<tr><td colspan="7" style="text-align:center;padding:30px;color:#FA3E3E;">Lỗi tải dữ liệu</td></tr>';
+                });
+        }
+
+        function approveDeposit(id) {
+            if (!confirm('Xác nhận duyệt giao dịch này?')) return;
+            fetch('/demo/shopaccount/admin/api/deposits/' + id + '/approve', { method: 'POST' })
+                .then(r => r.json()).then(d => { if (d.success) loadDeposits(); else alert(d.error); });
+        }
+
+        function rejectDeposit(id) {
+            if (!confirm('Xác nhận hủy giao dịch này?')) return;
+            fetch('/demo/shopaccount/admin/api/deposits/' + id + '/reject', { method: 'POST' })
+                .then(r => r.json()).then(d => { if (d.success) loadDeposits(); else alert(d.error); });
+        }
+
+        document.addEventListener('DOMContentLoaded', loadDeposits);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,73 @@
+{% extends "demos/shopaccount/layout/base.html" %}
+
+{% block title %}Hỗ Trợ Khách Hàng - FBStore{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/demos/shopaccount/css/pages/support.css" />
+{% endblock %}
+
+{% block content %}
+<div class="support-wrapper">
+            <!-- Top Contact Cards -->
+            <div class="contact-grid">
+                <!-- Address -->
+                <div class="contact-card">
+                    <div class="icon-box">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="contact-content">
+                        <h3 class="contact-title">Address</h3>
+                        <p class="contact-value"></p>
+                    </div>
+                </div>
+
+                <!-- Hotline -->
+                <div class="contact-card highlight">
+                    <div class="icon-box">
+                        <i class="fas fa-phone-alt"></i>
+                    </div>
+                    <div class="contact-content">
+                        <h3 class="contact-title">Hotline</h3>
+                        <p class="contact-value"></p>
+                    </div>
+                </div>
+
+                <!-- Support Mail -->
+                <div class="contact-card">
+                    <div class="icon-box">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="contact-content">
+                        <h3 class="contact-title">Support Mail</h3>
+                        <p class="contact-value">   </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Links Section -->
+            <div class="links-card">
+                <ul class="links-list">
+                    <li class="link-item">
+                        <i class="fas fa-envelope-open-text" style="color: var(--teal-accent);"></i>
+                        <span>Email :</span>
+                        <a href="mailto:hotro@mijcloud.com"></a>
+                    </li>
+                    <li class="link-item">
+                        <i class="fab fa-whatsapp" style="color: var(--teal-accent);"></i>
+                        <span>Gr Zalo :</span>
+                        <a href="https://zalo.me/g/zxirfr018" target="_blank"></a>
+                    </li>
+                    <li class="link-item">
+                        <i class="fab fa-telegram-plane" style="color: var(--teal-accent);"></i>
+                        <span>Gr tele :</span>
+                        <a href="https://t.me/mijcloud_official" target="_blank"></a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+{% endblock %}
+
+{% block modals %}
+<!-- Footer (Synced) -->
+    <!-- Footer -->
+{% endblock %}

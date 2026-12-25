@@ -1,0 +1,135 @@
+{% extends "demos/shopaccount/layout/base.html" %}
+
+{% block title %}Tài Liệu Tích Hợp API - FBStore{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/demos/shopaccount/css/pages/api.css" />
+{% endblock %}
+
+{% block content %}
+<div class="api-wrapper">
+            <div class="card">
+                <div class="card-header"><i class="fas fa-code"></i>Tài Liệu Tích Hợp API </div>
+                <div class="card-body">
+                    < !-- API Key Section -->
+                        <div class="api-row"><span class="api-label">API Key:</span>
+                            <div class="api-key-container"><span class="api-key-text"
+                                    id="apiKey">7a40************************************************k9H5</span>
+                                <div style="display: flex; gap: 8px;"><button class="btn-icon btn-view" title="Xem"
+                                        onclick="toggleApiKey()"><i class="fas fa-eye-slash"></i></button><button
+                                        class="btn-icon btn-refresh" title="Làm mới"><i
+                                            class="fas fa-sync-alt"></i></button></div>
+                            </div>
+                        </div>
+                        < !-- IP Whitelist Section -->
+                            <div class="api-row" style="align-items: flex-start;"><span class="api-label">Danh sách IP
+                                    Whitelist:</span>
+                                <div style="flex: 1;"><textarea class="textarea-ip"
+                                        placeholder="Nhập danh sách IP được phép truy cập API (mỗi dòng 1 IP)"></textarea><button
+                                        class="btn-icon btn-save"><i class="fas fa-save"></i>Lưu danh sách IP</button>
+                                    <div class="ip-note"><i class="fas fa-info-circle"></i>Để trống để cho phép tất cả
+                                        IP truy cập API </div>
+                                </div>
+                            </div>
+                            <hr style="margin: 40px 0; border: 0; border-top: 1px solid var(--border-color);">
+                            < !-- API List -->
+                                <div class="api-section"><span class="api-label"
+                                        style="width: 100%; margin-bottom: 20px; font-size: 18px;">API Endpoints</span>
+                                    < !-- Account Info -->
+                                        <div class="api-endpoint-card">
+                                            <div class="api-endpoint-row"><span class="api-label"
+                                                    style="width: 250px;">Lấy thông tin tài khoản</span><span
+                                                    class="badge-method badge-get">GET</span><span
+                                                    class="endpoint-url">https:
+                                                    //mijcloud.com/api/profile.php?api_key=7a40dc99e8479bb55deb23e52df9143b00Rcl6aAfytbuzJBel1YowG3</span>
+                                                <button class="btn-icon btn-copy" onclick="copyUrl(this)"><i
+                                                        class="fas fa-copy"></i>Copy</button>
+                                            </div>
+                                        </div>
+                                        < !-- Products Info -->
+                                            <div class="api-endpoint-card">
+                                                <div class="api-endpoint-row"><span class="api-label"
+                                                        style="width: 250px;">Lấy danh sách chuyên mục và sản
+                                                        phẩm</span><span class="badge-method badge-get">GET</span><span
+                                                        class="endpoint-url">https:
+                                                        //mijcloud.com/api/products.php?api_key=7a40dc99e8479bb55deb23e52df9143b00Rcl6aAfytbuzJBel1YowG3</span>
+                                                    <button class="btn-icon btn-copy" onclick="copyUrl(this)"><i
+                                                            class="fas fa-copy"></i>Copy</button>
+                                                </div>
+                                            </div>
+                                            < !-- Product Detail -->
+                                                <div class="api-endpoint-card">
+                                                    <div class="api-endpoint-row"><span class="api-label"
+                                                            style="width: 250px;">Lấy chi tiết sản phẩm</span><span
+                                                            class="badge-method badge-get">GET</span><span
+                                                            class="endpoint-url">https:
+                                                            //mijcloud.com/api/product.php?api_key=7a40dc99e8479bb55deb23e52df9143b00Rcl6aAfytbuzJBel1YowG3</span>
+                                                        <button class="btn-icon btn-copy" onclick="copyUrl(this)"><i
+                                                                class="fas fa-copy"></i>Copy</button>
+                                                    </div>
+                                                </div>
+                                                < !-- Order Detail -->
+                                                    <div class="api-endpoint-card">
+                                                        <div class="api-endpoint-row"><span class="api-label"
+                                                                style="width: 250px;">Lấy chi tiết đơn hàng</span><span
+                                                                class="badge-method badge-get">GET</span><span
+                                                                class="endpoint-url">https:
+                                                                //mijcloud.com/api/order.php?api_key=7a40dc99e8479bb55deb23e52df9143b00Rcl6aAfytbuzJBel1YowG3</span>
+                                                            <button class="btn-icon btn-copy" onclick="copyUrl(this)"><i
+                                                                    class="fas fa-copy"></i>Copy</button>
+                                                        </div>
+                                                    </div>
+                                                    < !-- Purchase -->
+                                                        <div class="api-endpoint-card">
+                                                            <div class="api-endpoint-row"><span class="api-label"
+                                                                    style="width: 250px;">Mua hàng</span><span
+                                                                    class="badge-method badge-post">POST or
+                                                                    GET</span><span class="endpoint-url">https:
+                                                                    //mijcloud.com/api/buy_product</span>
+
+                                                                <button class="btn-icon btn-copy"
+                                                                    onclick="copyUrl(this)"><i
+                                                                        class="fas fa-copy"></i>Copy</button>
+                                                            </div>
+                                                            <div class="api-details">
+                                                                <div class="param-list">
+                                                                    <div class="param-item"><b>form-data:</b></div>
+                                                                    <div class="param-item"><span
+                                                                            class="param-name">action:</span>buyProduct
+                                                                    </div>
+                                                                    <div class="param-item"><span
+                                                                            class="param-name">id:</span>ID sản phẩm cần
+                                                                        mua </div>
+                                                                    <div class="param-item"><span
+                                                                            class="param-name">amount:</span>Số lượng
+                                                                        cần mua </div>
+                                                                    <div class="param-item"><span
+                                                                            class="param-name">coupon:</span>Mã giảm giá
+                                                                        nếu có </div>
+                                                                    <div class="param-item"><span
+                                                                            class="param-name">api_key:</span>7a40************************************************k9H5
+                                                                    </div>
+                                                                </div>
+                                                                <div style="margin-bottom: 10px; font-weight: 600;">
+                                                                    Response:</div>
+                                                                <div class="json-response"> {
+                                                                    "status": "success",
+                                                                    "msg": "Tạo đơn hàng thành công!",
+                                                                    "trans_id": "JF465f728224ce11",
+                                                                    "data": [
+                                                                    "1000040304952|GUTJXYIFPWLHCNDOMBRKVAQESZ",
+                                                                    ...]
+                                                                    }
+
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                </div>
+                </div>
+            </div>
+        </div>
+{% endblock %}
+
+{% block modals %}
+<!-- Footer -->
+{% endblock %}

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Quản trị - FBStore</title>
+    <!-- 
+        NOTE: This page mimics the structure of admin-layout.html 
+        but contains the specific Dashboard content.
+    -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/demos/shopaccount/css/admin/admin-dashboard.css" />
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="admin-logo">FB<span>Store</span></div>
+        </div>
+        <div class="sidebar-menu">
+            <p class="menu-label">Chính</p>
+            <div class="menu-item-wrapper" id="dashboardMenu">
+                <a href="{{ url_for('admin.dashboard') }}"
+                    class="menu-item {% if active_page == 'dashboard' %}active{% endif %}">
+                    <i class="fas fa-th-large"></i> Dashboard
+                </a>
+            </div>
+
+            <p class="menu-label">Dịch vụ</p>
+            <div class="menu-item-wrapper {% if active_page in ['categories', 'products', 'orders', 'inventory'] %}active{% endif %}"
+                id="productMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('productMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-shopping-cart"></i> Sản phẩm
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page in ['categories', 'products' , 'orders' , 'inventory' ]
+                    %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.categories') }}"
+                            class="submenu-item {% if active_page == 'categories' %}active{% endif %}">Chuyên mục</a>
+                    </li>
+                    <li><a href="{{ url_for('admin.products') }}"
+                            class="submenu-item {% if active_page == 'products' %}active{% endif %}">Tất cả sản phẩm</a>
+                    </li>
+                    <li><a href="#" class="submenu-item">Kết nối API</a></li>
+                    <li><a href="{{ url_for('admin.orders') }}"
+                            class="submenu-item {% if active_page == 'orders' %}active{% endif %}">Đơn hàng</a></li>
+                    <li><a href="#" class="submenu-item">Tài khoản đã bán</a></li>
+                    <li><a href="{{ url_for('admin.inventory') }}"
+                            class="submenu-item {% if active_page == 'inventory' %}active{% endif %}">Tài khoản trong
+                            kho</a></li>
+                </ul>
+            </div>
+
+            <p class="menu-label">Tài chính</p>
+            <div class="menu-item-wrapper {% if active_page in ['banks', 'deposits'] %}active{% endif %}"
+                id="depositMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('depositMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-wallet"></i> Nạp tiền
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page in ['banks', 'deposits' ] %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.banks') }}"
+                            class="submenu-item {% if active_page == 'banks' %}active{% endif %}">Ngân hàng</a></li>
+                    <li><a href="{{ url_for('admin.deposits') }}"
+                            class="submenu-item {% if active_page == 'deposits' %}active{% endif %}">Lịch sử nạp</a>
+                    </li>
+                </ul>
+            </div>
+
+            <p class="menu-label">Quản lý</p>
+            <div class="menu-item-wrapper {% if active_page == 'novery' %}active{% endif %}" id="accountMgmtMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('accountMgmtMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-user-shield"></i> Quản lý tài khoản
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page=='novery' %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.novery') }}"
+                            class="submenu-item {% if active_page == 'novery' %}active{% endif %}">Tài Khoản Novery</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="menu-item-wrapper {% if active_page == 'users' %}active{% endif %}" id="memberMenu">
+                <div class="menu-item has-submenu" onclick="toggleSubmenu('memberMenu')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-users"></i> Thành viên
+                    </div>
+                    <i class="fas fa-chevron-right chevron"></i>
+                </div>
+                <ul class="submenu" {% if active_page=='users' %}style="display: block;" {% endif %}>
+                    <li><a href="{{ url_for('admin.users') }}"
+                            class="submenu-item {% if active_page == 'users' %}active{% endif %}">Quản lý thành viên</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="menu-item-wrapper" id="settingMenu">
+                <div class="menu-item">
+                    <i class="fas fa-cog"></i> Cài đặt hệ thống
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Topbar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <i class="fas fa-bars toggle-btn"></i>
+                <h4 style="font-weight: 600; font-size: 15px;">Admin Dashboard</h4>
+            </div>
+            <div class="topbar-right">
+                <div class="top-icon"><i class="fas fa-bell"></i></div>
+                <div class="admin-profile">
+                    <div class="admin-avatar">AD</div>
+                    <span style="font-size: 13px; font-weight: 600; color: var(--gray-color);">Administrator</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-container">
+            <!-- Advanced System Banner -->
+            <div class="advanced-banner">
+                <div class="banner-header">
+                    <div class="banner-title">
+                        <i class="fas fa-microchip"></i> SHOPCLONE7_ENCRYPTION
+                        <span class="banner-version">5.5.6</span>
+                    </div>
+                </div>
+
+                <div class="banner-row">
+                    <i class="fas fa-sync-alt"></i>
+                    <div style="font-size: 13px;">
+                        Hệ thống sẽ tự động cập nhật phiên bản mới khi bạn truy cập trang này. Để tắt tính năng này, vào
+                        <strong>Cài Đặt &rarr; Cài đặt chung &rarr; Cập nhật phiên bản tự động &rarr; OFF</strong>.
+                    </div>
+                </div>
+
+                <div class="banner-grid">
+                    <div class="channel-item">
+                        <div class="channel-info">
+                            <i class="fab fa-telegram"></i> Kênh Telegram thông báo cập nhật
+                        </div>
+                        <span class="badge-yellow">Chỉ áp dụng cho website chính hãng</span>
+                    </div>
+                    <div class="channel-item">
+                        <div class="channel-info">
+                            <i class="fab fa-telegram"></i> Nhóm Telegram tìm kiếm API
+                        </div>
+                        <span class="badge-yellow">Chỉ áp dụng cho website chính hãng</span>
+                    </div>
+                    <div class="channel-item">
+                        <div class="channel-info">
+                            <i class="fas fa-comments"></i> Nhóm Zalo thông báo
+                        </div>
+                        <span class="badge-yellow">Chỉ áp dụng cho website chính hãng</span>
+                    </div>
+                    <div class="channel-item">
+                        <div class="channel-info">
+                            <i class="fas fa-comments"></i> Nhóm Zalo trao đổi API
+                        </div>
+                        <span class="badge-yellow">Chỉ áp dụng cho website chính hãng</span>
+                    </div>
+                </div>
+
+                <div class="banner-footer">
+                    <div class="footer-btns">
+                    </div>
+                    <button class="btn-banner btn-brand-gray"><i class="fas fa-eye-slash"></i> Ẩn trong 24 giờ</button>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <article class="stat-card">
+                    <div class="stat-icon icon-blue"><i class="fas fa-users"></i></div>
+                    <p class="stat-label">Thành viên đăng ký</p>
+                    <p class="stat-value" id="totalUsers">...</p>
+                    <span class="stat-time">Tổng thời gian</span>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-icon icon-blue"><i class="fas fa-user-plus"></i></div>
+                    <p class="stat-label">Thành viên mới</p>
+                    <p class="stat-value" id="newUsersToday">...</p>
+                    <span class="stat-time">Hôm nay</span>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-icon icon-orange"><i class="fas fa-shopping-basket"></i></div>
+                    <p class="stat-label">Đơn hàng đã bán</p>
+                    <p class="stat-value" id="totalOrders">...</p>
+                    <span class="stat-time">Tổng thời gian</span>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-icon icon-green"><i class="fas fa-money-bill-wave"></i></div>
+                    <p class="stat-label">Doanh thu đơn hàng</p>
+                    <p class="stat-value" id="monthlyRevenue">...</p>
+                    <span class="stat-time" id="currentMonthName">Tháng ...</span>
+                </article>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <section class="chart-box">
+                    <div class="chart-header">
+                        <h2 class="chart-title">Thống kê đơn hàng tháng 01</h2>
+                    </div>
+                    <div class="chart-placeholder">
+                        <div class="bar" style="height: 40%;"></div>
+                        <div class="bar" style="height: 60%;"></div>
+                        <div class="bar" style="height: 35%;"></div>
+                        <div class="bar" style="height: 80%;"></div>
+                        <div class="bar" style="height: 90%;"></div>
+                    </div>
+                </section>
+                <section class="chart-box">
+                    <div class="chart-header">
+                        <h2 class="chart-title">Thống kê nạp tiền tháng 01</h2>
+                    </div>
+                    <div class="chart-placeholder">
+                        <div class="bar" style="height: 20%; background: var(--secondary-color);"></div>
+                        <div class="bar" style="height: 50%; background: var(--secondary-color);"></div>
+                        <div class="bar" style="height: 70%; background: var(--secondary-color);"></div>
+                        <div class="bar" style="height: 85%; background: var(--secondary-color);"></div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Recent Activity Table Row -->
+            <div class="tables-row">
+                <section class="table-box">
+                    <div class="table-header">
+                        <h2 class="chart-title">Đơn hàng gần đây</h2>
+                        <span class="live-tag">LIVE</span>
+                    </div>
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Khách hàng</th>
+                                <th>Sản phẩm</th>
+                                <th>Thanh toán</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentOrdersTable">
+                            <tr>
+                                <td colspan="4" style="text-align: center;">Đang tải dữ liệu...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <section class="table-box">
+                    <div class="table-header">
+                        <h2 class="chart-title">Nạp tiền gần đây</h2>
+                        <span class="live-tag">LIVE</span>
+                    </div>
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Mã GD</th>
+                                <th>Khách hàng</th>
+                                <th>Số tiền</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>TRX99281</td>
+                                <td>truongqb05</td>
+                                <td style="font-weight: 700;">100.000đ</td>
+                                <td><span class="badge badge-warning">Chờ duyệt</span></td>
+                            </tr>
+                            <tr>
+                                <td>TRX99275</td>
+                                <td>nguyenvana</td>
+                                <td style="font-weight: 700;">50.000đ</td>
+                                <td><span class="badge badge-success">Thành công</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <section class="table-box">
+                    <div class="table-header">
+                        <h2 class="chart-title">Hoạt động hệ thống</h2>
+                        <span class="live-tag">LIVE</span>
+                    </div>
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Hành động</th>
+                                <th>Người dùng</th>
+                                <th>Thời gian</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentActivitiesTable">
+                            <tr>
+                                <td colspan="3" style="text-align: center;">Đang tải dữ liệu...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function toggleSubmenu(id) {
+            const wrapper = document.getElementById(id);
+            wrapper.classList.toggle('active');
+        }
+
+        document.querySelector('.toggle-btn').addEventListener('click', () => {
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.style.width = (sidebar.style.width === '0px') ? '260px' : '0px';
+        });
+
+        async function fetchDashboardStats() {
+            try {
+                const response = await fetch('/demo/shopaccount/admin/api/stats');
+                const data = await response.json();
+
+                if (data.success) {
+                    // Update main stats
+                    document.getElementById('totalUsers').innerText = data.stats.total_users.toLocaleString();
+                    document.getElementById('newUsersToday').innerText = data.stats.new_users_today.toLocaleString();
+                    document.getElementById('totalOrders').innerText = data.stats.total_orders.toLocaleString();
+                    document.getElementById('monthlyRevenue').innerText = data.stats.monthly_revenue;
+
+                    const monthNames = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
+                    const currentMonth = monthNames[new Date().getMonth()];
+                    document.getElementById('currentMonthName').innerText = `Tháng ${currentMonth}`;
+
+                    // Update recent orders
+                    const ordersTbody = document.getElementById('recentOrdersTable');
+                    ordersTbody.innerHTML = '';
+                    if (data.recent_orders.length === 0) {
+                        ordersTbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Chưa có đơn hàng nào</td></tr>';
+                    } else {
+                        data.recent_orders.forEach(order => {
+                            ordersTbody.innerHTML += `
+                                <tr>
+                                    <td>#${order.order_code}</td>
+                                    <td>${order.username}</td>
+                                    <td>${order.product_name}</td>
+                                    <td><span class="badge badge-success">${parseInt(order.total_amount).toLocaleString()}đ</span></td>
+                                </tr>
+                            `;
+                        });
+                    }
+
+                    // Update recent activities
+                    const activitiesTbody = document.getElementById('recentActivitiesTable');
+                    activitiesTbody.innerHTML = '';
+                    if (data.recent_activities.length === 0) {
+                        activitiesTbody.innerHTML = '<tr><td colspan="3" style="text-align: center;">Chưa có hoạt động nào</td></tr>';
+                    } else {
+                        data.recent_activities.forEach(log => {
+                            const date = new Date(log.created_at).toLocaleString('vi-VN');
+                            activitiesTbody.innerHTML += `
+                                <tr>
+                                    <td style="font-weight: 500;">${log.action}</td>
+                                    <td>${log.username}</td>
+                                    <td style="font-size: 12px; color: var(--gray-color);">${date}</td>
+                                </tr>
+                            `;
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching stats:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', fetchDashboardStats);
+    </script>
+</body>
+
+</html>

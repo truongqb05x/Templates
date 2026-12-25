@@ -1,0 +1,98 @@
+{% extends "demos/shopaccount/layout/base.html" %}
+
+{% block title %}Blog Tin Tức - FBStore{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/demos/shopaccount/css/pages/blog.css" />
+{% endblock %}
+
+{% block content %}
+<div class="blog-wrapper">
+            <!-- Main Content Area -->
+            <div class="blog-content">
+                <div class="blog-controls">
+                    <div class="control-item">
+                        <span>SHOW:</span>
+                        <select class="select-control">
+                            <option>10</option>
+                            <option>20</option>
+                            <option>50</option>
+                        </select>
+                    </div>
+                    <div class="control-item">
+                        <span>SHORT BY:</span>
+                        <select class="select-control">
+                            <option>Mặc định</option>
+                            <option>Mới nhất</option>
+                            <option>Xem nhiều nhất</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="blog-grid">
+                    <!-- Blog Card 1 -->
+                    <article class="blog-card">
+                        <img src="https://img.freepik.com/free-vector/modern-check-mark-symbol-concept-background_1017-32001.jpg"
+                            alt="Hướng dẫn lấy lại mật khẩu" class="blog-image">
+                        <div class="blog-body">
+                            <div class="blog-meta">
+                                <div class="meta-item"><i class="fas fa-user"></i> Admin</div>
+                                <div class="meta-item"><i class="fas fa-calendar-alt"></i> 2025-12-08 21:37:52</div>
+                            </div>
+                            <h2 class="blog-title">Hướng dẫn lấy lại mật khẩu tài khoản tại Mijcloud.com</h2>
+                            <p class="blog-excerpt">Bước 1 : Truy cập vào phần login Bước 2: Nhấn quên mật khẩu Bước 3:
+                                Nhập email đã đăng ký tài khoản để hệ thống gửi mã xác nhận về email của bạn...</p>
+                            <a href="#" class="btn-readmore">Xem thêm <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="results-info">
+                    Showing 10 of 1 Results
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <!-- Search Widget -->
+                <div class="widget">
+                    <h3 class="widget-title">Tìm kiếm bài viết</h3>
+                    <div class="search-box">
+                        <button class="btn-search-widget"><i class="fas fa-search"></i></button>
+                        <input type="text" class="search-input" placeholder="Search blogs">
+                    </div>
+                </div>
+
+                <!-- Popular Posts -->
+                <div class="widget">
+                    <h3 class="widget-title">Bài viết phổ biến</h3>
+                    <div class="popular-list">
+                        <a href="#" class="popular-item">
+                            <img src="https://img.freepik.com/free-vector/modern-check-mark-symbol-concept-background_1017-32001.jpg"
+                                alt="Thumb" class="popular-thumb">
+                            <div class="popular-content">
+                                <h4 class="popular-title">Hướng dẫn lấy lại mật khẩu tài khoản tại Mijcloud.com</h4>
+                                <span class="popular-cat">HƯỚNG DẪN</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Categories -->
+                <div class="widget">
+                    <h3 class="widget-title">Chuyên mục</h3>
+                    <ul class="category-list">
+                        <li class="category-item">
+                            <a href="#">Hướng Dẫn</a>
+                            <span class="category-count">1</span>
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+{% endblock %}
+
+{% block modals %}
+<!-- Footer (Synced) -->
+    <!-- Footer -->
+{% endblock %}
