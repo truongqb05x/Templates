@@ -1,104 +1,92 @@
-        function showForm(formId) {
-            const forms = document.querySelectorAll('.auth-form');
-            forms.forEach(form => form.classList.remove('active'));
+function showForm(formId) {
+  const forms = document.querySelectorAll('.auth-form');
+  forms.forEach(form => form.classList.remove('active'));
 
-            const targetForm = document.getElementById(formId);
-            if (targetForm) {
-                targetForm.classList.add('active');
-            }
-        }
+  const targetForm = document.getElementById(formId);
+  if (targetForm) {
+    targetForm.classList.add('active');
+  }
 
-        function showNotify(type, title, message, duration = 1500) {
-            const modal = document.getElementById('notifyModal');
-            const icon = document.getElementById('modalIcon');
-            const titleEl = document.getElementById('modalTitle');
-            const messageEl = document.getElementById('modalMessage');
-            const loader = document.getElementById('loaderBar');
+  const bottomCard = document.getElementById('authBottomCard');
+  if (bottomCard) {
+    if (formId === 'forgot-form') {
+      bottomCard.innerHTML = '<span>Bạn đã có tài khoản?</span> <a href="javascript:void(0)" onclick="showForm(\'login-form\')" class="auth-link">Đăng Nhập</a>';
+    } else {
+      bottomCard.innerHTML = '<span>Bạn chưa có tài khoản?</span> <a href="javascript:void(0)" onclick="showForm(\'register-form\')" class="auth-link">Đăng Ký Ngay</a>';
+    }
+  }
+}
 
-            // Reset loader
-            loader.style.transition = 'none';
-            loader.style.width = '0%';
+document.getElementById('shopLoginForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const username = e.target.querySelector('input[name="username"]').value.trim();
+  const password = e.target.querySelector('input[name="password"]').value;
 
-            // Set content
-            titleEl.innerText = title;
-            messageEl.innerText = message;
+  try {
+    const response = await fetch('/demo/shopaccount/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const result = await response.json();
 
-            if (type === 'success') {
-                icon.className = 'modal-icon icon-success';
-                icon.innerHTML = '<i class="fas fa-check"></i>';
-                loader.style.background = 'var(--secondary-color)';
-            } else {
-                icon.className = 'modal-icon icon-error';
-                icon.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
-                loader.style.background = '#ef4444';
-            }
+    if (result.success) {
+      await showNotify('success', 'Success!', 'Đăng nhập thành công, đang chuyển hướng...', 1500);
+      window.location.href = result.redirect;
+    } else {
+      showNotify('error', 'Failure!', result.message);
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    showNotify('error', 'Failure!', 'Có lỗi xảy ra, vui lòng thử lại sau.');
+  }
+});
 
-            modal.classList.add('active');
+document.getElementById('shopRegisterForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const username = e.target.querySelector('input[name="username"]').value.trim();
+  const email = e.target.querySelector('input[name="email"]').value.trim();
+  const password = e.target.querySelector('input[name="password"]').value;
+  const confirmPassword = e.target.querySelector('input[name="confirm_password"]').value;
 
-            // Start loader
-            setTimeout(() => {
-                loader.style.transition = `width ${duration}ms linear`;
-                loader.style.width = '100%';
-            }, 50);
+  if (password !== confirmPassword) {
+    showNotify('error', 'Failure!', 'Mật khẩu nhập lại không khớp.');
+    return;
+  }
 
-            return new Promise(resolve => {
-                setTimeout(() => {
-                    modal.classList.remove('active');
-                    resolve();
-                }, duration + 300);
-            });
-        }
+  try {
+    const response = await fetch('/demo/shopaccount/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, email, password, confirm_password: confirmPassword })
+    });
+    const result = await response.json();
 
-        // Handle Login Submission
-        document.querySelector('#login-form form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const username = e.target.querySelector('input[type="text"]').value;
-            const password = e.target.querySelector('input[type="password"]').value;
+    if (result.success) {
+      await showNotify('success', 'Success!', result.message, 1800);
+      window.location.href = result.redirect || '/demo/shopaccount';
+    } else {
+      showNotify('error', 'Failure!', result.message);
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    showNotify('error', 'Failure!', 'Có lỗi xảy ra, vui lòng thử lại sau.');
+  }
+});
 
-            try {
-                const response = await fetch('/demo/shopaccount/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, password })
-                });
-                const result = await response.json();
+document.getElementById('shopForgotForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = e.target.querySelector('input[name="email"]').value.trim();
+  if (!email) return;
+  await showNotify('success', 'Success!', 'Nếu email tồn tại trong hệ thống, hướng dẫn khôi phục đã được gửi (demo).', 1800);
+  showForm('login-form');
+});
 
-                if (result.success) {
-                    await showNotify('success', 'Đăng nhập thành công', 'Đang chuyển hướng đến trang chủ...');
-                    window.location.href = result.redirect;
-                } else {
-                    showNotify('error', 'Đăng nhập thất bại', result.message);
-                }
-            } catch (error) {
-                console.error('Error:', error);
-                showNotify('error', 'Lỗi hệ thống', 'Có lỗi xảy ra, vui lòng thử lại sau.');
-            }
-        });
-
-        // Handle Register Submission
-        document.querySelector('#register-form form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const fullname = e.target.querySelectorAll('input')[0].value;
-            const email = e.target.querySelectorAll('input')[1].value;
-            const password = e.target.querySelectorAll('input')[2].value;
-            const confirm_password = e.target.querySelectorAll('input')[3].value;
-
-            try {
-                const response = await fetch('/demo/shopaccount/register', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ fullname, email, password, confirm_password })
-                });
-                const result = await response.json();
-
-                if (result.success) {
-                    await showNotify('success', 'Đăng ký thành công', result.message, 2000);
-                    showForm('login-form');
-                } else {
-                    showNotify('error', 'Đăng ký thất bại', result.message);
-                }
-            } catch (error) {
-                console.error('Error:', error);
-                showNotify('error', 'Lỗi hệ thống', 'Có lỗi xảy ra, vui lòng thử lại sau.');
-            }
-        });
+document.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('tab') === 'register') {
+    showForm('register-form');
+  } else if (params.get('tab') === 'forgot') {
+    showForm('forgot-form');
+  }
+});

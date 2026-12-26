@@ -8,7 +8,7 @@
   <link rel="shortcut icon" href="/static/demos/shopaccount/img/logo.png" type="image/x-icon" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Saira:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/demos/shopaccount/css/layout.css" />
+  <link rel="stylesheet" href="/static/demos/shopaccount/css/layout.css?v=20261226f" />
   {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -19,12 +19,24 @@
           Chào mừng bạn đến với website CLONEGIARE.SHOP
         </div>
         <div class="topbar-center">
-          <div class="topbar-item dropdown">
-            <i class="fas fa-earth-americas"></i> Vietnamese <i class="fas fa-chevron-down dropdown-icon"></i>
+          <div class="topbar-dd-wrap">
+            <div class="topbar-item dropdown">
+              <i class="fas fa-earth-americas"></i> <span id="topbarLangLabel">Vietnamese</span> <i class="fas fa-chevron-down dropdown-icon"></i>
+            </div>
+            <div class="topbar-dd-menu">
+              <a href="javascript:void(0)" onclick="setTopbarLang('Vietnamese')">Vietnamese</a>
+              <a href="javascript:void(0)" onclick="setTopbarLang('English')">English</a>
+            </div>
           </div>
-          <div class="topbar-item dropdown">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 6H8l1.2-3.2A1 1 0 0 1 10.14 2h3.72a1 1 0 0 1 .94.8L16 6zm1.5 2H6.5C4.57 8 3 10.24 3 13c0 4.42 3.13 8 7 8h4c3.87 0 7-3.58 7-8 0-2.76-1.57-5-3.5-5zM12 18.5c-1.1 0-2-.54-2-1.35h1.35c0 .3.3.45.65.45.38 0 .65-.17.65-.45 0-.31-.26-.46-.9-.64-.9-.25-1.65-.63-1.65-1.56 0-.79.6-1.38 1.4-1.52V12h1v1.42c.83.14 1.38.69 1.4 1.46h-1.33c-.02-.29-.24-.47-.57-.47-.34 0-.55.17-.55.42 0 .28.24.41.88.59.93.26 1.67.64 1.67 1.61 0 .82-.61 1.41-1.5 1.54V19h-1v-.5z"/></svg>
-            VND <i class="fas fa-chevron-down dropdown-icon"></i>
+          <div class="topbar-dd-wrap">
+            <div class="topbar-item dropdown">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 6H8l1.2-3.2A1 1 0 0 1 10.14 2h3.72a1 1 0 0 1 .94.8L16 6zm1.5 2H6.5C4.57 8 3 10.24 3 13c0 4.42 3.13 8 7 8h4c3.87 0 7-3.58 7-8 0-2.76-1.57-5-3.5-5zM12 18.5c-1.1 0-2-.54-2-1.35h1.35c0 .3.3.45.65.45.38 0 .65-.17.65-.45 0-.31-.26-.46-.9-.64-.9-.25-1.65-.63-1.65-1.56 0-.79.6-1.38 1.4-1.52V12h1v1.42c.83.14 1.38.69 1.4 1.46h-1.33c-.02-.29-.24-.47-.57-.47-.34 0-.55.17-.55.42 0 .28.24.41.88.59.93.26 1.67.64 1.67 1.61 0 .82-.61 1.41-1.5 1.54V19h-1v-.5z"/></svg>
+              <span id="topbarCurrLabel">VND</span> <i class="fas fa-chevron-down dropdown-icon"></i>
+            </div>
+            <div class="topbar-dd-menu">
+              <a href="javascript:void(0)" onclick="setTopbarCurr('VND')">VND</a>
+              <a href="javascript:void(0)" onclick="setTopbarCurr('USD')">USD</a>
+            </div>
           </div>
         </div>
         <div class="topbar-right">
@@ -57,16 +69,18 @@
             <i class="fas fa-heart"></i>
             <span class="hdr-circle-badge">0</span>
           </a>
-          <a href="/demo/shopaccount/deposit" class="hdr-circle-btn" title="Nạp tiền ngân hàng">
+          <button type="button" id="hdrDepositTrigger" class="hdr-circle-btn" title="Chọn phương thức nạp tiền" onclick="openDepositDrawer()">
             <i class="fas fa-university"></i>
-          </a>
+          </button>
 
-          <div class="user-profile-container">
+          <div class="user-profile-container" id="userProfileContainer">
             <div class="user-profile-trigger" id="userProfileTrigger" onclick="toggleUserMenu(event)">
-              <div class="user-avatar" id="userAvatar">?</div>
+              <div class="user-avatar" id="userAvatar">
+                <img src="/static/demos/shopaccount/img/avatar.svg" alt="Avatar" />
+              </div>
               <div class="user-meta-col">
-                <span class="user-meta-name" id="headerUserName">ĐĂNG NHẬP</span>
-                <span class="user-meta-balance" id="headerUserBalance">Tài khoản</span>
+                <span class="user-meta-name" id="headerUserName">Login</span>
+                <span class="user-meta-balance" id="headerUserBalance" style="display: none;"></span>
               </div>
             </div>
             <div class="user-dropdown" id="userDropdown">
@@ -89,9 +103,38 @@
       <div class="container header-nav-inner">
         <nav class="header-nav-links">
           <a href="/demo/shopaccount">Trang chủ</a>
-          <a href="/demo/shopaccount#products">Sản phẩm <i class="fas fa-chevron-down"></i></a>
-          <a href="/demo/shopaccount/deposit">Nạp tiền <i class="fas fa-chevron-down"></i></a>
-          <a href="/demo/shopaccount/history">Lịch sử <i class="fas fa-chevron-down"></i></a>
+          <div class="nav-dropdown-v2">
+            <a href="/demo/shopaccount#products" class="nav-dropdown-trigger">Sản phẩm <i class="fas fa-chevron-down"></i></a>
+            <div class="nav-dropdown-menu nav-mega-menu" id="headerProductsMenu">
+              <div class="nav-mega-title">KHO TÀI KHOẢN</div>
+              <div class="nav-mega-divider"><span></span></div>
+              <div class="nav-mega-list" id="headerProductsList">
+                <a href="/demo/shopaccount" class="nav-mega-cat">Đang tải danh mục...</a>
+              </div>
+            </div>
+          </div>
+          <div class="nav-dropdown-v2">
+            <a href="/demo/shopaccount/deposit" class="nav-dropdown-trigger">Nạp tiền <i class="fas fa-chevron-down"></i></a>
+            <div class="nav-dropdown-menu">
+              <a href="/demo/shopaccount/deposit">Ngân hàng</a>
+            </div>
+          </div>
+          <div class="nav-dropdown-v2">
+            <a href="/demo/shopaccount/history" class="nav-dropdown-trigger">Lịch sử <i class="fas fa-chevron-down"></i></a>
+            <div class="nav-dropdown-menu">
+              <a href="/demo/shopaccount/history?tab=order-history">Lịch sử đơn hàng</a>
+              <a href="/demo/shopaccount/history?tab=activity-log">Nhật ký hoạt động</a>
+              <a href="/demo/shopaccount/history?tab=balance-history">Biến động số dư</a>
+            </div>
+          </div>
+          <div class="nav-dropdown-v2">
+            <a href="/demo/shopaccount/profile" class="nav-dropdown-trigger">Affiliate Program <i class="fas fa-chevron-down"></i></a>
+            <div class="nav-dropdown-menu">
+              <a href="/demo/shopaccount/profile">Thống kê</a>
+              <a href="/demo/shopaccount/history?tab=balance-history">Lịch sử</a>
+              <a href="/demo/shopaccount/deposit">Rút tiền</a>
+            </div>
+          </div>
           <a href="/demo/shopaccount/blog">Blogs</a>
           <a href="/demo/shopaccount/api">Tài liệu API</a>
         </nav>
@@ -152,7 +195,21 @@
 
     <div class="shop-footer-bottom">
       <div class="container shop-footer-bottom-inner">
-        <span>&copy; All Copyrights Reserved by Clonegiare.shop</span>
+        <span>&copy; All Copyrights Reserved by <a href="https://vuclone.com/#" target="_blank" rel="noopener noreferrer" style="color:#ffffff;font-weight:700;text-decoration:underline;">VUCLONE</a></span>
+        <a href="https://zalo.me/0944679111" target="_blank" rel="noopener noreferrer" class="shop-zalo-float" aria-label="Chat hỗ trợ Zalo">
+          <span class="shop-zalo-pill">Chat hỗ trợ</span>
+          <span class="shop-zalo-circle">
+            <span class="zalo-flip-inner">
+              <span class="zalo-face zalo-face-front">
+                <svg width="28" height="28" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                  <path d="M24 6C13.5 6 5 13.3 5 22.3c0 5.1 2.7 9.6 7 12.6L9.8 41l6.8-3.5c2.3.7 4.8 1.1 7.4 1.1 10.5 0 19-7.3 19-16.3S34.5 6 24 6z" fill="#FFFFFF"/>
+                  <text x="24" y="26" text-anchor="middle" fill="#0068FF" font-size="12" font-weight="800" font-family="Arial, sans-serif">Zalo</text>
+                </svg>
+              </span>
+              <span class="zalo-face zalo-face-back">Chat<br/>ngay</span>
+            </span>
+          </span>
+        </a>
         <button type="button" class="shop-scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Lên đầu trang">
           <i class="fas fa-chevron-up"></i>
         </button>
@@ -163,14 +220,30 @@
   {% block modals %}{% endblock %}
 
   <script>
+    function setTopbarLang(lang) {
+      const el = document.getElementById('topbarLangLabel');
+      if (el) el.textContent = lang;
+    }
+
+    function setTopbarCurr(curr) {
+      const el = document.getElementById('topbarCurrLabel');
+      if (el) el.textContent = curr;
+    }
+
     function toggleMobileHeaderMenu(event) {
       if (event) event.stopPropagation();
       const inner = document.getElementById('headerActionsInner');
       if (inner) inner.classList.toggle('active');
     }
 
+    window.shopUserLoggedIn = false;
+
     function toggleUserMenu(event) {
       event.stopPropagation();
+      if (!window.shopUserLoggedIn) {
+        window.location.href = '/demo/shopaccount/login';
+        return;
+      }
       const ud = document.getElementById('userDropdown');
       if (ud) ud.classList.toggle('active');
       document.getElementById('toolsDropdown')?.classList.remove('active');
@@ -236,25 +309,218 @@
         const nameEl = document.getElementById('headerUserName');
         const balEl = document.getElementById('headerUserBalance');
         const avatarEl = document.getElementById('userAvatar');
+        const containerEl = document.getElementById('userProfileContainer');
+        const dropdownEl = document.getElementById('userDropdown');
         if (u && u.logged_in) {
+          window.shopUserLoggedIn = true;
+          containerEl?.classList.add('is-logged-in');
           if (nameEl) nameEl.textContent = (u.username || 'USER').toUpperCase();
-          if (balEl) balEl.textContent = Number(u.balance || 0).toLocaleString('vi-VN') + 'đ';
+          if (balEl) {
+            balEl.style.display = '';
+            balEl.textContent = Number(u.balance || 0).toLocaleString('vi-VN') + 'đ';
+          }
           if (avatarEl) {
-            avatarEl.textContent = (u.username || 'US').substring(0, 2).toUpperCase();
-            avatarEl.style.background = 'var(--primary-color)';
+            avatarEl.innerHTML = '<img src="/static/demos/shopaccount/img/avatar.svg" alt="Avatar" />';
+            avatarEl.style.background = 'transparent';
           }
         } else {
-          if (nameEl) nameEl.textContent = 'ĐĂNG NHẬP';
-          if (balEl) balEl.textContent = 'Tài khoản';
+          window.shopUserLoggedIn = false;
+          containerEl?.classList.remove('is-logged-in');
+          dropdownEl?.classList.remove('active');
+          if (nameEl) nameEl.textContent = 'Login';
+          if (balEl) {
+            balEl.textContent = '';
+            balEl.style.display = 'none';
+          }
           if (avatarEl) {
-            avatarEl.innerHTML = '<i class="fas fa-user"></i>';
-            avatarEl.style.background = '#65676B';
+            avatarEl.innerHTML = '<img src="/static/demos/shopaccount/img/avatar.svg" alt="Avatar" />';
+            avatarEl.style.background = 'transparent';
           }
         }
       } catch {}
     }
-    document.addEventListener('DOMContentLoaded', syncShopHeaderUser);
+    async function loadHeaderProductsMenu() {
+      const listEl = document.getElementById('headerProductsList');
+      if (!listEl) return;
+      try {
+        const [catsRes, prodsRes] = await Promise.all([
+          fetch('/demo/shopaccount/api/categories'),
+          fetch('/demo/shopaccount/api/products')
+        ]);
+        const cats = await catsRes.json();
+        const prods = await prodsRes.json();
+        if (!Array.isArray(cats) || cats.length === 0) return;
+
+        listEl.innerHTML = cats.map(cat => {
+          const children = (Array.isArray(prods) ? prods : []).filter(p => p.category_id === cat.id);
+          return `
+            <div class="nav-mega-group">
+              <a href="/demo/shopaccount/category/${cat.slug}" class="nav-mega-cat">
+                <span class="cat-pill-ico-box"><i class="${cat.icon || 'fab fa-facebook-f'}"></i></span>
+                <span>${cat.name.toUpperCase()}</span>
+              </a>
+              ${children.length ? `
+                <div class="nav-mega-children">
+                  ${children.map(p => `<a href="/demo/shopaccount/product/${p.slug || p.id}" class="nav-mega-sub">${p.name}</a>`).join('')}
+                </div>
+              ` : ''}
+            </div>`;
+        }).join('');
+      } catch {}
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      syncShopHeaderUser();
+      loadHeaderProductsMenu();
+    });
+
+    let depositHoverTimer = null;
+    let depositCloseTimer = null;
+
+    function scheduleOpenDepositDrawer() {
+      clearTimeout(depositHoverTimer);
+      depositHoverTimer = setTimeout(openDepositDrawer, 120);
+    }
+
+    function cancelOpenDepositDrawer() {
+      clearTimeout(depositHoverTimer);
+    }
+
+    function openDepositDrawer() {
+      clearTimeout(depositCloseTimer);
+      const backdrop = document.getElementById('depositDrawerBackdrop');
+      const drawer = document.getElementById('depositMethodDrawer');
+      if (backdrop) backdrop.style.display = 'block';
+      if (drawer) drawer.style.display = 'flex';
+      requestAnimationFrame(() => {
+        backdrop?.classList.add('active');
+        drawer?.classList.add('active');
+      });
+    }
+
+    function closeDepositDrawer() {
+      clearTimeout(depositHoverTimer);
+      const backdrop = document.getElementById('depositDrawerBackdrop');
+      const drawer = document.getElementById('depositMethodDrawer');
+      backdrop?.classList.remove('active');
+      drawer?.classList.remove('active');
+      clearTimeout(depositCloseTimer);
+      depositCloseTimer = setTimeout(() => {
+        if (!drawer?.classList.contains('active')) {
+          if (backdrop) backdrop.style.display = 'none';
+          if (drawer) drawer.style.display = 'none';
+        }
+      }, 280);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDepositDrawer();
+        closeSwalModal();
+      }
+    });
+
+    let swalResolveFn = null;
+    let swalAutoTimer = null;
+
+    function closeSwalModal() {
+      clearTimeout(swalAutoTimer);
+      const modal = document.getElementById('globalSwalModal');
+      if (modal) {
+        modal.classList.remove('active');
+        modal.style.display = 'none';
+      }
+      if (swalResolveFn) {
+        const fn = swalResolveFn;
+        swalResolveFn = null;
+        fn();
+      }
+    }
+
+    window.showNotify = function(type, title, message, autoCloseMs = 0) {
+      const modal = document.getElementById('globalSwalModal');
+      const iconEl = document.getElementById('globalSwalIcon');
+      const titleEl = document.getElementById('globalSwalTitle');
+      const msgEl = document.getElementById('globalSwalMessage');
+      if (!modal) return Promise.resolve();
+
+      clearTimeout(swalAutoTimer);
+      if (swalResolveFn) {
+        const prev = swalResolveFn;
+        swalResolveFn = null;
+        prev();
+      }
+
+      const kind = (type === 'success' || type === 'warning' || type === 'info') ? type : 'error';
+      iconEl.className = 'swal-demo-icon is-' + kind;
+      if (kind === 'success') {
+        iconEl.innerHTML = '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+      } else if (kind === 'warning') {
+        iconEl.innerHTML = '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="8" x2="12" y2="13"></line><circle cx="12" cy="17" r="1" fill="currentColor"></circle></svg>';
+      } else {
+        iconEl.innerHTML = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+      }
+
+      titleEl.textContent = title || (kind === 'success' ? 'Success!' : 'Failure!');
+      msgEl.textContent = message || '';
+
+      modal.classList.remove('active');
+      modal.style.display = 'flex';
+      void modal.offsetWidth;
+      modal.classList.add('active');
+      document.getElementById('globalSwalOkBtn')?.focus();
+
+      return new Promise((resolve) => {
+        swalResolveFn = resolve;
+        if (kind === 'success' && autoCloseMs > 0) {
+          swalAutoTimer = setTimeout(() => {
+            closeSwalModal();
+          }, autoCloseMs);
+        }
+      });
+    };
   </script>
+
+  <!-- Global SweetAlert2-style Notification Modal -->
+  <div class="swal-demo-overlay" id="globalSwalModal" style="display: none;" onclick="if (event.target === this) closeSwalModal()">
+    <div class="swal-demo-card" role="dialog" aria-modal="true" aria-labelledby="globalSwalTitle">
+      <div class="swal-demo-icon is-error" id="globalSwalIcon"></div>
+      <h3 class="swal-demo-title" id="globalSwalTitle">Failure!</h3>
+      <p class="swal-demo-message" id="globalSwalMessage"></p>
+      <button type="button" class="swal-demo-btn" id="globalSwalOkBtn" onclick="closeSwalModal()">OK</button>
+    </div>
+  </div>
+
+  <!-- Deposit Method Slide-out Drawer -->
+  <div class="deposit-drawer-backdrop" id="depositDrawerBackdrop" style="display: none;" onclick="closeDepositDrawer()"></div>
+  <aside class="deposit-drawer" id="depositMethodDrawer" style="display: none;" aria-label="Chọn phương thức nạp tiền">
+    <button type="button" class="deposit-drawer-close" onclick="closeDepositDrawer()" aria-label="Đóng">&times;</button>
+    <div class="deposit-drawer-header">
+      <i class="fas fa-university"></i>
+      <span>Chọn phương thức nạp tiền</span>
+    </div>
+    <div class="deposit-drawer-list">
+      <a href="/demo/shopaccount/deposit" class="deposit-drawer-item deposit-drawer-item-bank">
+        <span class="deposit-method-ico deposit-ico-bank">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="6" width="20" height="12" rx="2" fill="#4ade80"/>
+            <circle cx="12" cy="12" r="3" fill="#0f293a"/>
+            <circle cx="5.5" cy="12" r="1" fill="#0f293a"/>
+            <circle cx="18.5" cy="12" r="1" fill="#0f293a"/>
+          </svg>
+        </span>
+        <span class="deposit-method-label">Ngân hàng</span>
+      </a>
+      <a href="/demo/shopaccount/deposit?method=crypto" class="deposit-drawer-item">
+        <span class="deposit-method-ico deposit-ico-crypto">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 5h14v3h-5.5v3.1c3.1.2 5.5.8 5.5 1.5s-2.4 1.3-5.5 1.5V20h-3v-5.9C7.4 13.9 5 13.3 5 12.6s2.4-1.3 5.5-1.5V8H5V5z" fill="#ffffff"/>
+          </svg>
+        </span>
+        <span class="deposit-method-label">Crypto</span>
+      </a>
+    </div>
+  </aside>
   {% block scripts %}{% endblock %}
 </body>
 </html>

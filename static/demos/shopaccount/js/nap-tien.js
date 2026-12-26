@@ -162,27 +162,8 @@ function copyTransferContent() {
     copyToClipboard(content);
 }
 
-// Notification Modal
-function showNotify(type, title, message) {
-    const modal = document.getElementById('notifyModal');
-    const icon = document.getElementById('modalIcon');
-
-    document.getElementById('modalTitle').innerText = title;
-    document.getElementById('modalMessage').innerText = message;
-
-    if (type === 'success') {
-        icon.className = 'modal-icon icon-success';
-        icon.innerHTML = '<i class="fas fa-check"></i>';
-    } else {
-        icon.className = 'modal-icon icon-error';
-        icon.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
-    }
-
-    modal.classList.add('active');
-}
-
 function closeModal() {
-    document.getElementById('notifyModal').classList.remove('active');
+    if (typeof closeSwalModal === 'function') closeSwalModal();
 }
 
 // Polling System

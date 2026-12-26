@@ -1,172 +1,110 @@
-<!DOCTYPE html>
-<html lang="vi">
+{% extends "demos/shopaccount/layout/base.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đăng nhập | FBStore - The Most Trusted Social Trading Platform</title>
-    <!-- Modern Typography -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="/static/demos/shopaccount/css/pages/login.css" rel="stylesheet">
-    <link rel="shortcut icon" href="/static/demos/shopaccount/img/logo.png" type="image/x-icon">
-</head>
+{% block title %}Đăng nhập | Clonegiare.shop{% endblock %}
 
-<body>
-    <div class="auth-wrapper">
-        <!-- Brand Side -->
-        <div class="auth-brand">
-            <div class="brand-logo">
-                <kbd>FB</kbd> <span>Store</span>
+{% block extra_css %}
+<link href="/static/demos/shopaccount/css/pages/login.css" rel="stylesheet" />
+{% endblock %}
+
+{% block content %}
+<section class="auth-page-section">
+  <div class="container">
+    <div class="auth-center-wrap">
+      <!-- Login Form -->
+      <div id="login-form" class="auth-form {% if initial_tab not in ['register', 'forgot'] %}active{% endif %}">
+        <div class="auth-card">
+          <h2 class="auth-title">Đăng Nhập</h2>
+          <p class="auth-subtitle">Vui lòng nhập thông tin đăng nhập</p>
+
+          <form id="shopLoginForm">
+            <div class="auth-field">
+              <input type="text" name="username" class="auth-input" placeholder="Tên đăng nhập hoặc Email" required />
             </div>
-
-            <div class="brand-content">
-                <h1>Hệ Thống Giao Dịch Tài Khoản Uy Tín Số 1 Việt Nam.</h1>
-                <p>Nền tảng cung cấp giải pháp tài khoản Facebook, Ads & Automation chuyên nghiệp cho Marketers.</p>
-
-                <div class="benefit-list">
-                    <div class="benefit-item">
-                        <div class="benefit-icon"><i class="fas fa-shield-alt"></i></div>
-                        <div class="benefit-text">
-                            <h4>Bảo Hành 1 Đổi 1</h4>
-                            <p>Chính sách bảo hành rõ ràng, hỗ trợ nhanh chóng trong 24h.</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <div class="benefit-icon"><i class="fas fa-bolt"></i></div>
-                        <div class="benefit-text">
-                            <h4>Giao Hàng Tức Thì</h4>
-                            <p>Hệ thống tự động hóa hoàn toàn, nhận tài khoản ngay sau khi thanh toán.</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <div class="benefit-icon"><i class="fas fa-headset"></i></div>
-                        <div class="benefit-text">
-                            <h4>Hỗ Trợ Chuyên Sâu</h4>
-                            <p>Đội ngũ kỹ thuật hỗ trợ cài đặt và giải quyết vấn đề checkpoints chuyên sâu.</p>
-                        </div>
-                    </div>
-                </div>
+            <div class="auth-field">
+              <input type="password" name="password" class="auth-input" placeholder="Mật khẩu" required />
             </div>
+            <button type="submit" class="auth-submit-btn">ĐĂNG NHẬP</button>
+          </form>
 
-            <div class="brand-footer">
-                &copy; 2023 FBStore Platform. Managed by CMSNT Technical Team.
-            </div>
+          <div class="auth-card-footer">
+            <a href="javascript:void(0)" onclick="showForm('forgot-form')" class="auth-link">Quên mật khẩu?</a>
+          </div>
         </div>
+      </div>
 
-        <!-- Form Side -->
-        <div class="auth-form-area">
-            <div class="form-container">
-                <!-- Login Form -->
-                <div id="login-form" class="auth-form active">
-                    <div class="form-header">
-                        <h2>Chào mừng trở lại</h2>
-                        <p>Hãy nhập thông tin đăng nhập của bạn bên dưới.</p>
-                    </div>
+      <!-- Register Form -->
+      <div id="register-form" class="auth-form {% if initial_tab == 'register' %}active{% endif %}">
+        <div class="auth-card">
+          <h2 class="auth-title">Đăng ký tài khoản</h2>
+          <p class="auth-subtitle">Vui lòng nhập thông tin đăng ký</p>
 
-                    <form>
-                        <div class="input-group">
-                            <label class="input-label">Email / Tên đăng nhập</label>
-                            <input type="text" class="input-control" placeholder="example@gmail.com" required>
-                        </div>
-
-                        <div class="input-group">
-                            <label class="input-label">Mật khẩu</label>
-                            <input type="password" class="input-control" placeholder="••••••••" required>
-                        </div>
-
-                        <div class="auth-actions">
-                            <label class="remember-me">
-                                <input type="checkbox"> Ghi nhớ đăng nhập
-                            </label>
-                            <a onclick="showForm('forgot-form')" class="link-text">Quên mật khẩu?</a>
-                        </div>
-
-                        <button type="submit" class="btn-submit">ĐĂNG NHẬP HỆ THỐNG</button>
-
-
-                        <div class="footer-cta">
-                            Chưa có tài khoản? <a onclick="showForm('register-form')" class="link-text">Đăng ký tài
-                                khoản mới</a>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Register Form -->
-                <div id="register-form" class="auth-form">
-                    <div class="form-header">
-                        <h2>Đăng ký tài khoản</h2>
-                        <p>Bắt đầu trải nghiệm các giải pháp tài khoản chuyên nghiệp.</p>
-                    </div>
-
-                    <form>
-                        <div class="input-group">
-                            <label class="input-label">Họ và Tên</label>
-                            <input type="text" class="input-control" placeholder="Nguyễn Văn A" required>
-                        </div>
-
-                        <div class="input-group">
-                            <label class="input-label">Email</label>
-                            <input type="email" class="input-control" placeholder="name@example.com" required>
-                        </div>
-
-                        <div class="input-group">
-                            <label class="input-label">Mật khẩu</label>
-                            <input type="password" class="input-control" placeholder="Tối thiểu 8 ký tự" required>
-                        </div>
-
-                        <div class="input-group">
-                            <label class="input-label">Xác nhận mật khẩu</label>
-                            <input type="password" class="input-control" placeholder="Nhập lại mật khẩu" required>
-                        </div>
-
-                        <button type="submit" class="btn-submit">ĐĂNG KÝ NGAY</button>
-
-                        <div class="footer-cta">
-                            Đã có tài khoản? <a onclick="showForm('login-form')" class="link-text">Quay lại Đăng
-                                nhập</a>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Forgot Password Form -->
-                <div id="forgot-form" class="auth-form">
-                    <div class="form-header">
-                        <h2>Quên mật khẩu?</h2>
-                        <p>Nhập email của bạn để nhận hướng dẫn khôi phục mật khẩu.</p>
-                    </div>
-
-                    <form>
-                        <div class="input-group">
-                            <label class="input-label">Email đã đăng ký</label>
-                            <input type="email" class="input-control" placeholder="name@example.com" required>
-                        </div>
-
-                        <button type="submit" class="btn-submit">GỬI YÊU CẦU KHÔI PHỤC</button>
-
-                        <div class="footer-cta">
-                            Nhớ ra mật khẩu? <a onclick="showForm('login-form')" class="link-text">Quay lại Đăng
-                                nhập</a>
-                        </div>
-                    </form>
-                </div>
+          <form id="shopRegisterForm">
+            <div class="auth-field">
+              <input type="text" name="username" class="auth-input" placeholder="Tài khoản đăng nhập" required />
             </div>
+            <div class="auth-field">
+              <input type="email" name="email" class="auth-input" placeholder="Địa chỉ Email" required />
+            </div>
+            <div class="auth-field">
+              <input type="password" name="password" class="auth-input" placeholder="Mật khẩu" required />
+            </div>
+            <div class="auth-field">
+              <input type="password" name="confirm_password" class="auth-input" placeholder="Nhập lại mật khẩu" required />
+            </div>
+            <button type="submit" class="auth-submit-btn">ĐĂNG KÝ</button>
+          </form>
+
+          <div class="auth-card-footer">
+            <span>Bạn đã có tài khoản?</span>
+            <a href="javascript:void(0)" onclick="showForm('login-form')" class="auth-link">Đăng Nhập</a>
+          </div>
         </div>
+      </div>
+
+      <!-- Forgot Password Form -->
+      <div id="forgot-form" class="auth-form {% if initial_tab == 'forgot' %}active{% endif %}">
+        <div class="auth-card">
+          <h2 class="auth-title">Bạn quên mật khẩu?</h2>
+          <p class="auth-subtitle">Vui lòng nhập thông tin vào ô dưới đây để xác minh</p>
+
+          <form id="shopForgotForm">
+            <div class="auth-field">
+              <input type="email" name="email" class="auth-input" placeholder="Vui lòng nhập địa chỉ Email" required />
+            </div>
+            <button type="submit" class="auth-submit-btn">XÁC MINH</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Bottom Callout Card -->
+      <div class="auth-bottom-card" id="authBottomCard">
+        {% if initial_tab == 'forgot' %}
+          <span>Bạn đã có tài khoản?</span>
+          <a href="javascript:void(0)" onclick="showForm('login-form')" class="auth-link">Đăng Nhập</a>
+        {% else %}
+          <span>Bạn chưa có tài khoản?</span>
+          <a href="javascript:void(0)" onclick="showForm('register-form')" class="auth-link">Đăng Ký Ngay</a>
+        {% endif %}
+      </div>
     </div>
+  </div>
+</section>
 
-    <!-- Notification Modal -->
-    <div class="modal-overlay" id="notifyModal">
-        <div class="modal-card">
-            <div class="modal-icon" id="modalIcon">
-                <i class="fas fa-check"></i>
-            </div>
-            <h3 class="modal-title" id="modalTitle">Thành công!</h3>
-            <p class="modal-message" id="modalMessage">Hành động của bạn đã được thực hiện.</p>
-            <div class="modal-loader">
-                <div class="loader-bar" id="loaderBar"></div>
-            </div>
-        </div>
+<!-- Notification Modal -->
+<div class="auth-modal-overlay" id="notifyModal">
+  <div class="auth-modal-card">
+    <div class="auth-modal-icon" id="modalIcon">
+      <i class="fas fa-check"></i>
     </div>
-    <script src="/static/demos/shopaccount/js/login.js"></script>
-</body>
+    <h3 class="auth-modal-title" id="modalTitle">Thành công!</h3>
+    <p class="auth-modal-message" id="modalMessage">Hành động của bạn đã được thực hiện.</p>
+    <div class="auth-modal-loader">
+      <div class="auth-loader-bar" id="loaderBar"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
 
-</html>
+{% block scripts %}
+<script src="/static/demos/shopaccount/js/login.js"></script>
+{% endblock %}

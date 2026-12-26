@@ -1,5 +1,5 @@
 @import 'common/variables.css';
-@import 'common/header.css';
+@import 'common/header.css?v=20261226f';
 @import 'common/footer.css';
-@import 'common/modal.css';
+@import 'common/modal.css?v=20261226d';
 @import 'common/components.css';

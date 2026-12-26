@@ -49,8 +49,23 @@ def init_db() -> None:
         tpl_cols = [row[1] for row in conn.execute(text("PRAGMA table_info(templates)")).fetchall()]
         if "demo_url" not in tpl_cols:
             conn.execute(text("ALTER TABLE templates ADD COLUMN demo_url VARCHAR(255)"))
+        sp_cols = [row[1] for row in conn.execute(text("PRAGMA table_info(shop_products)")).fetchall()]
+        if "slug" not in sp_cols:
+            conn.execute(text("ALTER TABLE shop_products ADD COLUMN slug VARCHAR(220)"))
+            conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_shop_products_slug ON shop_products (slug)"))
 
     _ensure_shopaccount_seed()
+
+
+def _slugify_vi(text_val: str) -> str:
+    import re
+    import unicodedata
+
+    s = (text_val or "").replace("đ", "d").replace("Đ", "D")
+    s = unicodedata.normalize("NFD", s)
+    s = "".join(ch for ch in s if unicodedata.category(ch) != "Mn")
+    s = re.sub(r"[^a-zA-Z0-9]+", "-", s.lower()).strip("-")
+    return s or "san-pham"
 
 
 def _ensure_shopaccount_seed() -> None:
@@ -142,3 +157,17 @@ def _ensure_shopaccount_seed() -> None:
                     status="active",
                 )
             )
+
+        # Backfill SEO slugs for any ShopProduct missing one
+        used_slugs = {
+            r[0] for r in db.query(ShopProduct.slug).filter(ShopProduct.slug.isnot(None)).all()
+        }
+        for prod in db.query(ShopProduct).filter(ShopProduct.slug.is_(None)).order_by(ShopProduct.id.asc()).all():
+            base = _slugify_vi(prod.name)
+            candidate = base
+            idx = 2
+            while candidate in used_slugs:
+                candidate = f"{base}-{idx}"
+                idx += 1
+            prod.slug = candidate
+            used_slugs.add(candidate)

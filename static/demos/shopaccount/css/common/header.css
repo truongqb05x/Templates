@@ -172,10 +172,10 @@ header {
 
 .misc-container:hover .misc-dropdown,
 .tools-container:hover .tools-dropdown,
-.user-profile-container:hover .user-dropdown,
+.user-profile-container.is-logged-in:hover .user-dropdown,
 .misc-dropdown.active,
 .tools-dropdown.active,
-.user-dropdown.active {
+.user-profile-container.is-logged-in .user-dropdown.active {
     display: block;
 }
 
@@ -195,13 +195,22 @@ header {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background-color: var(--primary-color);
+    background-color: transparent;
     color: white;
     display: flex;
     justify-content: center;
     align-items: center;
     font-weight: bold;
     cursor: pointer;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 
 .misc-dropdown a,
@@ -613,6 +622,59 @@ nav {
     gap: 36px;
 }
 
+.topbar-dd-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 42px;
+}
+
+.topbar-dd-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    min-width: 130px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 6px 0;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(5px);
+    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+    z-index: 200;
+}
+
+.topbar-dd-menu::after {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 0;
+    right: 0;
+    height: 10px;
+}
+
+.topbar-dd-wrap:hover .topbar-dd-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.topbar-dd-menu a {
+    display: block;
+    padding: 7px 14px;
+    font-size: 13px;
+    color: #334155 !important;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.topbar-dd-menu a:hover {
+    background: #f8fafc;
+    color: #0076a3 !important;
+}
+
 .shop-header-v2 .topbar-links {
     gap: 26px;
 }
@@ -697,6 +759,9 @@ nav {
     position: relative;
     width: 40px;
     height: 40px;
+    border: none;
+    outline: none;
+    cursor: pointer;
     border-radius: 999px;
     background: #f1f5f9;
     color: #334155;
@@ -780,6 +845,172 @@ nav.header-nav-links,
     color: #0076a3;
 }
 
+.nav-dropdown-v2 {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.nav-dropdown-v2:hover > .nav-dropdown-trigger,
+.nav-dropdown-v2:hover > .nav-dropdown-trigger i {
+    color: #0076a3;
+}
+
+.nav-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: -10px;
+    min-width: 210px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px 0;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px);
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+    z-index: 150;
+}
+
+.nav-dropdown-menu::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 26px;
+    width: 10px;
+    height: 10px;
+    background: #ffffff;
+    border-left: 1px solid #e2e8f0;
+    border-top: 1px solid #e2e8f0;
+    transform: rotate(45deg);
+}
+
+.nav-dropdown-menu::after {
+    content: '';
+    position: absolute;
+    top: -14px;
+    left: 0;
+    right: 0;
+    height: 14px;
+}
+
+.nav-dropdown-v2:hover .nav-dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.nav-dropdown-menu a {
+    display: block;
+    padding: 9px 18px;
+    font-size: 13.5px;
+    font-weight: 400;
+    color: #374151;
+    text-decoration: none;
+}
+
+.nav-dropdown-menu a:hover {
+    background: #f8fafc;
+    color: #0076a3;
+}
+
+/* Mega Dropdown for Sản phẩm */
+.nav-mega-menu {
+    min-width: 360px;
+    max-width: 440px;
+    padding: 20px 24px;
+}
+
+.nav-mega-title {
+    font-family: 'Saira', 'Segoe UI', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e293b;
+    letter-spacing: 0.02em;
+    margin-bottom: 8px;
+}
+
+.nav-mega-divider {
+    height: 1px;
+    background: #e2e8f0;
+    margin-bottom: 14px;
+    position: relative;
+}
+
+.nav-mega-divider span {
+    position: absolute;
+    left: 0;
+    top: -1px;
+    width: 48px;
+    height: 3px;
+    background: #0076a3;
+    border-radius: 999px;
+}
+
+.nav-mega-list {
+    border-left: 1px solid #e2e8f0;
+    padding-left: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 380px;
+    overflow-y: auto;
+}
+
+.nav-mega-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nav-mega-menu a.nav-mega-cat {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-family: 'Saira', 'Segoe UI', sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #374151;
+}
+
+.nav-mega-menu a.nav-mega-cat .cat-pill-ico-box {
+    width: 22px;
+    height: 18px;
+    border-radius: 3px;
+    background: #1877f2;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+}
+
+.nav-mega-children {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-left: 30px;
+}
+
+.nav-mega-menu a.nav-mega-sub {
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 12.5px;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nav-mega-menu a.nav-mega-sub:hover {
+    color: #0076a3;
+    background: #f8fafc;
+}
+
 .header-contact-v2 {
     display: flex;
     align-items: center;
@@ -841,4 +1072,125 @@ nav.header-nav-links,
         gap: 12px;
         padding: 10px 0;
     }
+}
+
+/* Deposit Method Drawer */
+.deposit-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 2400;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.deposit-drawer-backdrop.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.deposit-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 390px;
+    max-width: calc(100vw - 24px);
+    height: 100vh;
+    background: #ffffff;
+    z-index: 2500;
+    box-shadow: -8px 0 28px rgba(15, 23, 42, 0.16);
+    transform: translateX(110%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+}
+
+.deposit-drawer.active {
+    transform: translateX(0);
+}
+
+.deposit-drawer-close {
+    position: absolute;
+    top: 14px;
+    left: -17px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: #ffffff;
+    color: #4b5563;
+    font-size: 22px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.deposit-drawer-close:hover {
+    background: #f3f4f6;
+    color: #111827;
+}
+
+.deposit-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 18px 20px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #0077a3;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.deposit-drawer-header i {
+    font-size: 19px;
+}
+
+.deposit-drawer-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.deposit-drawer-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px;
+    border-bottom: 1px solid #e5e7eb;
+    text-decoration: none;
+    color: #4b5563;
+    font-size: 15px;
+    font-weight: 500;
+    transition: background-color 0.18s ease;
+}
+
+.deposit-drawer-item:hover {
+    background-color: #f8fafc;
+}
+
+.deposit-drawer-item-bank .deposit-method-label {
+    color: #1d6fd6;
+}
+
+.deposit-method-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.deposit-ico-bank {
+    background-color: #142f40;
+}
+
+.deposit-ico-crypto {
+    background-color: #40a98f;
 }

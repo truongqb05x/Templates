@@ -1,0 +1,260 @@
+{% extends "demos/shopaccount/layout/base.html" %}
+
+{% block title %}{{ prod.name }} — Clonegiare.shop{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/demos/shopaccount/css/pages/product-detail.css" />
+{% endblock %}
+
+{% block content %}
+<div class="pd-wrap">
+  <!-- Product Summary Card -->
+  <div class="pd-summary-card">
+    <h1 class="pd-title">
+      <span class="cat-pill-ico-box"><i class="{{ prod.icon }}"></i></span>
+      <span>{{ prod.name.upper() }}</span>
+    </h1>
+
+    <div style="margin-bottom:14px;">
+      <span class="prod-stock-badge">Kho hàng: {{ prod.stock }}</span>
+    </div>
+
+    <div class="pd-price">{{ prod.price_display }}</div>
+    <p class="pd-desc">{{ prod.description }}</p>
+
+    <div class="pd-share-row">
+      <span>Share:</span>
+      <a href="javascript:void(0)" class="pd-share-ico" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+      <a href="javascript:void(0)" class="pd-share-ico" aria-label="X"><i class="fab fa-twitter"></i></a>
+      <a href="javascript:void(0)" class="pd-share-ico" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+      <a href="javascript:void(0)" class="pd-share-ico" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+    </div>
+
+    <div class="pd-actions-row">
+      {% if prod.stock > 0 %}
+      <button type="button" class="pd-btn-buy" onclick="openPdBuyModal()">
+        <i class="fas fa-shopping-cart"></i> MUA NGAY
+      </button>
+      {% else %}
+      <button type="button" class="pd-btn-buy" disabled style="background:#9ca3af;cursor:not-allowed;">
+        HẾT HÀNG
+      </button>
+      {% endif %}
+      <a href="/demo/shopaccount" class="pd-btn-back">&larr; QUAY LẠI</a>
+    </div>
+  </div>
+
+  <!-- Tabs Bar -->
+  <div class="pd-tabs-bar">
+    <button type="button" class="pd-tab-btn active" onclick="switchPdTab('tab-detail', this)">CHI TIẾT</button>
+    <span class="pd-tab-sep">|</span>
+    <button type="button" class="pd-tab-btn" onclick="switchPdTab('tab-api', this)">TÍCH HỢP API</button>
+    <span class="pd-tab-sep">|</span>
+    <button type="button" class="pd-tab-btn" onclick="switchPdTab('tab-aff', this)">TIẾP THỊ LIÊN KẾT</button>
+  </div>
+
+  <!-- Tab 1: CHI TIẾT -->
+  <div id="tab-detail" class="pd-panel-card active">
+    <h3 class="pd-panel-heading">Thông tin chi tiết sản phẩm</h3>
+    <ul class="pd-detail-list">
+      <li><strong>Danh mục:</strong> {{ prod.category_name }}</li>
+      <li><strong>Tên sản phẩm:</strong> {{ prod.name }}</li>
+      <li><strong>Định dạng bàn giao:</strong> {{ prod.description }}</li>
+      <li><strong>Số lượng còn trong kho:</strong> {{ prod.stock }} tài khoản</li>
+      <li><strong>Chính sách:</strong> Kiểm tra live 100% trước khi xuất file, hỗ trợ đăng nhập qua Cookie / 2FA an toàn.</li>
+    </ul>
+  </div>
+
+  <!-- Tab 2: TÍCH HỢP API -->
+  <div id="tab-api" class="pd-panel-card">
+    <div class="pd-api-row">
+      <div class="pd-api-label">API Key:</div>
+      <div class="pd-api-key-wrap">
+        <code id="pdApiKeyText" class="pd-api-key">{{ api_key }}</code>
+        <button type="button" class="pd-btn-refresh" onclick="regeneratePdApiKey()" title="Đổi API Key">
+          <i class="fas fa-sync-alt"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="pd-api-row">
+      <div class="pd-api-label">Lấy chi tiết sản phẩm</div>
+      <div class="pd-input-group">
+        <span class="pd-method-tag">GET</span>
+        <input type="text" id="pdGetUrl" class="pd-url-input" readonly value="{{ base_url }}demo/shopaccount/api/products?id={{ prod.id }}" />
+        <button type="button" class="pd-copy-btn" onclick="copyPdField('pdGetUrl', this)">
+          <i class="far fa-copy"></i> Copy
+        </button>
+      </div>
+    </div>
+
+    <div class="pd-api-row">
+      <div class="pd-api-label">Mua hàng</div>
+      <div class="pd-input-group">
+        <span class="pd-method-tag">POST</span>
+        <input type="text" id="pdPostUrl" class="pd-url-input" readonly value="{{ base_url }}demo/shopaccount/api/purchase" />
+        <button type="button" class="pd-copy-btn" onclick="copyPdField('pdPostUrl', this)">
+          <i class="far fa-copy"></i> Copy
+        </button>
+      </div>
+    </div>
+
+    <div class="pd-api-row" style="align-items:flex-start;">
+      <div class="pd-api-label"></div>
+      <div class="pd-api-docs-body">
+        <div class="pd-formdata-block">
+          <div>form-data:</div>
+          <div><strong>action:</strong> buyProduct</div>
+          <div><strong>id:</strong> {{ prod.id }}</div>
+          <div><strong>amount:</strong> Số lượng cần mua</div>
+          <div><strong>coupon:</strong> Mã giảm giá nếu có</div>
+          <div><strong>api_key:</strong> <span id="pdApiKeyInline" style="color:#2563eb;">{{ api_key }}</span></div>
+        </div>
+
+        <div style="margin-top:12px;font-size:14px;color:#334155;">Response:</div>
+        <pre class="pd-json-box">{
+  "status": "success",
+  "msg": "Tạo đơn hàng thành công!",
+  "trans_id": "JF465f728224ce11",
+  "data": [
+    "1000040304952|GUTJXYIEPWLHCNDOMBRKVAQESZ|2FA..."
+  ]
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 3: TIẾP THỊ LIÊN KẾT -->
+  <div id="tab-aff" class="pd-panel-card">
+    <p style="font-size:14px;color:#475569;margin-bottom:20px;">
+      Chia sẻ liên kết sản phẩm dưới đây cho bạn bè của bạn, bạn sẽ nhận được hoa hồng khi bạn bè của bạn mua hàng thông qua liên kết phía dưới.
+    </p>
+
+    <div class="pd-api-row">
+      <div class="pd-api-label">Liên kết sản phẩm</div>
+      <div class="pd-input-group">
+        <input type="text" id="pdAffUrl" class="pd-url-input" readonly value="{{ base_url }}demo/shopaccount/product/{{ prod.slug }}?aff={{ aff_id }}" />
+        <button type="button" class="pd-copy-btn" onclick="copyPdField('pdAffUrl', this)">
+          <i class="far fa-copy"></i> Copy
+        </button>
+      </div>
+    </div>
+
+    <div class="pd-api-row">
+      <div class="pd-api-label">Tỷ lệ hoa hồng</div>
+      <div style="font-size:15px;font-weight:700;color:#2563eb;">5%</div>
+    </div>
+
+    <div style="text-align:center;margin-top:26px;">
+      <a href="/demo/shopaccount/profile" class="pd-btn-more">XEM THÊM</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block modals %}
+<div id="pdBuyModal" class="pd-modal-backdrop" onclick="if(event.target === this) closePdBuyModal()">
+  <div class="pd-modal-box">
+    <button type="button" class="pd-modal-close" onclick="closePdBuyModal()">&times;</button>
+    <h3 style="margin-bottom:6px;">Mua tài khoản</h3>
+    <p style="font-size:13.5px;color:#475569;margin-bottom:14px;">{{ prod.name }}</p>
+    <div class="pd-modal-row">
+      <span>Đơn giá:</span>
+      <strong style="color:#0076a3;">{{ prod.price_display }}</strong>
+    </div>
+    <div class="pd-modal-row">
+      <span>Số lượng:</span>
+      <input type="number" id="pdQtyInput" value="1" min="1" max="{{ prod.stock }}" style="width:80px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:6px;text-align:center;" oninput="updatePdTotal()" />
+    </div>
+    <div class="pd-modal-row">
+      <span>Tổng thanh toán:</span>
+      <strong id="pdTotalDisplay" style="color:#dc2626;font-size:16px;">{{ prod.price_display }}</strong>
+    </div>
+    <div id="pdBuyFeedback" style="display:none;margin:10px 0;padding:8px 12px;border-radius:6px;font-size:13px;"></div>
+    <button type="button" class="pd-btn-buy" id="pdConfirmBuyBtn" style="width:100%;margin-top:10px;" onclick="confirmPdBuy()">
+      XÁC NHẬN MUA HÀNG
+    </button>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const PD_UNIT_PRICE = {{ prod.price }};
+  const PD_PRODUCT_ID = {{ prod.id }};
+
+  function switchPdTab(panelId, btn) {
+    document.querySelectorAll('.pd-tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.pd-panel-card').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(panelId).classList.add('active');
+  }
+
+  function copyPdField(inputId, btn) {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    navigator.clipboard?.writeText(el.value);
+    const orig = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-check"></i> Đã chép';
+    setTimeout(() => { btn.innerHTML = orig; }, 1200);
+  }
+
+  function regeneratePdApiKey() {
+    const chars = 'abcdef0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    let key = '';
+    for (let i = 0; i < 40; i++) key += chars[Math.floor(Math.random() * chars.length)];
+    document.getElementById('pdApiKeyText').textContent = key;
+    document.getElementById('pdApiKeyInline').textContent = key;
+  }
+
+  function openPdBuyModal() {
+    document.getElementById('pdBuyFeedback').style.display = 'none';
+    document.getElementById('pdBuyModal').classList.add('open');
+  }
+
+  function closePdBuyModal() {
+    document.getElementById('pdBuyModal').classList.remove('open');
+  }
+
+  function updatePdTotal() {
+    const q = Math.max(1, Number(document.getElementById('pdQtyInput').value || 1));
+    document.getElementById('pdTotalDisplay').textContent = (PD_UNIT_PRICE * q).toLocaleString('vi-VN') + 'đ';
+  }
+
+  async function confirmPdBuy() {
+    const q = Math.max(1, Number(document.getElementById('pdQtyInput').value || 1));
+    const btn = document.getElementById('pdConfirmBuyBtn');
+    const fb = document.getElementById('pdBuyFeedback');
+    btn.disabled = true;
+    btn.textContent = 'Đang xử lý...';
+    fb.style.display = 'none';
+
+    try {
+      const res = await fetch('/demo/shopaccount/api/purchase', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product_id: PD_PRODUCT_ID, quantity: q })
+      });
+      const data = await res.json();
+      btn.disabled = false;
+      btn.textContent = 'XÁC NHẬN MUA HÀNG';
+
+      if (res.status === 401) {
+        window.location.href = '/demo/shopaccount/login';
+        return;
+      }
+      if (!res.ok || !data.success) {
+        fb.style.display = 'block';
+        fb.style.background = '#fef2f2';
+        fb.style.color = '#dc2626';
+        fb.textContent = data.message || 'Không thể mua hàng.';
+        return;
+      }
+      window.location.href = `/demo/shopaccount/order/${data.order_code}`;
+    } catch {
+      btn.disabled = false;
+      btn.textContent = 'XÁC NHẬN MUA HÀNG';
+    }
+  }
+</script>
+{% endblock %}

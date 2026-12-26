@@ -5,47 +5,6 @@ let isFirstLoad = true;
 let currentUser = null;
 let purchasedAccounts = [];
 
-function showNotify(type, title, message, duration = 2000) {
-    const modal = document.getElementById('notifyModal');
-    const icon = document.getElementById('modalIcon');
-    const titleEl = document.getElementById('modalTitle');
-    const messageEl = document.getElementById('modalMessage');
-    const loader = document.getElementById('loaderBar');
-
-    // Reset loader
-    loader.style.transition = 'none';
-    loader.style.width = '0%';
-
-    // Set content
-    titleEl.innerText = title;
-    messageEl.innerText = message;
-
-    if (type === 'success') {
-        icon.className = 'modal-icon icon-success';
-        icon.innerHTML = '<i class="fas fa-check"></i>';
-        loader.style.background = 'var(--secondary-color)';
-    } else {
-        icon.className = 'modal-icon icon-error';
-        icon.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
-        loader.style.background = '#ef4444';
-    }
-
-    modal.classList.add('active');
-
-    // Start loader
-    setTimeout(() => {
-        loader.style.transition = `width ${duration}ms linear`;
-        loader.style.width = '100%';
-    }, 50);
-
-    return new Promise(resolve => {
-        setTimeout(() => {
-            modal.classList.remove('active');
-            resolve();
-        }, duration + 300);
-    });
-}
-
 async function checkAuth() {
     try {
         const response = await fetch('/demo/shopaccount/api/user/status?t=' + Date.now());
@@ -249,7 +208,9 @@ async function renderProducts(path = window.location.pathname) {
                         ${catProducts.map(p => `
                             <article class="product-row-v2" data-name="${(p.name + ' ' + p.description).toLowerCase()}">
                                 <div class="prod-row-left">
-                                    <h3 class="prod-row-title">${p.name.toUpperCase()}</h3>
+                                    <h3 class="prod-row-title">
+                                        <a href="/demo/shopaccount/product/${p.slug || p.id}" class="prod-row-title-link">${p.name.toUpperCase()}</a>
+                                    </h3>
                                     <p class="prod-row-desc">&raquo; ${p.description}</p>
                                     <div class="prod-row-badges">
                                         <span class="prod-stock-badge">Kho hàng: ${p.stock}</span>
@@ -624,3 +585,41 @@ function toggleMiscMenu(event) {
     document.getElementById('userDropdown').classList.remove('active');
     document.getElementById('toolsDropdown').classList.remove('active');
 }
+
+async function loadPublicActivity() {
+    const ordersEl = document.getElementById('recentOrdersFeed');
+    const depositsEl = document.getElementById('recentDepositsFeed');
+    if (!ordersEl || !depositsEl) return;
+    try {
+        const res = await fetch('/demo/shopaccount/api/public-activity');
+        const data = await res.json();
+        if (Array.isArray(data.orders)) {
+            ordersEl.innerHTML = data.orders.map(o => `
+                <div class="shop-activity-row">
+                    <div class="act-text">
+                        <span class="act-guest">${o.guest}</span>
+                        mua <span class="act-qty">${o.qty}</span>
+                        <span class="act-prod">${o.product}</span>
+                        với giá <span class="act-price">${o.price}</span>
+                    </div>
+                    <span class="act-time-pill">${o.time_ago}</span>
+                </div>
+            `).join('');
+        }
+        if (Array.isArray(data.deposits)) {
+            depositsEl.innerHTML = data.deposits.map(d => `
+                <div class="shop-activity-row">
+                    <div class="act-text">
+                        <span class="act-guest">${d.guest}</span>
+                        thực hiện nạp <span class="act-price">${d.amount}</span>
+                        bằng <span class="act-qty">${d.method}</span>
+                        thực nhận <span class="act-price">${d.amount}</span>
+                    </div>
+                    <span class="act-time-pill">${d.time_ago}</span>
+                </div>
+            `).join('');
+        }
+    } catch {}
+}
+
+document.addEventListener('DOMContentLoaded', loadPublicActivity);

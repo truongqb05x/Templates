@@ -231,6 +231,7 @@ class ShopProduct(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     category_id: Mapped[int] = mapped_column(ForeignKey("shop_categories.id", ondelete="CASCADE"), nullable=False, index=True)
+    slug: Mapped[str | None] = mapped_column(String(220), unique=True, nullable=True, index=True)
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     description: Mapped[str] = mapped_column(Text, default="")
     price: Mapped[int] = mapped_column(Integer, nullable=False)

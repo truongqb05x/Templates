@@ -86,7 +86,7 @@ def support():
 @shopaccount_bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "GET":
-        return render_template("demos/shopaccount/pages/login.html")
+        return render_template("demos/shopaccount/pages/login.html", initial_tab="login")
 
     data = request.get_json(silent=True) or request.form or {}
     username = (data.get("username") or "").strip()
@@ -109,8 +109,10 @@ def login():
         return jsonify({"success": True, "message": "Đăng nhập thành công!", "redirect": "/demo/shopaccount"})
 
 
-@shopaccount_bp.route("/register", methods=["POST"])
+@shopaccount_bp.route("/register", methods=["GET", "POST"])
 def register():
+    if request.method == "GET":
+        return render_template("demos/shopaccount/pages/login.html", initial_tab="register")
     data = request.get_json(silent=True) or {}
     username = (data.get("username") or "").strip()
     email = (data.get("email") or "").strip().lower()
@@ -134,6 +136,11 @@ def register():
         session["shop_user_id"] = user.id
         _log_activity(db, user.id, "Đăng ký tài khoản mới (tặng 1.000.000đ trải nghiệm demo)")
         return jsonify({"success": True, "message": "Đăng ký thành công!", "redirect": "/demo/shopaccount"}), 201
+
+
+@shopaccount_bp.route("/forgot-password", methods=["GET"])
+def forgot_password():
+    return render_template("demos/shopaccount/pages/login.html", initial_tab="forgot")
 
 
 @shopaccount_bp.route("/logout")
@@ -168,6 +175,48 @@ def order_details(order_code):
     if not session.get("shop_user_id"):
         return redirect("/demo/shopaccount/login")
     return render_template("demos/shopaccount/pages/order-details.html")
+
+
+@shopaccount_bp.route("/product/<slug_or_id>")
+def product_detail(slug_or_id: str):
+    from flask import abort
+    with get_db() as db:
+        if slug_or_id.isdigit():
+            prod = db.get(ShopProduct, int(slug_or_id))
+            if not prod or prod.status != "active":
+                abort(404)
+            if prod.slug:
+                return redirect(f"/demo/shopaccount/product/{prod.slug}", code=301)
+        else:
+            prod = db.query(ShopProduct).filter(ShopProduct.slug == slug_or_id, ShopProduct.status == "active").first()
+            if not prod:
+                abort(404)
+        stock = (
+            db.query(ShopAccount)
+            .filter(ShopAccount.product_id == prod.id, ShopAccount.status == "live")
+            .count()
+        )
+        u = _get_shop_user(db)
+        aff_id = u.id if u else 140
+        api_key = "83a176cd136bb1b1223004b059e9ce76QqeJ7YnZOaThgfAvIsibVzF951PdWp6X"
+        prod_ctx = {
+            "id": prod.id,
+            "slug": prod.slug or str(prod.id),
+            "name": prod.name,
+            "description": prod.description,
+            "price": prod.price,
+            "price_display": f"{prod.price:,}".replace(",", ".") + "đ",
+            "stock": stock,
+            "category_name": prod.category.name if prod.category else "Tài khoản",
+            "icon": prod.category.icon if prod.category else "fab fa-facebook-f",
+        }
+    return render_template(
+        "demos/shopaccount/pages/product-detail.html",
+        prod=prod_ctx,
+        api_key=api_key,
+        aff_id=aff_id,
+        base_url=request.host_url,
+    )
 
 
 # ================= STOREFRONT JSON APIS =================
@@ -277,6 +326,7 @@ def api_products():
             result.append(
                 {
                     "id": p.id,
+                    "slug": p.slug or str(p.id),
                     "category_id": p.category_id,
                     "category_name": p.category.name if p.category else "",
                     "name": p.name,
@@ -478,6 +528,64 @@ def api_bank_active():
                 },
             }
         )
+
+
+@shopaccount_bp.get("/api/public-activity")
+def api_public_activity():
+    def _time_ago(dt: datetime) -> str:
+        now = datetime.now(timezone.utc)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        mins = max(1, int((now - dt).total_seconds() // 60))
+        if mins < 60:
+            return f"{mins} phút trước"
+        hours = mins // 60
+        if hours < 24:
+            return f"{hours} tiếng trước"
+        return f"{hours // 24} ngày trước"
+
+    with get_db() as db:
+        order_rows = db.query(ShopOrder).order_by(ShopOrder.id.desc()).limit(10).all()
+        dep_rows = db.query(ShopDeposit).filter(ShopDeposit.amount > 0).order_by(ShopDeposit.id.desc()).limit(10).all()
+
+        orders_out = [
+            {
+                "guest": "...{khách}",
+                "qty": o.quantity,
+                "product": o.product_name,
+                "price": f"{o.total_amount:,}".replace(",", ".") + "đ",
+                "time_ago": _time_ago(o.created_at),
+            }
+            for o in order_rows
+        ]
+        deposits_out = [
+            {
+                "guest": "...{khách}",
+                "amount": f"{d.amount:,}".replace(",", ".") + "đ",
+                "method": "ACB" if d.method == "bank" else d.method.upper(),
+                "time_ago": _time_ago(d.created_at),
+            }
+            for d in dep_rows
+        ]
+
+        if not orders_out:
+            orders_out = [
+                {"guest": "...{khách}", "qty": 5, "product": "Via Việt Cổ 2018-2020 (XMDT + 2FA)", "price": "225.000đ", "time_ago": "4 phút trước"},
+                {"guest": "...{khách}", "qty": 10, "product": "Clone Việt New Full Cookie + 2FA", "price": "80.000đ", "time_ago": "11 phút trước"},
+                {"guest": "...{khách}", "qty": 2, "product": "BM350 New Chưa Tạo TKQC", "price": "190.000đ", "time_ago": "18 phút trước"},
+                {"guest": "...{khách}", "qty": 1, "product": "Via Phi Kháng 902 Limit 5M8", "price": "120.000đ", "time_ago": "25 phút trước"},
+                {"guest": "...{khách}", "qty": 3, "product": "Clone Ngoại IP US Có Avatar", "price": "36.000đ", "time_ago": "32 phút trước"},
+            ]
+        if not deposits_out:
+            deposits_out = [
+                {"guest": "...{khách}", "amount": "50.000đ", "method": "ACB", "time_ago": "3 tiếng trước"},
+                {"guest": "...{khách}", "amount": "100.000đ", "method": "VCB", "time_ago": "5 tiếng trước"},
+                {"guest": "...{khách}", "amount": "200.000đ", "method": "ACB", "time_ago": "6 tiếng trước"},
+                {"guest": "...{khách}", "amount": "500.000đ", "method": "MOMO", "time_ago": "8 tiếng trước"},
+                {"guest": "...{khách}", "amount": "150.000đ", "method": "ACB", "time_ago": "9 tiếng trước"},
+            ]
+
+        return jsonify({"orders": orders_out, "deposits": deposits_out})
 
 
 @shopaccount_bp.get("/api/deposits")

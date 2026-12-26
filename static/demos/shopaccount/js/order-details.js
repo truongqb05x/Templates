@@ -91,12 +91,12 @@
                     renderOrderInfo();
                     renderOrderItems();
                 } else {
-                    alert('Không tìm thấy đơn hàng hoặc bạn không có quyền truy cập.');
+                    await showNotify('error', 'Failure!', 'Không tìm thấy đơn hàng hoặc bạn không có quyền truy cập.');
                     window.location.href = '/demo/shopaccount/history';
                 }
             } catch (error) {
                 console.error('Error loading order details:', error);
-                alert('Lỗi kết nối server.');
+                showNotify('error', 'Failure!', 'Lỗi kết nối server.');
             }
         }
 
@@ -226,7 +226,7 @@
                 renderOrderItems(filtered);
             } catch (e) {
                 console.error('Search error:', e);
-                alert('Có lỗi xảy ra khi tìm kiếm: ' + e.message);
+                showNotify('error', 'Failure!', 'Có lỗi xảy ra khi tìm kiếm: ' + e.message);
             }
         }
 
@@ -260,10 +260,9 @@
             URL.revokeObjectURL(url);
         };
 
-        document.querySelector('.btn-delete').onclick = function () {
+        document.querySelector('.btn-delete').onclick = async function () {
             if (confirm("Bạn có chắc chắn muốn xóa đơn hàng này? (Chỉ xóa hiển thị)")) {
-                // Implement delete logic if needed, currently just redirect
-                alert("Đã xóa đơn hàng (demo)");
+                await showNotify('success', 'Success!', 'Đã xóa đơn hàng (demo)', 1500);
                 window.location.href = '/demo/shopaccount/history';
             }
         };

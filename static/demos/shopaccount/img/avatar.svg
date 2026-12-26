@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <rect width="120" height="120" rx="60" fill="#9e735c"/>
+  <!-- Outer helmet -->
+  <path d="M60 14c-21 0-34 15-34 38v22c0 16 14 31 34 34 20-3 34-18 34-34V52c0-23-13-38-34-38z" fill="#b91c1c" stroke="#450a0a" stroke-width="2.5"/>
+  <!-- Top crown shading -->
+  <path d="M46 16l4 18h20l4-18c-4-1.3-9-2-14-2s-10 .7-14 2z" fill="#991b1b"/>
+  <!-- Gold faceplate -->
+  <path d="M36 42l8-11h32l8 11-3 22-8 23c-3 4-7 6-13 6s-10-2-13-6l-8-23-3-22z" fill="#f3d27a" stroke="#450a0a" stroke-width="2"/>
+  <!-- Brow & forehead crease -->
+  <path d="M42 40l18 6 18-6" fill="none" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Cheek & jaw lines -->
+  <path d="M39 64l11 4v14l-7-3-4-15z" fill="#d4a74a"/>
+  <path d="M81 64l-11 4v14l7-3 4-15z" fill="#d4a74a"/>
+  <!-- Glowing eyes -->
+  <path d="M39 51l16 4-4 6-11-3-1-7z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M42 53l10 2.5-2 3-7-1.8-1-3.7z" fill="#e0f2fe"/>
+  <path d="M81 51l-16 4 4 6 11-3 1-7z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M78 53l-10 2.5 2 3 7-1.8 1-3.7z" fill="#e0f2fe"/>
+  <!-- Chin & mouth slit -->
+  <path d="M49 78h22" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M51 87h18l-3 5H54l-3-5z" fill="#b91c1c" stroke="#450a0a" stroke-width="1.5"/>
+</svg>
