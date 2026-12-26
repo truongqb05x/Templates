@@ -1,99 +1,21 @@
-:root {
-            --primary-color: #1877F2;
-            --secondary-color: #42B72A;
-            --dark-sidebar: #1C1E21;
-            --light-bg: #F0F2F5;
-            --text-color: #050505;
-            --gray-color: #65676B;
-            --border-color: #DADDE1;
-            --card-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-            --transition: all 0.3s ease;
-        }
+/* Sidebar Styles */
+        
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+        
 
-        body {
-            background-color: var(--light-bg);
-            color: var(--text-color);
-            display: flex;
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
+        
 
-        /* Sidebar Styles */
-        .sidebar {
-            width: 260px;
-            background-color: var(--dark-sidebar);
-            color: white;
-            display: flex;
-            flex-direction: column;
-            transition: var(--transition);
-            z-index: 1000;
-            overflow: hidden;
-            flex-shrink: 0;
-        }
+        
 
-        .sidebar-header {
-            padding: 20px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
+        
 
-        .admin-logo {
-            font-size: 20px;
-            font-weight: 800;
-            color: var(--primary-color);
-        }
+        
 
-        .admin-logo span {
-            color: white;
-        }
+        
 
-        .sidebar-menu {
-            flex: 1;
-            padding: 20px 0;
-            overflow-y: auto;
-        }
+        
 
-        .menu-label {
-            padding: 10px 25px;
-            font-size: 11px;
-            text-transform: uppercase;
-            font-weight: 700;
-            color: #8A8D91;
-            letter-spacing: 1px;
-        }
-
-        .menu-item-wrapper {
-            margin-bottom: 2px;
-        }
-
-        .menu-item {
-            display: flex;
-            align-items: center;
-            padding: 12px 25px;
-            color: #B0B3B8;
-            font-size: 14px;
-            font-weight: 500;
-            transition: var(--transition);
-            cursor: pointer;
-            gap: 12px;
-            text-decoration: none;
-            position: relative;
-        }
-
-        .menu-item:hover,
-        .menu-item.active {
-            color: white;
-            background-color: rgba(255, 255, 255, 0.05);
-        }
+        
 
         .menu-item.active::before {
             content: '';
@@ -105,46 +27,19 @@
             background-color: var(--primary-color);
         }
 
-        .has-submenu {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
+        
 
-        .chevron {
-            font-size: 10px;
-            transition: transform 0.3s ease;
-        }
+        
 
-        .menu-item-wrapper.active .chevron {
-            transform: rotate(90deg);
-        }
+        
 
-        .submenu {
-            display: none;
-            list-style: none;
-            background-color: rgba(0, 0, 0, 0.2);
-            padding: 5px 0;
-        }
+        
 
-        .menu-item-wrapper.active .submenu {
-            display: block;
-        }
+        
 
-        .submenu-item {
-            display: block;
-            padding: 10px 45px;
-            color: #8A8D91;
-            font-size: 13px;
-            text-decoration: none;
-            transition: var(--transition);
-        }
+        
 
-        .submenu-item:hover,
-        .submenu-item.active {
-            color: white;
-            background-color: rgba(255, 255, 255, 0.05);
-        }
+        
 
         .submenu-item.active {
             color: var(--primary-color);
@@ -152,66 +47,21 @@
         }
 
         /* Main Content Styles */
-        .main-content {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
-        }
+        
 
-        .topbar {
-            height: 60px;
-            background: white;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 25px;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
-            flex-shrink: 0;
-        }
+        
 
-        .topbar-left {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
+        
 
-        .toggle-btn {
-            cursor: pointer;
-            font-size: 18px;
-            color: var(--gray-color);
-        }
+        
 
-        .topbar-right {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
+        
 
-        .admin-profile {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+        
 
-        .admin-avatar {
-            width: 32px;
-            height: 32px;
-            background-color: var(--primary-color);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: 700;
-            font-size: 12px;
-        }
+        
 
-        .dashboard-container {
-            padding: 25px;
-            overflow-y: auto;
-            flex: 1;
-        }
+        
 
         .page-header {
             display: flex;

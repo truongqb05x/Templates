@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}Clonegiare.shop - Shop Bán Acc Facebook, Via, Clone, BM{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}Hệ thống cung cấp tài khoản Facebook, Via cổ, Clone, Fanpage, BM quảng cáo uy tín, chất lượng.{% endblock %}" />
-  <link rel="shortcut icon" href="/static/demos/shopaccount/img/logo.png" type="image/x-icon" />
+  <title>{% block title %}{{ shop_cfg.site_title }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ shop_cfg.site_description }}{% endblock %}" />
+  <link rel="shortcut icon" href="{{ shop_cfg.favicon_url or '/static/demos/shopaccount/img/logo.png' }}" type="image/x-icon" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Saira:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/demos/shopaccount/css/layout.css?v=20261226f" />
@@ -16,7 +16,7 @@
     <div class="site-topbar">
       <div class="container topbar-container">
         <div class="topbar-left">
-          Chào mừng bạn đến với website CLONEGIARE.SHOP
+          {{ shop_cfg.topbar_welcome }}
         </div>
         <div class="topbar-center">
           <div class="topbar-dd-wrap">
@@ -52,8 +52,12 @@
     <div class="header-main-row">
       <div class="container header-main-inner">
         <a href="/demo/shopaccount" class="logo-brand-v2">
-          <span class="logo-brand-title">Clonegiare.shop</span>
-          <span class="logo-brand-sub">clone facebook</span>
+          {% if shop_cfg.logo_url %}
+            <img src="{{ shop_cfg.logo_url }}" alt="{{ shop_cfg.site_name }}" style="max-height:42px;width:auto;object-fit:contain;" />
+          {% else %}
+            <span class="logo-brand-title">{{ shop_cfg.site_name }}</span>
+            <span class="logo-brand-sub">{{ shop_cfg.site_tagline }}</span>
+          {% endif %}
         </a>
 
         <form class="header-search-v2" onsubmit="handleHeaderSearch(event)">
@@ -62,7 +66,7 @@
         </form>
 
         <div class="header-right-v2">
-          <a href="/demo/shopaccount/history" class="hdr-circle-btn" title="Đơn hàng của tôi">
+          <a href="/demo/shopaccount/product-orders/" class="hdr-circle-btn" title="Đơn hàng của tôi">
             <i class="fas fa-shopping-cart"></i>
           </a>
           <a href="/demo/shopaccount#products" class="hdr-circle-btn" title="Sản phẩm nổi bật">
@@ -82,13 +86,6 @@
                 <span class="user-meta-name" id="headerUserName">Login</span>
                 <span class="user-meta-balance" id="headerUserBalance" style="display: none;"></span>
               </div>
-            </div>
-            <div class="user-dropdown" id="userDropdown">
-              <a href="/demo/shopaccount/profile"><i class="fas fa-user-circle"></i> Hồ sơ cá nhân</a>
-              <a href="/demo/shopaccount/history"><i class="fas fa-history"></i> Lịch sử đơn hàng</a>
-              <a href="/demo/shopaccount/deposit"><i class="fas fa-wallet"></i> Nạp tiền</a>
-              <div class="divider"></div>
-              <a href="/demo/shopaccount/logout"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
             </div>
           </div>
 
@@ -122,7 +119,7 @@
           <div class="nav-dropdown-v2">
             <a href="/demo/shopaccount/history" class="nav-dropdown-trigger">Lịch sử <i class="fas fa-chevron-down"></i></a>
             <div class="nav-dropdown-menu">
-              <a href="/demo/shopaccount/history?tab=order-history">Lịch sử đơn hàng</a>
+              <a href="/demo/shopaccount/product-orders/">Lịch sử đơn hàng</a>
               <a href="/demo/shopaccount/history?tab=activity-log">Nhật ký hoạt động</a>
               <a href="/demo/shopaccount/history?tab=balance-history">Biến động số dư</a>
             </div>
@@ -144,14 +141,14 @@
             <span class="hdr-contact-ico"><i class="fas fa-phone-alt"></i></span>
             <div>
               <small>Hotline</small>
-              <strong>0944679111</strong>
+              <strong>{{ shop_cfg.hotline }}</strong>
             </div>
           </div>
           <div class="hdr-contact-item">
             <span class="hdr-contact-ico"><i class="fas fa-envelope"></i></span>
             <div>
               <small>Email</small>
-              <strong>support@clonegiare.shop</strong>
+              <strong>{{ shop_cfg.email }}</strong>
             </div>
           </div>
         </div>
@@ -167,18 +164,22 @@
     <div class="container shop-footer-grid">
       <div class="shop-footer-col">
         <a href="/demo/shopaccount" class="logo-brand-v2" style="display:inline-flex;margin-bottom:14px;">
-          <span class="logo-brand-title">Clonegiare.shop</span>
-          <span class="logo-brand-sub">clone facebook</span>
+          {% if shop_cfg.logo_url %}
+            <img src="{{ shop_cfg.logo_url }}" alt="{{ shop_cfg.site_name }}" style="max-height:40px;width:auto;object-fit:contain;" />
+          {% else %}
+            <span class="logo-brand-title">{{ shop_cfg.site_name }}</span>
+            <span class="logo-brand-sub">{{ shop_cfg.site_tagline }}</span>
+          {% endif %}
         </a>
-        <p class="shop-footer-desc">Hệ thống bán nguyên liệu ADS tự động, uy tín, giá rẻ...</p>
+        <p class="shop-footer-desc">{{ shop_cfg.site_description }}</p>
       </div>
 
       <div class="shop-footer-col">
         <h4 class="shop-footer-heading">Liên hệ</h4>
         <ul class="shop-footer-contact">
-          <li><i class="fas fa-envelope"></i> <span>support@clonegiare.shop</span></li>
-          <li><i class="fas fa-phone-alt"></i> <span>0944679111</span></li>
-          <li><i class="fas fa-map-marker-alt"></i> <span>Hà Nội, Việt Nam</span></li>
+          <li><i class="fas fa-envelope"></i> <span>{{ shop_cfg.email }}</span></li>
+          <li><i class="fas fa-phone-alt"></i> <span>{{ shop_cfg.hotline }}</span></li>
+          <li><i class="fas fa-map-marker-alt"></i> <span>{{ shop_cfg.address }}</span></li>
         </ul>
       </div>
 
@@ -195,8 +196,8 @@
 
     <div class="shop-footer-bottom">
       <div class="container shop-footer-bottom-inner">
-        <span>&copy; All Copyrights Reserved by <a href="https://vuclone.com/#" target="_blank" rel="noopener noreferrer" style="color:#ffffff;font-weight:700;text-decoration:underline;">VUCLONE</a></span>
-        <a href="https://zalo.me/0944679111" target="_blank" rel="noopener noreferrer" class="shop-zalo-float" aria-label="Chat hỗ trợ Zalo">
+        <span>&copy; All Copyrights Reserved by <a href="{{ shop_cfg.copyright_url or '#' }}" target="_blank" rel="noopener noreferrer" style="color:#ffffff;font-weight:700;text-decoration:underline;">{{ shop_cfg.copyright_name }}</a></span>
+        <a href="{{ shop_cfg.zalo_url }}" target="_blank" rel="noopener noreferrer" class="shop-zalo-float" aria-label="Chat hỗ trợ Zalo">
           <span class="shop-zalo-pill">Chat hỗ trợ</span>
           <span class="shop-zalo-circle">
             <span class="zalo-flip-inner">
@@ -239,15 +240,8 @@
     window.shopUserLoggedIn = false;
 
     function toggleUserMenu(event) {
-      event.stopPropagation();
-      if (!window.shopUserLoggedIn) {
-        window.location.href = '/demo/shopaccount/login';
-        return;
-      }
-      const ud = document.getElementById('userDropdown');
-      if (ud) ud.classList.toggle('active');
-      document.getElementById('toolsDropdown')?.classList.remove('active');
-      document.getElementById('miscDropdown')?.classList.remove('active');
+      if (event) event.stopPropagation();
+      window.location.href = window.shopUserLoggedIn ? '/demo/shopaccount/profile' : '/demo/shopaccount/login';
     }
 
     function toggleToolsMenu(event) {

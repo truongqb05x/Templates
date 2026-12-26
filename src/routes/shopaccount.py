@@ -14,10 +14,45 @@ from src.db.models import (
     ShopOrder,
     ShopOrderItem,
     ShopProduct,
+    ShopSetting,
     ShopUser,
 )
 
 shopaccount_bp = Blueprint("shopaccount", __name__, url_prefix="/demo/shopaccount")
+
+DEFAULT_SHOP_SETTINGS = {
+    "site_name": "Clonegiare.shop",
+    "site_tagline": "clone facebook",
+    "site_title": "Clonegiare.shop - Shop Bán Acc Facebook, Via, Clone, BM",
+    "site_description": "Hệ thống bán nguyên liệu ADS tự động, uy tín, giá rẻ...",
+    "logo_url": "",
+    "favicon_url": "/static/demos/shopaccount/img/logo.png",
+    "topbar_welcome": "Chào mừng bạn đến với website CLONEGIARE.SHOP",
+    "hotline": "0944679111",
+    "email": "support@clonegiare.shop",
+    "address": "Hà Nội, Việt Nam",
+    "zalo_url": "https://zalo.me/0944679111",
+    "copyright_name": "VUCLONE",
+    "copyright_url": "https://vuclone.com/#",
+}
+
+
+def _load_shop_settings(db) -> dict[str, str]:
+    cfg = dict(DEFAULT_SHOP_SETTINGS)
+    try:
+        rows = db.query(ShopSetting).all()
+        for r in rows:
+            if r.key in cfg:
+                cfg[r.key] = r.value or ""
+    except Exception:
+        pass
+    return cfg
+
+
+@shopaccount_bp.context_processor
+def inject_shop_settings():
+    with get_db() as db:
+        return {"shop_cfg": _load_shop_settings(db)}
 
 
 def _get_shop_user(db):
@@ -68,9 +103,69 @@ def index(slug=None):
     return render_template("demos/shopaccount/pages/index.html", seo=seo_data)
 
 
+def _generate_api_key() -> str:
+    import secrets
+    return secrets.token_hex(24) + secrets.token_urlsafe(12)[:16]
+
+
+def _mask_api_key(key: str) -> str:
+    if not key or len(key) <= 10:
+        return key or ""
+    return key[:4] + ("*" * (len(key) - 8)) + key[-4:]
+
+
+def _ensure_user_api_key(db, user: ShopUser) -> str:
+    if not user.api_key:
+        user.api_key = _generate_api_key()
+        db.flush()
+    return user.api_key
+
+
+def _auth_by_api_key(db):
+    data = request.get_json(silent=True) or {}
+    key = (
+        request.args.get("api_key")
+        or request.form.get("api_key")
+        or data.get("api_key")
+        or ""
+    ).strip()
+    if not key:
+        return None, (jsonify({"status": "error", "msg": "Thiếu tham số api_key"}), 401)
+    user = db.query(ShopUser).filter(ShopUser.api_key == key).first()
+    if not user:
+        return None, (jsonify({"status": "error", "msg": "API Key không hợp lệ"}), 401)
+    if user.status == "banned":
+        return None, (jsonify({"status": "error", "msg": "Tài khoản đã bị khóa"}), 403)
+    wl_raw = (user.ip_whitelist or "").strip()
+    if wl_raw:
+        allowed = {line.strip() for line in wl_raw.splitlines() if line.strip()}
+        client_ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()
+        if client_ip not in allowed:
+            return None, (jsonify({"status": "error", "msg": f"IP {client_ip} không nằm trong danh sách Whitelist"}), 403)
+    return user, None
+
+
 @shopaccount_bp.route("/api")
 def api_page():
-    return render_template("demos/shopaccount/pages/api.html")
+    demo_fallback = "83a176cd136bb1b1223004b059e9ce76QqeJ7YnZOaThgfAvIsibVzF951PdWp6X"
+    with get_db() as db:
+        u = _get_shop_user(db)
+        if u:
+            key = _ensure_user_api_key(db, u)
+            ip_wl = u.ip_whitelist or ""
+            logged_in = True
+        else:
+            key = demo_fallback
+            ip_wl = ""
+            logged_in = False
+    return render_template(
+        "demos/shopaccount/pages/api.html",
+        api_key=key,
+        masked_api_key=_mask_api_key(key),
+        ip_whitelist=ip_wl,
+        base_url=request.host_url,
+        is_logged_in=logged_in,
+    )
 
 
 @shopaccount_bp.route("/blog")
@@ -130,6 +225,7 @@ def register():
             balance=1000000,
             role="user",
             status="active",
+            api_key=_generate_api_key(),
         )
         db.add(user)
         db.flush()
@@ -156,10 +252,21 @@ def profile():
     return render_template("demos/shopaccount/pages/profile.html")
 
 
+@shopaccount_bp.route("/product-orders/")
+@shopaccount_bp.route("/product-orders")
+def product_orders():
+    if not session.get("shop_user_id"):
+        return redirect("/demo/shopaccount/login")
+    return render_template("demos/shopaccount/pages/history.html")
+
+
 @shopaccount_bp.route("/history")
 def history():
     if not session.get("shop_user_id"):
         return redirect("/demo/shopaccount/login")
+    tab = request.args.get("tab")
+    if not tab or tab == "order-history":
+        return redirect("/demo/shopaccount/product-orders/", code=301)
     return render_template("demos/shopaccount/pages/history.html")
 
 
@@ -198,7 +305,7 @@ def product_detail(slug_or_id: str):
         )
         u = _get_shop_user(db)
         aff_id = u.id if u else 140
-        api_key = "83a176cd136bb1b1223004b059e9ce76QqeJ7YnZOaThgfAvIsibVzF951PdWp6X"
+        api_key = _ensure_user_api_key(db, u) if u else "83a176cd136bb1b1223004b059e9ce76QqeJ7YnZOaThgfAvIsibVzF951PdWp6X"
         prod_ctx = {
             "id": prod.id,
             "slug": prod.slug or str(prod.id),
@@ -246,6 +353,11 @@ def api_user_profile():
             return jsonify({"success": False, "message": "Chưa đăng nhập"}), 401
         total_orders = db.query(ShopOrder).filter(ShopOrder.user_id == u.id).count()
         total_spent = db.query(func.coalesce(func.sum(ShopOrder.total_amount), 0)).filter(ShopOrder.user_id == u.id).scalar()
+        total_deposited = (
+            db.query(func.coalesce(func.sum(ShopDeposit.amount), 0))
+            .filter(ShopDeposit.user_id == u.id, ShopDeposit.status == "completed")
+            .scalar()
+        )
         return jsonify(
             {
                 "success": True,
@@ -258,6 +370,7 @@ def api_user_profile():
                     "created_at": u.created_at.strftime("%d/%m/%Y"),
                     "total_orders": total_orders,
                     "total_spent": float(total_spent or 0),
+                    "total_deposited": float(total_deposited or 0),
                 },
             }
         )
@@ -267,13 +380,13 @@ def api_user_profile():
 def api_user_update_profile():
     data = request.get_json(silent=True) or {}
     email = (data.get("email") or "").strip().lower()
-    if not email:
-        return jsonify({"success": False, "message": "Email không hợp lệ."}), 400
     with get_db() as db:
         u = _require_shop_user(db)
         if not u:
             return jsonify({"success": False, "message": "Chưa đăng nhập"}), 401
-        u.email = email
+        if email:
+            u.email = email
+        _log_activity(db, u.id, "Cập nhật thông tin hồ sơ")
         return jsonify({"success": True, "message": "Đã cập nhật hồ sơ."})
 
 
@@ -638,6 +751,212 @@ def api_deposits_check():
         return jsonify({"success": True, "status": dep.status, "amount": float(dep.amount)})
 
 
+# ================= PUBLIC INTEGRATION API V1 =================
+@shopaccount_bp.post("/api/key/regenerate")
+def api_key_regenerate():
+    with get_db() as db:
+        u = _require_shop_user(db)
+        if not u:
+            return jsonify({"success": False, "message": "Vui lòng đăng nhập để đổi API Key."}), 401
+        u.api_key = _generate_api_key()
+        db.flush()
+        _log_activity(db, u.id, "Làm mới API Key")
+        return jsonify({
+            "success": True,
+            "api_key": u.api_key,
+            "masked_api_key": _mask_api_key(u.api_key),
+        })
+
+
+@shopaccount_bp.post("/api/key/whitelist")
+def api_key_whitelist():
+    data = request.get_json(silent=True) or {}
+    raw = (data.get("ip_whitelist") or "").strip()
+    cleaned = "\n".join(line.strip() for line in raw.splitlines() if line.strip())
+    with get_db() as db:
+        u = _require_shop_user(db)
+        if not u:
+            return jsonify({"success": False, "message": "Vui lòng đăng nhập để lưu IP Whitelist."}), 401
+        u.ip_whitelist = cleaned
+        db.flush()
+        _log_activity(db, u.id, "Cập nhật IP Whitelist API")
+        return jsonify({"success": True, "ip_whitelist": cleaned, "message": "Đã lưu danh sách IP Whitelist!"})
+
+
+@shopaccount_bp.get("/api/v1/profile")
+def api_v1_profile():
+    with get_db() as db:
+        u, err = _auth_by_api_key(db)
+        if err:
+            return err
+        return jsonify({
+            "status": "success",
+            "data": {
+                "id": u.id,
+                "username": u.username,
+                "email": u.email,
+                "balance": int(u.balance or 0),
+                "status": u.status,
+            },
+        })
+
+
+@shopaccount_bp.get("/api/v1/products")
+def api_v1_products():
+    with get_db() as db:
+        _, err = _auth_by_api_key(db)
+        if err:
+            return err
+        cats = db.query(ShopCategory).order_by(ShopCategory.id.asc()).all()
+        prods = db.query(ShopProduct).filter(ShopProduct.status == "active").order_by(ShopProduct.id.asc()).all()
+        stock_rows = (
+            db.query(ShopAccount.product_id, func.count(ShopAccount.id))
+            .filter(ShopAccount.status == "live")
+            .group_by(ShopAccount.product_id)
+            .all()
+        )
+        stock_map = dict(stock_rows)
+        cat_map = {c.id: {"id": c.id, "name": c.name, "slug": c.slug, "products": []} for c in cats}
+        for p in prods:
+            if p.category_id in cat_map:
+                cat_map[p.category_id]["products"].append({
+                    "id": p.id,
+                    "name": p.name,
+                    "slug": p.slug,
+                    "price": int(p.price),
+                    "stock": int(stock_map.get(p.id, 0)),
+                    "description": p.description,
+                })
+        return jsonify({"status": "success", "categories": list(cat_map.values())})
+
+
+@shopaccount_bp.get("/api/v1/product")
+def api_v1_product():
+    pid = request.args.get("id", type=int)
+    if not pid:
+        return jsonify({"status": "error", "msg": "Thiếu tham số id sản phẩm"}), 400
+    with get_db() as db:
+        _, err = _auth_by_api_key(db)
+        if err:
+            return err
+        p = db.get(ShopProduct, pid)
+        if not p or p.status != "active":
+            return jsonify({"status": "error", "msg": "Không tìm thấy sản phẩm"}), 404
+        stock = db.query(ShopAccount).filter(ShopAccount.product_id == p.id, ShopAccount.status == "live").count()
+        return jsonify({
+            "status": "success",
+            "data": {
+                "id": p.id,
+                "name": p.name,
+                "slug": p.slug,
+                "price": int(p.price),
+                "stock": int(stock),
+                "description": p.description,
+                "category": p.category.name if p.category else "",
+            },
+        })
+
+
+@shopaccount_bp.get("/api/v1/order")
+def api_v1_order():
+    trans_id = (request.args.get("trans_id") or "").strip()
+    if not trans_id:
+        return jsonify({"status": "error", "msg": "Thiếu tham số trans_id"}), 400
+    with get_db() as db:
+        u, err = _auth_by_api_key(db)
+        if err:
+            return err
+        order = db.query(ShopOrder).filter(ShopOrder.order_code == trans_id, ShopOrder.user_id == u.id).first()
+        if not order:
+            return jsonify({"status": "error", "msg": "Không tìm thấy đơn hàng"}), 404
+        return jsonify({
+            "status": "success",
+            "trans_id": order.order_code,
+            "product_name": order.product_name,
+            "quantity": int(order.quantity),
+            "total_amount": int(order.total_amount),
+            "created_at": order.created_at.isoformat(),
+            "data": [it.account_content for it in order.items],
+        })
+
+
+@shopaccount_bp.route("/api/v1/buy_product", methods=["GET", "POST"])
+def api_v1_buy_product():
+    import uuid
+    data = request.get_json(silent=True) or {}
+    action = (request.args.get("action") or request.form.get("action") or data.get("action") or "buyProduct").strip()
+    if action != "buyProduct":
+        return jsonify({"status": "error", "msg": "action phải là buyProduct"}), 400
+
+    raw_id = request.args.get("id") or request.form.get("id") or data.get("id")
+    raw_amount = request.args.get("amount") or request.form.get("amount") or data.get("amount")
+    try:
+        pid = int(raw_id)
+        amount = int(raw_amount)
+    except (TypeError, ValueError):
+        return jsonify({"status": "error", "msg": "id hoặc amount không hợp lệ"}), 400
+    if amount <= 0:
+        return jsonify({"status": "error", "msg": "Số lượng phải lớn hơn 0"}), 400
+
+    with get_db() as db:
+        u, err = _auth_by_api_key(db)
+        if err:
+            return err
+        p = db.get(ShopProduct, pid)
+        if not p or p.status != "active":
+            return jsonify({"status": "error", "msg": "Sản phẩm không tồn tại"}), 404
+        accounts = (
+            db.query(ShopAccount)
+            .filter(ShopAccount.product_id == p.id, ShopAccount.status == "live")
+            .limit(amount)
+            .all()
+        )
+        if len(accounts) < amount:
+            return jsonify({"status": "error", "msg": f"Kho chỉ còn {len(accounts)} tài khoản"}), 400
+        total = int(p.price) * amount
+        if int(u.balance or 0) < total:
+            return jsonify({"status": "error", "msg": "Số dư tài khoản không đủ"}), 400
+
+        before = int(u.balance or 0)
+        u.balance = before - total
+        order_code = f"JF{uuid.uuid4().hex[:14].upper()}"
+        order = ShopOrder(
+            order_code=order_code,
+            user_id=u.id,
+            product_id=p.id,
+            product_name=p.name,
+            quantity=amount,
+            total_amount=total,
+            note="Mua qua API",
+            status="completed",
+        )
+        db.add(order)
+        db.flush()
+
+        delivered = []
+        for acc in accounts:
+            acc.status = "sold"
+            delivered.append(acc.content)
+            db.add(ShopOrderItem(order_id=order.id, account_content=acc.content))
+
+        db.add(ShopBalanceHistory(
+            user_id=u.id,
+            type="purchase",
+            amount_before=before,
+            amount_change=-total,
+            amount_after=u.balance,
+            description=f"Mua qua API #{order_code}: {amount}x {p.name}",
+        ))
+        _log_activity(db, u.id, f"Mua qua API {amount}x {p.name} ({order_code})")
+
+        return jsonify({
+            "status": "success",
+            "msg": "Tạo đơn hàng thành công!",
+            "trans_id": order_code,
+            "data": delivered,
+        })
+
+
 # ================= SHOPACCOUNT ADMIN SUB-PAGES =================
 @shopaccount_bp.route("/admin/dashboard")
 @shopaccount_bp.route("/admin/products")
@@ -647,6 +966,485 @@ def api_deposits_check():
 @shopaccount_bp.route("/admin/users")
 @shopaccount_bp.route("/admin/banks")
 @shopaccount_bp.route("/admin/deposits")
+@shopaccount_bp.route("/admin/novery")
+@shopaccount_bp.route("/admin/settings")
 def admin_pages():
     page_name = request.path.rstrip("/").split("/")[-1]
-    return render_template(f"demos/shopaccount/admin/admin-{page_name}.html")
+    return render_template(f"demos/shopaccount/admin/admin-{page_name}.html", active_page=page_name)
+
+
+@shopaccount_bp.get("/admin/api/settings")
+def admin_api_get_settings():
+    with get_db() as db:
+        return jsonify({"success": True, "settings": _load_shop_settings(db)})
+
+
+@shopaccount_bp.post("/admin/api/settings")
+def admin_api_save_settings():
+    data = request.get_json(silent=True) or {}
+    with get_db() as db:
+        for key in DEFAULT_SHOP_SETTINGS:
+            if key in data:
+                val = str(data.get(key) or "").strip()
+                row = db.query(ShopSetting).filter(ShopSetting.key == key).first()
+                if row:
+                    row.value = val
+                else:
+                    db.add(ShopSetting(key=key, value=val))
+        _log_activity(db, session.get("shop_user_id"), "Cập nhật cài đặt hệ thống website")
+        return jsonify({"success": True, "settings": _load_shop_settings(db)})
+
+
+@shopaccount_bp.post("/admin/api/upload-image")
+def admin_api_upload_image():
+    from pathlib import Path
+    from werkzeug.utils import secure_filename
+
+    f = request.files.get("file")
+    kind = (request.form.get("kind") or "logo").strip().lower()
+    if kind not in {"logo", "favicon"}:
+        kind = "logo"
+    if not f or not f.filename:
+        return jsonify({"success": False, "error": "Chưa chọn tệp ảnh."}), 400
+
+    ext = Path(f.filename).suffix.lower()
+    if ext not in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".ico"}:
+        return jsonify({"success": False, "error": "Định dạng ảnh không hợp lệ."}), 400
+
+    upload_dir = Path("static/demos/shopaccount/img/uploads")
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    safe_name = f"{kind}_{int(datetime.now().timestamp())}{ext}"
+    save_path = upload_dir / secure_filename(safe_name)
+    f.save(str(save_path))
+    return jsonify({"success": True, "url": f"/static/demos/shopaccount/img/uploads/{save_path.name}"})
+
+
+@shopaccount_bp.get("/admin/api/stats")
+def admin_api_stats():
+    with get_db() as db:
+        now = datetime.now(timezone.utc)
+        today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+
+        total_users = db.query(ShopUser).count()
+        new_users_today = db.query(ShopUser).filter(ShopUser.created_at >= today_start).count()
+        total_orders = db.query(ShopOrder).count()
+        monthly_rev = (
+            db.query(func.coalesce(func.sum(ShopOrder.total_amount), 0))
+            .filter(ShopOrder.created_at >= month_start)
+            .scalar()
+        )
+        orders = db.query(ShopOrder).order_by(ShopOrder.id.desc()).limit(6).all()
+        logs = db.query(ShopActivityLog).order_by(ShopActivityLog.id.desc()).limit(6).all()
+        user_map = {u.id: u.username for u in db.query(ShopUser).all()}
+
+        return jsonify({
+            "success": True,
+            "stats": {
+                "total_users": total_users,
+                "new_users_today": new_users_today,
+                "total_orders": total_orders,
+                "monthly_revenue": f"{int(monthly_rev or 0):,}".replace(",", ".") + "đ",
+            },
+            "recent_orders": [
+                {
+                    "id": o.id,
+                    "order_code": o.order_code,
+                    "username": user_map.get(o.user_id, "Khách"),
+                    "product_name": o.product_name,
+                    "total_amount": int(o.total_amount or 0),
+                }
+                for o in orders
+            ],
+            "recent_activities": [
+                {
+                    "action": l.action,
+                    "username": user_map.get(l.user_id, "Hệ thống"),
+                    "created_at": l.created_at.isoformat(),
+                }
+                for l in logs
+            ],
+        })
+
+
+@shopaccount_bp.get("/admin/api/categories")
+def admin_api_categories():
+    with get_db() as db:
+        cats = db.query(ShopCategory).order_by(ShopCategory.id.asc()).all()
+        return jsonify({
+            "success": True,
+            "categories": [
+                {"id": c.id, "name": c.name, "slug": c.slug, "description": c.description, "icon": c.icon}
+                for c in cats
+            ],
+        })
+
+
+@shopaccount_bp.post("/admin/api/categories/add")
+@shopaccount_bp.post("/admin/api/categories/update")
+def admin_api_categories_save():
+    from src.db import _slugify_vi
+    data = request.get_json(silent=True) or {}
+    cid = data.get("id")
+    name = (data.get("name") or "").strip()
+    if not name:
+        return jsonify({"success": False, "error": "Tên chuyên mục không được để trống"}), 400
+    with get_db() as db:
+        if cid:
+            cat = db.get(ShopCategory, int(cid))
+            if not cat:
+                return jsonify({"success": False, "error": "Không tìm thấy chuyên mục"}), 404
+        else:
+            cat = ShopCategory(slug=(data.get("slug") or _slugify_vi(name)))
+            db.add(cat)
+        cat.name = name
+        if data.get("slug"):
+            cat.slug = data["slug"].strip()
+        cat.description = data.get("description") or ""
+        cat.icon = data.get("icon") or "fab fa-facebook-f"
+        db.flush()
+        return jsonify({"success": True, "id": cat.id})
+
+
+@shopaccount_bp.post("/admin/api/categories/delete/<int:cid>")
+def admin_api_categories_delete(cid: int):
+    with get_db() as db:
+        cat = db.get(ShopCategory, cid)
+        if not cat:
+            return jsonify({"success": False, "error": "Không tìm thấy chuyên mục"}), 404
+        db.delete(cat)
+        return jsonify({"success": True})
+
+
+@shopaccount_bp.get("/admin/api/products")
+def admin_api_products():
+    with get_db() as db:
+        prods = db.query(ShopProduct).order_by(ShopProduct.id.asc()).all()
+        stock_rows = (
+            db.query(ShopAccount.product_id, func.count(ShopAccount.id))
+            .filter(ShopAccount.status == "live")
+            .group_by(ShopAccount.product_id)
+            .all()
+        )
+        stock_map = dict(stock_rows)
+        return jsonify({
+            "success": True,
+            "products": [
+                {
+                    "id": p.id,
+                    "category_id": p.category_id,
+                    "category_name": p.category.name if p.category else "",
+                    "name": p.name,
+                    "slug": p.slug,
+                    "price": int(p.price or 0),
+                    "description": p.description,
+                    "status": p.status,
+                    "stock": int(stock_map.get(p.id, 0)),
+                }
+                for p in prods
+            ],
+        })
+
+
+@shopaccount_bp.post("/admin/api/products/add")
+@shopaccount_bp.post("/admin/api/products/update")
+def admin_api_products_save():
+    from src.db import _slugify_vi
+    data = request.get_json(silent=True) or {}
+    pid = data.get("id")
+    name = (data.get("name") or "").strip()
+    if not name:
+        return jsonify({"success": False, "error": "Tên sản phẩm không được để trống"}), 400
+    with get_db() as db:
+        if pid:
+            prod = db.get(ShopProduct, int(pid))
+            if not prod:
+                return jsonify({"success": False, "error": "Không tìm thấy sản phẩm"}), 404
+        else:
+            prod = ShopProduct(slug=_slugify_vi(name))
+            db.add(prod)
+        prod.name = name
+        if data.get("category_id"):
+            prod.category_id = int(data["category_id"])
+        prod.price = int(float(data.get("price") or 0))
+        prod.description = data.get("description") or ""
+        prod.status = data.get("status") or "active"
+        db.flush()
+        return jsonify({"success": True, "id": prod.id})
+
+
+@shopaccount_bp.post("/admin/api/products/delete/<int:pid>")
+def admin_api_products_delete(pid: int):
+    with get_db() as db:
+        prod = db.get(ShopProduct, pid)
+        if not prod:
+            return jsonify({"success": False, "error": "Không tìm thấy sản phẩm"}), 404
+        db.delete(prod)
+        return jsonify({"success": True})
+
+
+@shopaccount_bp.get("/admin/api/orders")
+def admin_api_orders():
+    with get_db() as db:
+        orders = db.query(ShopOrder).order_by(ShopOrder.id.desc()).limit(100).all()
+        user_map = {u.id: u.username for u in db.query(ShopUser).all()}
+        return jsonify({
+            "success": True,
+            "orders": [
+                {
+                    "id": o.id,
+                    "order_code": o.order_code,
+                    "username": user_map.get(o.user_id, "Khách"),
+                    "product_name": o.product_name,
+                    "quantity": o.quantity,
+                    "total_amount": int(o.total_amount or 0),
+                    "status": o.status,
+                    "created_at": o.created_at.isoformat(),
+                }
+                for o in orders
+            ],
+        })
+
+
+@shopaccount_bp.get("/admin/api/orders/<int:oid>/items")
+def admin_api_order_items(oid: int):
+    with get_db() as db:
+        order = db.get(ShopOrder, oid)
+        if not order:
+            return jsonify({"success": False, "items": []}), 404
+        return jsonify({
+            "success": True,
+            "items": [{"id": it.id, "account_content": it.account_content} for it in order.items],
+        })
+
+
+@shopaccount_bp.get("/admin/api/inventory")
+def admin_api_inventory():
+    pid = request.args.get("product_id", type=int)
+    with get_db() as db:
+        q = db.query(ShopAccount)
+        if pid:
+            q = q.filter(ShopAccount.product_id == pid)
+        rows = q.order_by(ShopAccount.id.desc()).limit(200).all()
+        prod_map = {p.id: p.name for p in db.query(ShopProduct).all()}
+        return jsonify({
+            "success": True,
+            "accounts": [
+                {
+                    "id": a.id,
+                    "product_id": a.product_id,
+                    "product_name": prod_map.get(a.product_id, ""),
+                    "data": a.content,
+                    "status": a.status,
+                    "created_at": a.created_at.isoformat(),
+                }
+                for a in rows
+            ],
+        })
+
+
+@shopaccount_bp.post("/admin/api/inventory/import")
+def admin_api_inventory_import():
+    data = request.get_json(silent=True) or {}
+    pid = data.get("product_id")
+    raw = data.get("accounts") or ""
+    lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+    if not pid or not lines:
+        return jsonify({"success": False, "error": "Thiếu sản phẩm hoặc dữ liệu tài khoản"}), 400
+    with get_db() as db:
+        for ln in lines:
+            db.add(ShopAccount(product_id=int(pid), content=ln, status="live"))
+        return jsonify({"success": True, "count": len(lines)})
+
+
+@shopaccount_bp.post("/admin/api/inventory/delete/<int:aid>")
+def admin_api_inventory_delete(aid: int):
+    with get_db() as db:
+        acc = db.get(ShopAccount, aid)
+        if not acc:
+            return jsonify({"success": False, "error": "Không tìm thấy"}), 404
+        db.delete(acc)
+        return jsonify({"success": True})
+
+
+@shopaccount_bp.get("/admin/api/users")
+def admin_api_users():
+    with get_db() as db:
+        users = db.query(ShopUser).order_by(ShopUser.id.asc()).all()
+        return jsonify({
+            "success": True,
+            "users": [
+                {
+                    "id": u.id,
+                    "username": u.username,
+                    "email": u.email,
+                    "balance": int(u.balance or 0),
+                    "role": u.role,
+                    "status": u.status,
+                    "created_at": u.created_at.isoformat(),
+                }
+                for u in users
+            ],
+        })
+
+
+@shopaccount_bp.get("/admin/api/users/search")
+def admin_api_users_search():
+    q = (request.args.get("q") or "").strip().lower()
+    with get_db() as db:
+        rows = db.query(ShopUser).filter(
+            (ShopUser.username.ilike(f"%{q}%")) | (ShopUser.email.ilike(f"%{q}%"))
+        ).limit(20).all()
+        return jsonify({
+            "success": True,
+            "users": [{"id": u.id, "username": u.username, "email": u.email, "balance": int(u.balance or 0)} for u in rows],
+        })
+
+
+@shopaccount_bp.post("/admin/api/users/update")
+def admin_api_users_update():
+    data = request.get_json(silent=True) or {}
+    uid = data.get("id")
+    with get_db() as db:
+        u = db.get(ShopUser, int(uid)) if uid else None
+        if not u:
+            return jsonify({"success": False, "error": "Không tìm thấy thành viên"}), 404
+        if "balance" in data and data["balance"] is not None:
+            u.balance = int(float(data["balance"]))
+        if data.get("role"):
+            u.role = data["role"]
+        if data.get("status"):
+            u.status = data["status"]
+        return jsonify({"success": True})
+
+
+@shopaccount_bp.get("/admin/api/banks")
+def admin_api_banks():
+    with get_db() as db:
+        banks = db.query(ShopBank).order_by(ShopBank.id.asc()).all()
+        return jsonify({
+            "success": True,
+            "banks": [
+                {
+                    "id": b.id,
+                    "bank_name": b.bank_name,
+                    "account_number": b.account_number,
+                    "account_name": b.account_name,
+                    "status": b.status,
+                }
+                for b in banks
+            ],
+        })
+
+
+@shopaccount_bp.post("/admin/api/banks/add")
+@shopaccount_bp.post("/admin/api/banks/update")
+def admin_api_banks_save():
+    data = request.get_json(silent=True) or {}
+    bid = data.get("id")
+    with get_db() as db:
+        if bid:
+            b = db.get(ShopBank, int(bid))
+            if not b:
+                return jsonify({"success": False, "error": "Không tìm thấy ngân hàng"}), 404
+        else:
+            b = ShopBank()
+            db.add(b)
+        b.bank_name = data.get("bank_name") or ""
+        b.account_number = data.get("account_number") or ""
+        b.account_name = data.get("account_name") or ""
+        b.status = data.get("status") or "active"
+        db.flush()
+        return jsonify({"success": True, "id": b.id})
+
+
+@shopaccount_bp.post("/admin/api/banks/delete/<int:bid>")
+def admin_api_banks_delete(bid: int):
+    with get_db() as db:
+        b = db.get(ShopBank, bid)
+        if not b:
+            return jsonify({"success": False, "error": "Không tìm thấy"}), 404
+        db.delete(b)
+        return jsonify({"success": True})
+
+
+@shopaccount_bp.get("/admin/api/deposits")
+def admin_api_deposits():
+    with get_db() as db:
+        deps = db.query(ShopDeposit).order_by(ShopDeposit.id.desc()).limit(100).all()
+        user_map = {u.id: u.username for u in db.query(ShopUser).all()}
+        return jsonify({
+            "success": True,
+            "deposits": [
+                {
+                    "id": d.id,
+                    "user_id": d.user_id,
+                    "username": user_map.get(d.user_id, "Khách"),
+                    "amount": int(d.amount or 0),
+                    "method": d.method,
+                    "transaction_id": d.transaction_id,
+                    "status": d.status,
+                    "created_at": d.created_at.isoformat(),
+                }
+                for d in deps
+            ],
+        })
+
+
+@shopaccount_bp.post("/admin/api/deposits/create")
+def admin_api_deposits_create():
+    import uuid
+    data = request.get_json(silent=True) or {}
+    uid = data.get("user_id")
+    amount = int(float(data.get("amount") or 0))
+    if not uid or amount < 1000:
+        return jsonify({"success": False, "error": "Thông tin nạp tiền không hợp lệ"}), 400
+    with get_db() as db:
+        u = db.get(ShopUser, int(uid))
+        if not u:
+            return jsonify({"success": False, "error": "Không tìm thấy khách hàng"}), 404
+        tx_code = f"NAP{uuid.uuid4().hex[:8].upper()}"
+        before = int(u.balance or 0)
+        u.balance = before + amount
+        db.add(ShopDeposit(user_id=u.id, amount=amount, method="bank", transaction_id=tx_code, status="completed"))
+        db.add(ShopBalanceHistory(
+            user_id=u.id,
+            type="deposit",
+            amount_before=before,
+            amount_change=amount,
+            amount_after=u.balance,
+            description=f"Admin nạp tiền #{tx_code}",
+        ))
+        return jsonify({"success": True, "tx_code": tx_code, "username": u.username})
+
+
+@shopaccount_bp.post("/admin/api/deposits/<int:did>/approve")
+def admin_api_deposits_approve(did: int):
+    with get_db() as db:
+        d = db.get(ShopDeposit, did)
+        if not d:
+            return jsonify({"success": False, "error": "Không tìm thấy giao dịch"}), 404
+        if d.status != "completed":
+            d.status = "completed"
+            if d.user and d.amount > 0:
+                before = int(d.user.balance or 0)
+                d.user.balance = before + int(d.amount)
+                db.add(ShopBalanceHistory(
+                    user_id=d.user_id,
+                    type="deposit",
+                    amount_before=before,
+                    amount_change=int(d.amount),
+                    amount_after=d.user.balance,
+                    description=f"Duyệt nạp tiền #{d.transaction_id}",
+                ))
+        return jsonify({"success": True})
+
+
+@shopaccount_bp.post("/admin/api/deposits/<int:did>/reject")
+def admin_api_deposits_reject(did: int):
+    with get_db() as db:
+        d = db.get(ShopDeposit, did)
+        if not d:
+            return jsonify({"success": False, "error": "Không tìm thấy giao dịch"}), 404
+        d.status = "cancelled"
+        return jsonify({"success": True})

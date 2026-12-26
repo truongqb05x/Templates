@@ -1,118 +1,15 @@
-<!DOCTYPE html>
-<html lang="vi">
+{% extends "demos/shopaccount/admin/base.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cấu hình Ngân hàng - Admin FBStore</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/static/demos/shopaccount/css/admin/admin-banks.css" />
-</head>
+{% block title %}Cấu hình Ngân hàng - Admin FBStore{% endblock %}
 
-<body>
-    <aside class="sidebar">
-        <div class="sidebar-header">
-            <div class="admin-logo">FB<span>Store</span></div>
-        </div>
-        <div class="sidebar-menu">
-            <p class="menu-label">Chính</p>
-            <div class="menu-item-wrapper" id="dashboardMenu">
-                <a href="{{ url_for('admin.dashboard') }}"
-                    class="menu-item {% if active_page == 'dashboard' %}active{% endif %}">
-                    <i class="fas fa-th-large"></i> Dashboard
-                </a>
-            </div>
+{% block extra_css %}
+<link rel="stylesheet" href="/static/demos/shopaccount/css/admin/admin-banks.css" />
+{% endblock %}
 
-            <p class="menu-label">Dịch vụ</p>
-            <div class="menu-item-wrapper {% if active_page in ['categories', 'products', 'orders', 'inventory'] %}active{% endif %}"
-                id="productMenu">
-                <div class="menu-item has-submenu" onclick="toggleSubmenu('productMenu')">
-                    <div style="display: flex; align-items: center; gap: 12px;">
-                        <i class="fas fa-shopping-cart"></i> Sản phẩm
-                    </div>
-                    <i class="fas fa-chevron-right chevron"></i>
-                </div>
-                <ul class="submenu" {% if active_page in ['categories', 'products' , 'orders' , 'inventory' ]
-                    %}style="display: block;" {% endif %}>
-                    <li><a href="{{ url_for('admin.categories') }}"
-                            class="submenu-item {% if active_page == 'categories' %}active{% endif %}">Chuyên mục</a>
-                    </li>
-                    <li><a href="{{ url_for('admin.products') }}"
-                            class="submenu-item {% if active_page == 'products' %}active{% endif %}">Tất cả sản phẩm</a>
-                    </li>
-                    <li><a href="#" class="submenu-item">Kết nối API</a></li>
-                    <li><a href="{{ url_for('admin.orders') }}"
-                            class="submenu-item {% if active_page == 'orders' %}active{% endif %}">Đơn hàng</a></li>
-                    <li><a href="#" class="submenu-item">Tài khoản đã bán</a></li>
-                    <li><a href="{{ url_for('admin.inventory') }}"
-                            class="submenu-item {% if active_page == 'inventory' %}active{% endif %}">Tài khoản trong
-                            kho</a></li>
-                </ul>
-            </div>
+{% block topbar_title %}Cấu hình Ngân hàng{% endblock %}
 
-            <p class="menu-label">Tài chính</p>
-            <div class="menu-item-wrapper {% if active_page in ['banks', 'deposits'] %}active{% endif %}"
-                id="depositMenu">
-                <div class="menu-item has-submenu" onclick="toggleSubmenu('depositMenu')">
-                    <div style="display: flex; align-items: center; gap: 12px;">
-                        <i class="fas fa-wallet"></i> Nạp tiền
-                    </div>
-                    <i class="fas fa-chevron-right chevron"></i>
-                </div>
-                <ul class="submenu" {% if active_page in ['banks', 'deposits' ] %}style="display: block;" {% endif %}>
-                    <li><a href="{{ url_for('admin.banks') }}"
-                            class="submenu-item {% if active_page == 'banks' %}active{% endif %}">Ngân hàng</a></li>
-                    <li><a href="{{ url_for('admin.deposits') }}"
-                            class="submenu-item {% if active_page == 'deposits' %}active{% endif %}">Lịch sử nạp</a>
-                    </li>
-                </ul>
-            </div>
-
-            <p class="menu-label">Quản lý</p>
-            <div class="menu-item-wrapper {% if active_page == 'novery' %}active{% endif %}" id="accountMgmtMenu">
-                <div class="menu-item has-submenu" onclick="toggleSubmenu('accountMgmtMenu')">
-                    <div style="display: flex; align-items: center; gap: 12px;">
-                        <i class="fas fa-user-shield"></i> Quản lý tài khoản
-                    </div>
-                    <i class="fas fa-chevron-right chevron"></i>
-                </div>
-                <ul class="submenu" {% if active_page=='novery' %}style="display: block;" {% endif %}>
-                    <li><a href="{{ url_for('admin.novery') }}"
-                            class="submenu-item {% if active_page == 'novery' %}active{% endif %}">Tài Khoản Novery</a>
-                    </li>
-                </ul>
-            </div>
-
-            <div class="menu-item-wrapper {% if active_page == 'users' %}active{% endif %}" id="memberMenu">
-                <div class="menu-item has-submenu" onclick="toggleSubmenu('memberMenu')">
-                    <div style="display: flex; align-items: center; gap: 12px;">
-                        <i class="fas fa-users"></i> Thành viên
-                    </div>
-                    <i class="fas fa-chevron-right chevron"></i>
-                </div>
-                <ul class="submenu" {% if active_page=='users' %}style="display: block;" {% endif %}>
-                    <li><a href="{{ url_for('admin.users') }}"
-                            class="submenu-item {% if active_page == 'users' %}active{% endif %}">Quản lý thành viên</a>
-                    </li>
-                </ul>
-            </div>
-
-            <div class="menu-item-wrapper" id="settingMenu">
-                <div class="menu-item">
-                    <i class="fas fa-cog"></i> Cài đặt hệ thống
-                </div>
-            </div>
-        </div>
-    </aside>
-
-    <main class="main-content">
-        <header class="topbar">
-            <div class="topbar-left"><i class="fas fa-bars toggle-btn"></i>
-                <h4 style="font-weight: 600;">Cấu hình Ngân hàng</h4>
-            </div>
-        </header>
-
-        <div class="dashboard-container">
+{% block content %}
+<div class="dashboard-container">
             <div class="page-header">
                 <h1 style="font-size: 20px; font-weight: 700;">Danh sách Ngân hàng</h1>
                 <button class="btn btn-primary" onclick="openModal()"><i class="fas fa-plus"></i> Thêm tài
@@ -140,9 +37,10 @@
                 </table>
             </div>
         </div>
-    </main>
+{% endblock %}
 
-    <!-- Add/Edit Modal -->
+{% block modals %}
+<!-- Add/Edit Modal -->
     <div class="modal-overlay" id="bankModal">
         <div class="modal-card">
             <div class="modal-header"
@@ -185,12 +83,11 @@
             </div>
         </div>
     </div>
+{% endblock %}
 
-    <script>
-        function toggleSubmenu(id) {
-            const wrapper = document.getElementById(id);
-            wrapper.classList.toggle('active');
-        }
+{% block scripts %}
+<script>
+        
 
         function openModal(bank) {
             document.getElementById('editBankId').value = bank ? bank.id : '';
@@ -275,6 +172,4 @@
 
         document.addEventListener('DOMContentLoaded', loadBanks);
     </script>
-</body>
-
-</html>
+{% endblock %}

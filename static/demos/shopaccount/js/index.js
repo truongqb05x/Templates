@@ -48,7 +48,7 @@ async function checkAuth() {
 
             let dropdownHtml = `
                         <a href="/demo/shopaccount/profile"><i class="fas fa-user-circle"></i> Hồ sơ cá nhân</a>
-                        <a href="/demo/shopaccount/history"><i class="fas fa-history"></i> Lịch sử đơn hàng</a>
+                        <a href="/demo/shopaccount/product-orders/"><i class="fas fa-history"></i> Lịch sử đơn hàng</a>
                         <a href="/demo/shopaccount/deposit"><i class="fas fa-wallet"></i> Nạp tiền</a>
                     `;
 

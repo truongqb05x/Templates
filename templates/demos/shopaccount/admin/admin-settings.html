@@ -1,0 +1,340 @@
+{% extends "demos/shopaccount/admin/base.html" %}
+
+{% block title %}Cài đặt hệ thống - Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .settings-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 22px 24px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    border: 1px solid #e5e7eb;
+  }
+  .settings-card.full-span {
+    grid-column: 1 / -1;
+  }
+  .settings-card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .settings-card-title i {
+    color: #0077a3;
+  }
+  .setting-field {
+    margin-bottom: 14px;
+  }
+  .setting-field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 6px;
+  }
+  .setting-input,
+  .setting-textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: #1e293b;
+    background: #f8fafc;
+    outline: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .setting-input:focus,
+  .setting-textarea:focus {
+    background: #ffffff;
+    border-color: #0077a3;
+  }
+  .logo-preview-box {
+    margin-top: 8px;
+    padding: 10px 14px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 54px;
+  }
+  .logo-preview-box img {
+    max-height: 36px;
+    width: auto;
+    object-fit: contain;
+  }
+  .settings-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  .btn-save-settings {
+    background: #0077a3;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-save-settings:hover {
+    background: #005f83;
+  }
+  .settings-status {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #16a34a;
+  }
+  @media (max-width: 900px) {
+    .settings-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block topbar_title %}Cài đặt hệ thống{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h1 style="font-size: 20px; font-weight: 700; margin: 0 0 4px;">Cấu hình Website Cho Thuê</h1>
+      <p style="font-size: 13px; color: #64748b; margin: 0;">Tùy chỉnh tên thương hiệu, tiêu đề SEO, logo, thông tin liên hệ hiển thị toàn trang.</p>
+    </div>
+    <a href="/demo/shopaccount" target="_blank" class="btn btn-primary" style="background:#0f172a;color:#fff;padding:9px 16px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;">
+      <i class="fas fa-external-link-alt"></i> Xem trang chủ
+    </a>
+  </div>
+
+  <form id="systemSettingsForm">
+    <div class="settings-grid">
+      <!-- Brand & SEO -->
+      <div class="settings-card">
+        <h3 class="settings-card-title"><i class="fas fa-globe"></i> Thương hiệu & Tiêu đề SEO</h3>
+        <div class="setting-field">
+          <label for="cfg_site_name">Tên thương hiệu (Header / Footer)</label>
+          <input type="text" id="cfg_site_name" class="setting-input" placeholder="Clonegiare.shop" />
+        </div>
+        <div class="setting-field">
+          <label for="cfg_site_tagline">Slogan phụ dưới tên thương hiệu</label>
+          <input type="text" id="cfg_site_tagline" class="setting-input" placeholder="clone facebook" />
+        </div>
+        <div class="setting-field">
+          <label for="cfg_site_title">Tiêu đề trang (&lt;title&gt; trình duyệt)</label>
+          <input type="text" id="cfg_site_title" class="setting-input" placeholder="Clonegiare.shop - Shop Bán Acc..." />
+        </div>
+        <div class="setting-field">
+          <label for="cfg_topbar_welcome">Dòng chào Topbar</label>
+          <input type="text" id="cfg_topbar_welcome" class="setting-input" placeholder="Chào mừng bạn đến với website..." />
+        </div>
+        <div class="setting-field" style="margin-bottom:0;">
+          <label for="cfg_site_description">Mô tả website (Footer &amp; Meta SEO)</label>
+          <textarea id="cfg_site_description" class="setting-textarea" rows="3"></textarea>
+        </div>
+      </div>
+
+      <!-- Contact & Support -->
+      <div class="settings-card">
+        <h3 class="settings-card-title"><i class="fas fa-headset"></i> Thông tin liên hệ &amp; CSKH</h3>
+        <div class="setting-field">
+          <label for="cfg_hotline">Số Hotline</label>
+          <input type="text" id="cfg_hotline" class="setting-input" placeholder="0944679111" />
+        </div>
+        <div class="setting-field">
+          <label for="cfg_email">Email hỗ trợ</label>
+          <input type="email" id="cfg_email" class="setting-input" placeholder="support@domain.com" />
+        </div>
+        <div class="setting-field">
+          <label for="cfg_address">Địa chỉ</label>
+          <input type="text" id="cfg_address" class="setting-input" placeholder="Hà Nội, Việt Nam" />
+        </div>
+        <div class="setting-field">
+          <label for="cfg_zalo_url">Link Zalo CSKH (nút nổi góc phải)</label>
+          <input type="text" id="cfg_zalo_url" class="setting-input" placeholder="https://zalo.me/0944679111" />
+        </div>
+        <div class="setting-field" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:0;">
+          <div>
+            <label for="cfg_copyright_name">Tên bản quyền Footer</label>
+            <input type="text" id="cfg_copyright_name" class="setting-input" placeholder="VUCLONE" />
+          </div>
+          <div>
+            <label for="cfg_copyright_url">Link bản quyền Footer</label>
+            <input type="text" id="cfg_copyright_url" class="setting-input" placeholder="https://vuclone.com/#" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Logo & Favicon -->
+      <div class="settings-card full-span">
+        <h3 class="settings-card-title"><i class="fas fa-image"></i> Logo &amp; Favicon</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="setting-field" style="margin-bottom:0;">
+            <label for="logoFileInput">Logo website (để trống để dùng logo chữ)</label>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+              <input type="file" id="logoFileInput" accept="image/*" class="setting-input" style="padding:7px 10px;cursor:pointer;" onchange="uploadSettingImage(this, 'logo')" />
+            </div>
+            <input type="hidden" id="cfg_logo_url" />
+            <div class="logo-preview-box" id="logoPreviewBox">
+              <span style="font-size:12.5px;color:#64748b;">Đang dùng logo chữ mặc định</span>
+            </div>
+          </div>
+          <div class="setting-field" style="margin-bottom:0;">
+            <label for="faviconFileInput">Favicon (icon tab trình duyệt)</label>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+              <input type="file" id="faviconFileInput" accept="image/*,.ico" class="setting-input" style="padding:7px 10px;cursor:pointer;" onchange="uploadSettingImage(this, 'favicon')" />
+            </div>
+            <input type="hidden" id="cfg_favicon_url" />
+            <div class="logo-preview-box" id="faviconPreviewBox">
+              <span style="font-size:12.5px;color:#64748b;">Xem trước favicon</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-actions">
+      <button type="submit" class="btn-save-settings">
+        <i class="fas fa-save"></i> Lưu cấu hình hệ thống
+      </button>
+      <span id="settingsSaveStatus" class="settings-status"></span>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const SETTING_KEYS = [
+    'site_name', 'site_tagline', 'site_title', 'site_description',
+    'logo_url', 'favicon_url', 'topbar_welcome',
+    'hotline', 'email', 'address', 'zalo_url',
+    'copyright_name', 'copyright_url'
+  ];
+
+  function updateLogoPreview() {
+    const url = (document.getElementById('cfg_logo_url')?.value || '').trim();
+    const box = document.getElementById('logoPreviewBox');
+    if (!box) return;
+    if (url) {
+      box.innerHTML = `<img src="${url}" alt="Logo preview" onerror="this.style.display='none'" /> <span style="font-size:12.5px;color:#475569;">Xem trước logo ảnh</span>`;
+    } else {
+      box.innerHTML = '<span style="font-size:12.5px;color:#64748b;">Đang dùng logo chữ mặc định</span>';
+    }
+  }
+
+  function updateFaviconPreview() {
+    const url = (document.getElementById('cfg_favicon_url')?.value || '').trim();
+    const box = document.getElementById('faviconPreviewBox');
+    if (!box) return;
+    if (url) {
+      box.innerHTML = `<img src="${url}" alt="Favicon preview" style="max-height:28px;" onerror="this.style.display='none'" /> <span style="font-size:12.5px;color:#475569;">Xem trước favicon</span>`;
+    } else {
+      box.innerHTML = '<span style="font-size:12.5px;color:#64748b;">Chưa chọn favicon</span>';
+    }
+  }
+
+  async function uploadSettingImage(inputEl, kind) {
+    const file = inputEl.files && inputEl.files[0];
+    if (!file) return;
+    const statusEl = document.getElementById('settingsSaveStatus');
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('kind', kind);
+    try {
+      const res = await fetch('/demo/shopaccount/admin/api/upload-image', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data.success && data.url) {
+        if (kind === 'logo') {
+          document.getElementById('cfg_logo_url').value = data.url;
+          updateLogoPreview();
+        } else {
+          document.getElementById('cfg_favicon_url').value = data.url;
+          updateFaviconPreview();
+        }
+        if (statusEl) {
+          statusEl.style.color = '#0077a3';
+          statusEl.textContent = `Đã tải ${kind} lên! Nhấn "Lưu cấu hình hệ thống" để áp dụng.`;
+        }
+      } else if (statusEl) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = data.error || 'Tải tệp thất bại.';
+      }
+    } catch {
+      if (statusEl) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = 'Lỗi kết nối khi tải ảnh.';
+      }
+    }
+  }
+
+  async function loadSystemSettings() {
+    try {
+      const res = await fetch('/demo/shopaccount/admin/api/settings');
+      const data = await res.json();
+      if (!data.success || !data.settings) return;
+      SETTING_KEYS.forEach(k => {
+        const el = document.getElementById('cfg_' + k);
+        if (el) el.value = data.settings[k] || '';
+      });
+      updateLogoPreview();
+      updateFaviconPreview();
+    } catch (err) {
+      console.error('Load settings error:', err);
+    }
+  }
+
+  document.getElementById('systemSettingsForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {};
+    SETTING_KEYS.forEach(k => {
+      payload[k] = document.getElementById('cfg_' + k)?.value || '';
+    });
+    const statusEl = document.getElementById('settingsSaveStatus');
+    try {
+      const res = await fetch('/demo/shopaccount/admin/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success) {
+        if (statusEl) {
+          statusEl.style.color = '#16a34a';
+          statusEl.textContent = '✓ Đã lưu cấu hình! Tải lại trang chủ để xem thay đổi.';
+        }
+      } else if (statusEl) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = data.error || 'Không thể lưu cấu hình.';
+      }
+    } catch {
+      if (statusEl) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = 'Lỗi kết nối máy chủ.';
+      }
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', loadSystemSettings);
+</script>
+{% endblock %}

@@ -1,135 +1,236 @@
 {% extends "demos/shopaccount/layout/base.html" %}
 
-{% block title %}Tài Liệu Tích Hợp API - FBStore{% endblock %}
+{% block title %}Tài Liệu Tích Hợp API | Clonegiare.shop{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="/static/demos/shopaccount/css/pages/api.css" />
+<link rel="stylesheet" href="/static/demos/shopaccount/css/pages/api.css?v=20261226a" />
 {% endblock %}
 
 {% block content %}
-<div class="api-wrapper">
-            <div class="card">
-                <div class="card-header"><i class="fas fa-code"></i>Tài Liệu Tích Hợp API </div>
-                <div class="card-body">
-                    < !-- API Key Section -->
-                        <div class="api-row"><span class="api-label">API Key:</span>
-                            <div class="api-key-container"><span class="api-key-text"
-                                    id="apiKey">7a40************************************************k9H5</span>
-                                <div style="display: flex; gap: 8px;"><button class="btn-icon btn-view" title="Xem"
-                                        onclick="toggleApiKey()"><i class="fas fa-eye-slash"></i></button><button
-                                        class="btn-icon btn-refresh" title="Làm mới"><i
-                                            class="fas fa-sync-alt"></i></button></div>
-                            </div>
-                        </div>
-                        < !-- IP Whitelist Section -->
-                            <div class="api-row" style="align-items: flex-start;"><span class="api-label">Danh sách IP
-                                    Whitelist:</span>
-                                <div style="flex: 1;"><textarea class="textarea-ip"
-                                        placeholder="Nhập danh sách IP được phép truy cập API (mỗi dòng 1 IP)"></textarea><button
-                                        class="btn-icon btn-save"><i class="fas fa-save"></i>Lưu danh sách IP</button>
-                                    <div class="ip-note"><i class="fas fa-info-circle"></i>Để trống để cho phép tất cả
-                                        IP truy cập API </div>
-                                </div>
-                            </div>
-                            <hr style="margin: 40px 0; border: 0; border-top: 1px solid var(--border-color);">
-                            < !-- API List -->
-                                <div class="api-section"><span class="api-label"
-                                        style="width: 100%; margin-bottom: 20px; font-size: 18px;">API Endpoints</span>
-                                    < !-- Account Info -->
-                                        <div class="api-endpoint-card">
-                                            <div class="api-endpoint-row"><span class="api-label"
-                                                    style="width: 250px;">Lấy thông tin tài khoản</span><span
-                                                    class="badge-method badge-get">GET</span><span
-                                                    class="endpoint-url">https:
-                                                    //mijcloud.com/api/profile.php?api_key=7a40dc99e8479bb55deb23e52df9143b00Rcl6aAfytbuzJBel1YowG3</span>
-                                                <button class="btn-icon btn-copy" onclick="copyUrl(this)"><i
-                                                        class="fas fa-copy"></i>Copy</button>
-                                            </div>
-                                        </div>
-                                        < !-- Products Info -->
-                                            <div class="api-endpoint-card">
-                                                <div class="api-endpoint-row"><span class="api-label"
-                                                        style="width: 250px;">Lấy danh sách chuyên mục và sản
-                                                        phẩm</span><span class="badge-method badge-get">GET</span><span
-                                                        class="endpoint-url">https:
-                                                        //mijcloud.com/api/products.php?api_key=7a40dc99e8479bb55deb23e52df9143b00Rcl6aAfytbuzJBel1YowG3</span>
-                                                    <button class="btn-icon btn-copy" onclick="copyUrl(this)"><i
-                                                            class="fas fa-copy"></i>Copy</button>
-                                                </div>
-                                            </div>
-                                            < !-- Product Detail -->
-                                                <div class="api-endpoint-card">
-                                                    <div class="api-endpoint-row"><span class="api-label"
-                                                            style="width: 250px;">Lấy chi tiết sản phẩm</span><span
-                                                            class="badge-method badge-get">GET</span><span
-                                                            class="endpoint-url">https:
-                                                            //mijcloud.com/api/product.php?api_key=7a40dc99e8479bb55deb23e52df9143b00Rcl6aAfytbuzJBel1YowG3</span>
-                                                        <button class="btn-icon btn-copy" onclick="copyUrl(this)"><i
-                                                                class="fas fa-copy"></i>Copy</button>
-                                                    </div>
-                                                </div>
-                                                < !-- Order Detail -->
-                                                    <div class="api-endpoint-card">
-                                                        <div class="api-endpoint-row"><span class="api-label"
-                                                                style="width: 250px;">Lấy chi tiết đơn hàng</span><span
-                                                                class="badge-method badge-get">GET</span><span
-                                                                class="endpoint-url">https:
-                                                                //mijcloud.com/api/order.php?api_key=7a40dc99e8479bb55deb23e52df9143b00Rcl6aAfytbuzJBel1YowG3</span>
-                                                            <button class="btn-icon btn-copy" onclick="copyUrl(this)"><i
-                                                                    class="fas fa-copy"></i>Copy</button>
-                                                        </div>
-                                                    </div>
-                                                    < !-- Purchase -->
-                                                        <div class="api-endpoint-card">
-                                                            <div class="api-endpoint-row"><span class="api-label"
-                                                                    style="width: 250px;">Mua hàng</span><span
-                                                                    class="badge-method badge-post">POST or
-                                                                    GET</span><span class="endpoint-url">https:
-                                                                    //mijcloud.com/api/buy_product</span>
+<section class="api-page-section">
+  <div class="container">
+    <div class="api-main-card">
+      <div class="api-card-topbar">
+        <i class="far fa-file-code"></i>
+        <span>TÀI LIỆU TÍCH HỢP API</span>
+      </div>
 
-                                                                <button class="btn-icon btn-copy"
-                                                                    onclick="copyUrl(this)"><i
-                                                                        class="fas fa-copy"></i>Copy</button>
-                                                            </div>
-                                                            <div class="api-details">
-                                                                <div class="param-list">
-                                                                    <div class="param-item"><b>form-data:</b></div>
-                                                                    <div class="param-item"><span
-                                                                            class="param-name">action:</span>buyProduct
-                                                                    </div>
-                                                                    <div class="param-item"><span
-                                                                            class="param-name">id:</span>ID sản phẩm cần
-                                                                        mua </div>
-                                                                    <div class="param-item"><span
-                                                                            class="param-name">amount:</span>Số lượng
-                                                                        cần mua </div>
-                                                                    <div class="param-item"><span
-                                                                            class="param-name">coupon:</span>Mã giảm giá
-                                                                        nếu có </div>
-                                                                    <div class="param-item"><span
-                                                                            class="param-name">api_key:</span>7a40************************************************k9H5
-                                                                    </div>
-                                                                </div>
-                                                                <div style="margin-bottom: 10px; font-weight: 600;">
-                                                                    Response:</div>
-                                                                <div class="json-response"> {
-                                                                    "status": "success",
-                                                                    "msg": "Tạo đơn hàng thành công!",
-                                                                    "trans_id": "JF465f728224ce11",
-                                                                    "data": [
-                                                                    "1000040304952|GUTJXYIFPWLHCNDOMBRKVAQESZ",
-                                                                    ...]
-                                                                    }
-
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                </div>
-                </div>
+      <div class="api-card-body">
+        <!-- API Key Row -->
+        <div class="api-doc-row">
+          <div class="api-doc-label">API Key:</div>
+          <div class="api-doc-control">
+            <div class="api-key-inline">
+              {% set _full_key = api_key or '83a176cd136bb1b1223004b059e9ce76QqeJ7YnZOaThgfAvIsibVzF951PdWp6X' %}
+              {% set _masked_key = masked_api_key or (_full_key[:4] ~ ('*' * (_full_key|length - 8)) ~ _full_key[-4:]) %}
+              <span class="api-key-value" id="apiKeyDisplay" data-full="{{ _full_key }}" data-masked="{{ _masked_key }}">{{ _masked_key }}</span>
+              <button type="button" class="api-square-btn api-btn-teal" id="toggleApiKeyBtn" onclick="toggleApiKeyVisibility()" title="Hiện / Ẩn API Key">
+                <i class="fas fa-eye-slash"></i>
+              </button>
+              <button type="button" class="api-square-btn api-btn-red" onclick="regenerateApiKey()" title="Làm mới API Key">
+                <i class="fas fa-sync-alt"></i>
+              </button>
             </div>
+          </div>
         </div>
+
+        <!-- IP Whitelist Row -->
+        <div class="api-doc-row api-doc-row-top">
+          <div class="api-doc-label">Danh sách IP Whitelist:</div>
+          <div class="api-doc-control">
+            <textarea id="ipWhitelistInput" class="api-whitelist-textarea" rows="4" placeholder="Nhập danh sách IP được phép truy cập API (mỗi dòng 1 IP)">{{ ip_whitelist }}</textarea>
+            <div class="api-whitelist-actions">
+              <button type="button" class="api-save-ip-btn" onclick="saveIpWhitelist()">
+                <i class="fas fa-save"></i> Lưu danh sách IP
+              </button>
+              <span class="api-whitelist-hint">
+                <i class="fas fa-info-circle"></i> Để trống để cho phép tất cả IP truy cập API
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Endpoint 1: Profile -->
+        <div class="api-doc-row">
+          <div class="api-doc-label">Lấy thông tin tài khoản</div>
+          <div class="api-doc-control">
+            <div class="api-endpoint-group">
+              <span class="api-method-box">GET</span>
+              <input type="text" class="api-url-input api-url-with-key" readonly data-tpl="{{ base_url }}demo/shopaccount/api/v1/profile?api_key=__KEY__" value="{{ base_url }}demo/shopaccount/api/v1/profile?api_key={{ api_key }}" />
+              <button type="button" class="api-copy-btn" onclick="copyEndpointInput(this)">
+                <i class="far fa-copy"></i> Copy
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Endpoint 2: Products -->
+        <div class="api-doc-row">
+          <div class="api-doc-label">Lấy danh sách chuyên mục và sản phẩm</div>
+          <div class="api-doc-control">
+            <div class="api-endpoint-group">
+              <span class="api-method-box">GET</span>
+              <input type="text" class="api-url-input api-url-with-key" readonly data-tpl="{{ base_url }}demo/shopaccount/api/v1/products?api_key=__KEY__" value="{{ base_url }}demo/shopaccount/api/v1/products?api_key={{ api_key }}" />
+              <button type="button" class="api-copy-btn" onclick="copyEndpointInput(this)">
+                <i class="far fa-copy"></i> Copy
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Endpoint 3: Product Detail -->
+        <div class="api-doc-row">
+          <div class="api-doc-label">Lấy chi tiết sản phẩm</div>
+          <div class="api-doc-control">
+            <div class="api-endpoint-group">
+              <span class="api-method-box">GET</span>
+              <input type="text" class="api-url-input api-url-with-key" readonly data-tpl="{{ base_url }}demo/shopaccount/api/v1/product?api_key=__KEY__&id=1" value="{{ base_url }}demo/shopaccount/api/v1/product?api_key={{ api_key }}&id=1" />
+              <button type="button" class="api-copy-btn" onclick="copyEndpointInput(this)">
+                <i class="far fa-copy"></i> Copy
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Endpoint 4: Order Detail -->
+        <div class="api-doc-row">
+          <div class="api-doc-label">Lấy chi tiết đơn hàng</div>
+          <div class="api-doc-control">
+            <div class="api-endpoint-group">
+              <span class="api-method-box">GET</span>
+              <input type="text" class="api-url-input api-url-with-key" readonly data-tpl="{{ base_url }}demo/shopaccount/api/v1/order?api_key=__KEY__&trans_id=MA_DON" value="{{ base_url }}demo/shopaccount/api/v1/order?api_key={{ api_key }}&trans_id=MA_DON" />
+              <button type="button" class="api-copy-btn" onclick="copyEndpointInput(this)">
+                <i class="far fa-copy"></i> Copy
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Endpoint 5: Buy Product -->
+        <div class="api-doc-row api-doc-row-top">
+          <div class="api-doc-label">Mua hàng</div>
+          <div class="api-doc-control">
+            <div class="api-endpoint-group">
+              <span class="api-method-box">POST or GET</span>
+              <input type="text" class="api-url-input" readonly value="{{ base_url }}demo/shopaccount/api/v1/buy_product" />
+              <button type="button" class="api-copy-btn" onclick="copyEndpointInput(this)">
+                <i class="far fa-copy"></i> Copy
+              </button>
+            </div>
+
+            <div class="api-formdata-block">
+              <div class="api-formdata-heading">form-data:</div>
+              <div class="api-formdata-line"><strong>action</strong>: buyProduct</div>
+              <div class="api-formdata-line"><strong>id</strong>: ID sản phẩm cần mua</div>
+              <div class="api-formdata-line"><strong>amount</strong>: Số lượng cần mua</div>
+              <div class="api-formdata-line"><strong>coupon</strong>: Mã giảm giá nếu có</div>
+              <div class="api-formdata-line">
+                <strong>api_key</strong>:
+                <span class="api-key-inline-blue" id="apiKeyParamDisplay">{{ _masked_key }}</span>
+              </div>
+
+              <div class="api-response-heading">Response:</div>
+              <textarea class="api-response-box" readonly rows="7">{
+  "status": "success",
+  "msg": "Tạo đơn hàng thành công!",
+  "trans_id": "JF465f728224ce11",
+  "data": [
+    "1000040304952|GUTJXYIFPWLHCNDOMBRKVAQESZ"
+  ]
+}</textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 {% endblock %}
 
-{% block modals %}
-<!-- Footer -->
+{% block scripts %}
+<script>
+  let apiKeyVisible = false;
+
+  function updateAllKeyDisplays(fullKey, maskedKey) {
+    const keyEl = document.getElementById('apiKeyDisplay');
+    const paramEl = document.getElementById('apiKeyParamDisplay');
+    if (keyEl) {
+      keyEl.dataset.full = fullKey;
+      keyEl.dataset.masked = maskedKey;
+      keyEl.textContent = apiKeyVisible ? fullKey : maskedKey;
+    }
+    if (paramEl) {
+      paramEl.textContent = apiKeyVisible ? fullKey : maskedKey;
+    }
+    document.querySelectorAll('.api-url-with-key').forEach(input => {
+      input.value = (input.dataset.tpl || '').replace('__KEY__', fullKey);
+    });
+  }
+
+  function toggleApiKeyVisibility() {
+    const keyEl = document.getElementById('apiKeyDisplay');
+    const btn = document.getElementById('toggleApiKeyBtn');
+    if (!keyEl) return;
+    apiKeyVisible = !apiKeyVisible;
+    keyEl.textContent = apiKeyVisible ? keyEl.dataset.full : keyEl.dataset.masked;
+    const paramEl = document.getElementById('apiKeyParamDisplay');
+    if (paramEl) paramEl.textContent = apiKeyVisible ? keyEl.dataset.full : keyEl.dataset.masked;
+    if (btn) {
+      btn.innerHTML = apiKeyVisible ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+    }
+  }
+
+  async function regenerateApiKey() {
+    try {
+      const res = await fetch('/demo/shopaccount/api/key/regenerate', { method: 'POST' });
+      const data = await res.json();
+      if (data.success) {
+        updateAllKeyDisplays(data.api_key, data.masked_api_key);
+        if (typeof showNotify === 'function') {
+          showNotify('success', 'Success!', 'Đã làm mới API Key thành công!', 1500);
+        }
+      } else if (typeof showNotify === 'function') {
+        showNotify('error', 'Failure!', data.message || 'Không thể làm mới API Key.');
+      }
+    } catch {
+      if (typeof showNotify === 'function') {
+        showNotify('error', 'Failure!', 'Lỗi kết nối máy chủ.');
+      }
+    }
+  }
+
+  async function saveIpWhitelist() {
+    const raw = document.getElementById('ipWhitelistInput')?.value || '';
+    try {
+      const res = await fetch('/demo/shopaccount/api/key/whitelist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ip_whitelist: raw })
+      });
+      const data = await res.json();
+      if (data.success) {
+        document.getElementById('ipWhitelistInput').value = data.ip_whitelist || '';
+        if (typeof showNotify === 'function') {
+          showNotify('success', 'Success!', data.message || 'Đã lưu danh sách IP!', 1500);
+        }
+      } else if (typeof showNotify === 'function') {
+        showNotify('error', 'Failure!', data.message || 'Không thể lưu danh sách IP.');
+      }
+    } catch {
+      if (typeof showNotify === 'function') {
+        showNotify('error', 'Failure!', 'Lỗi kết nối máy chủ.');
+      }
+    }
+  }
+
+  function copyEndpointInput(btn) {
+    const input = btn.closest('.api-endpoint-group')?.querySelector('.api-url-input');
+    if (!input) return;
+    navigator.clipboard.writeText(input.value).then(() => {
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<i class="fas fa-check"></i> Copied';
+      setTimeout(() => { btn.innerHTML = orig; }, 1400);
+    });
+  }
+</script>
 {% endblock %}

@@ -53,6 +53,12 @@ def init_db() -> None:
         if "slug" not in sp_cols:
             conn.execute(text("ALTER TABLE shop_products ADD COLUMN slug VARCHAR(220)"))
             conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_shop_products_slug ON shop_products (slug)"))
+        su_cols = [row[1] for row in conn.execute(text("PRAGMA table_info(shop_users)")).fetchall()]
+        if "api_key" not in su_cols:
+            conn.execute(text("ALTER TABLE shop_users ADD COLUMN api_key VARCHAR(80)"))
+            conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_shop_users_api_key ON shop_users (api_key)"))
+        if "ip_whitelist" not in su_cols:
+            conn.execute(text("ALTER TABLE shop_users ADD COLUMN ip_whitelist TEXT NOT NULL DEFAULT ''"))
 
     _ensure_shopaccount_seed()
 

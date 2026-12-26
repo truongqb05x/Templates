@@ -212,6 +212,8 @@ class ShopUser(Base):
     balance: Mapped[int] = mapped_column(Integer, default=0)
     role: Mapped[str] = mapped_column(String(20), default="user")
     status: Mapped[str] = mapped_column(String(20), default="active")
+    api_key: Mapped[str | None] = mapped_column(String(80), unique=True, nullable=True, index=True)
+    ip_whitelist: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
 
 
@@ -317,3 +319,12 @@ class ShopActivityLog(Base):
     action: Mapped[str] = mapped_column(String(255), nullable=False)
     ip_address: Mapped[str] = mapped_column(String(60), default="127.0.0.1")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+
+
+class ShopSetting(Base):
+    __tablename__ = "shop_settings"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    key: Mapped[str] = mapped_column(String(80), unique=True, nullable=False, index=True)
+    value: Mapped[str] = mapped_column(Text, default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow, onupdate=_utcnow)
